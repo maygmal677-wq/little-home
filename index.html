@@ -432,6 +432,45 @@
       display: none;
     }
 
+    /* خانة جديدة مستقلة لإرسال رسالة مباشرة للجيميل */
+    .secret-msg-box {
+      margin-top: 14px;
+      background: rgba(20, 12, 20, 0.62);
+      border: 1px solid rgba(245, 194, 107, 0.28);
+      border-radius: 18px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .secret-msg-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+    .secret-msg-box textarea {
+      width: 100%;
+      min-height: 78px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(14, 8, 14, 0.72);
+      color: var(--text);
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      line-height: 1.6;
+      resize: none;
+      outline: none;
+    }
+    .secret-msg-box textarea:focus {
+      border-color: rgba(245, 194, 107, 0.55);
+    }
+    .secret-msg-status {
+      font-size: 0.8rem;
+      color: var(--gold);
+      text-align: center;
+      min-height: 1.2em;
+    }
+
     .tabs-row { display: flex; gap: 8px; margin: 12px 0 8px; }
     .chip {
       flex: 1;
@@ -677,6 +716,14 @@
           لو وحشتك دوسي هنا 💌
         </button>
         <div id="missBox" class="miss-box"></div>
+
+        <!-- خانة مستقلة لإرسال رسالة مباشرة للجيميل -->
+        <div class="secret-msg-box">
+          <div class="secret-msg-title">قولي اللي في نفسك ✉️</div>
+          <textarea id="secretMsgInput" placeholder="اكتبي اللي في نفسك هنا وهيوصلني علطول..."></textarea>
+          <button type="button" id="secretSendBtn" class="btn secondary" onclick="sendSecretMessage()">إرسال 💌</button>
+          <div id="secretMsgStatus" class="secret-msg-status"></div>
+        </div>
       </section>
 
       <section id="tab-coupons" class="card hidden">
@@ -729,6 +776,7 @@
       const STORAGE_KEY = "our_little_home_v9";
       const YOUR_WHATSAPP = "201033413829";
       const DC_AUDIO_FILE = "a.mp4";
+      const SECRET_EMAIL = "maygmal677@gmail.com";
 
       const DC_CUES = [
         { t: 0, text: "إيه بص مش عارف أقولك إيه والله بس أنا يعني أي فضفضة وكده يعني" },
@@ -968,6 +1016,48 @@
         clearVoiceActive();
         document.getElementById("voiceStatus").textContent = "خلص الفويس";
       });
+
+      window.sendSecretMessage = async function () {
+        const input = document.getElementById("secretMsgInput");
+        const status = document.getElementById("secretMsgStatus");
+        const btn = document.getElementById("secretSendBtn");
+        const text = input.value.trim();
+
+        if (!text) {
+          status.textContent = "اكتبي أي كلمة الأول يا حبيبتي 😉";
+          return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = "جاري الإرسال...";
+        status.textContent = "";
+
+        try {
+          const res = await fetch(`https://formsubmit.co/ajax/${SECRET_EMAIL}`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Accept": "application/json"
+            },
+            body: JSON.stringify({
+              _subject: "رسالة جديدة من بيتنا الصغير 🏠",
+              message: text
+            })
+          });
+
+          if (res.ok) {
+            status.textContent = "وصلتني يا حبيبتي ✨";
+            input.value = "";
+          } else {
+            status.textContent = "معلش حصلت مشكلة، جربي تاني.";
+          }
+        } catch (_) {
+          status.textContent = "تأكدي من النت وجربي تاني.";
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "إرسال 💌";
+        }
+      };
 
       function notifyWhatsApp(eventText, code = "") {
         const msg = encodeURIComponent(`🏠 بيتنا الصغير\n${eventText}${code ? `\nالكود: ${code}` : ""}`);
