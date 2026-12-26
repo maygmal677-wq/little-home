@@ -204,6 +204,59 @@
     .time-val { font-size: 1.2rem; font-weight: 800; color: var(--gold); }
     .time-lbl { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
 
+    .voice-section {
+      margin-top: 14px;
+      background: rgba(20, 12, 20, 0.58);
+      border: 1px solid rgba(245, 194, 107, 0.25);
+      border-radius: 18px;
+      padding: 12px;
+    }
+    .voice-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+    .voice-status {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+    .voice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .voice-btn {
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px 10px;
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .voice-btn:active { transform: scale(0.97); }
+    .voice-btn.playing {
+      background: rgba(225, 29, 72, 0.3);
+      border-color: var(--gold);
+      color: #fff;
+    }
+    .voice-stop {
+      grid-column: 1 / -1;
+      background: rgba(18, 11, 18, 0.7);
+      color: var(--accent-soft);
+      border-style: dashed;
+    }
+
     .miss-box {
       margin-top: 12px;
       background: rgba(255, 255, 255, 0.07);
@@ -333,6 +386,7 @@
       grid-template-columns: repeat(3, 1fr);
       gap: 6px;
       box-shadow: 0 14px 34px rgba(0, 0, 0, 0.6);
+      z-index: 20;
     }
     .nav-btn {
       background: transparent;
@@ -399,343 +453,15 @@
           <div class="time-box"><div id="cSecs" class="time-val">0</div><div class="time-lbl">ثانية</div></div>
         </div>
 
-        <button class="btn secondary" style="margin-top:14px;" onclick="showMissMessage()">
-          لو وحشتك دوسي هنا 💌
-        </button>
-        <div id="missBox" class="miss-box"></div>
-      </section>
-
-      <section id="tab-coupons" class="card hidden">
-        <h2>دولاب الكوبونات 🎟️</h2>
-        <p id="couponStats">المتبقي في السحب: 15 من 15</p>
-
-        <button class="btn" onclick="drawCoupon()">اسحبي كوبون 🎟️</button>
-        <div class="grid-2">
-          <button class="btn secondary" onclick="copyLast()">نسخ آخر كود 📋</button>
-          <button class="btn ghost" onclick="resetWallet()">تصفير 🔄</button>
-        </div>
-
-        <div id="toast" class="toast"></div>
-        <div id="latestBox"></div>
-
-        <div class="tabs-row">
-          <div class="chip active" data-filter="all" onclick="setFilter('all')">الكل</div>
-          <div class="chip" data-filter="ready" onclick="setFilter('ready')">جاهز</div>
-          <div class="chip" data-filter="used" onclick="setFilter('used')">مصروف</div>
-        </div>
-        <div id="walletList" class="list"></div>
-      </section>
-
-      <section id="tab-letters" class="card hidden">
-        <h2>غرفة الأظرف ✉️</h2>
-        <p>كل ظرف مقفول لوقت معين، دوسي عليه عشان يتفتح.</p>
-        <div class="list" id="lettersList"></div>
-      </section>
-    </div>
-  </div>
-
-  <nav id="bottomNav" class="nav hidden">
-    <button class="nav-btn active" data-tab="salon" onclick="switchTab('salon')">
-      <span>🏠</span><span>الصالون</span>
-    </button>
-    <button class="nav-btn" data-tab="coupons" onclick="switchTab('coupons')">
-      <span>🎟️</span><span>الكوبونات</span>
-    </button>
-    <button class="nav-btn" data-tab="letters" onclick="switchTab('letters')">
-      <span>✉️</span><span>الأظرف</span>
-    </button>
-  </nav>
-
-  <script>
-    const START_DATE = new Date(2022, 7, 28, 0, 0, 0);
-    const STORAGE_KEY = "our_little_home_v3";
-    const YOUR_WHATSAPP = "201033413829";
-
-    function notifyWhatsApp(eventText, code = "") {
-      const msg = encodeURIComponent(
-        `🏠 بيتنا الصغير\n${eventText}${code ? `\nالكود: ${code}` : ""}`
-      );
-      window.open(`https://wa.me/${YOUR_WHATSAPP}?text=${msg}`, "_blank");
-    }
-
-    (function setupBgFallback() {
-      const probe = new Image();
-      probe.onload = () => {
-        document.documentElement.style.setProperty("--bg-img", 'url("./bg.jpg")');
-      };
-      probe.onerror = () => {
-        document.querySelectorAll(".bg-photo").forEach(img => { img.style.display = "none"; });
-      };
-      probe.src = "./bg.jpg";
-    })();
-
-    const MISS_MESSAGES = [
-      "حتى لو مش جنبك دلوقتي، إنتِ أول حاجة في دماغي أول ما أفضى.",
-      "خدي نفس طويل وابتسمي… أنا بحبك أكتر مما بتتخيلي.",
-      "لو يومك كان تقيل، افتكري إن في واحد هنا مستني يحكي معاكي ويفكّك.",
-      "إنتِ مش بس خطيبتي، إنتِ الراحة اللي برجع لها في آخر اليوم.",
-      "ابعتيلي أي كلمة دلوقتي حتى لو نقطة، وهتلاقيني موجود.",
-      "في حاجات كتير تتقال، بس المختصر: وجودك فارق جدًا."
-    ];
-
-    const LETTERS = [
-      ["افتحيه لما تكوني متضايقة مني", "لو أنا السبب في زعلك، حقك عليّا من غير مبررات. أنا مش ضدك ولا بحب أشوفك زعلانة — تعالى نتكلم ونصلّحها سوا."],
-      ["افتحيه لما تبقي مضغوطة", "سيبي كل حاجة ربع ساعة، اشربي حاجة بتحبيها، وافتكري إنك قد أي ضغط وإننا سوا في اللي جاي."],
-      ["افتحيه لما تشتاقيلي", "اسحبي كوبون من الدولاب أو ابعتيلي «تعالى» ونتقابل في أقرب وقت."],
-      ["ظرف مفاجأة", "المفاجأة مش دايمًا هدية كبيرة… أحيانًا بتبقى خروجة هادية وكلام من القلب من غير موبايلات."]
-    ];
-
-    const COUPONS = [
-      ["ترقصيلي", "رقصة صغيرة خاصة ليا لما نتقابل، من غير كسوف ولا تأجيل."],
-      ["تقوليلي يا حبيبي لمدة أسبوع", "أسبوع كامل وأنا بسمعها منك في الكلام، وأي يوم تفوّتيه يترحّل."],
-      ["بوسة", "تتصرف في ثانية أول ما نشوف بعض، ومن غير مقدمات."],
-      ["خروجة ومشروب على حسابي", "المكان والمشروب عليّا ومن غير ما تسألي عن السعر."],
-      ["حضن طويل", "أول ما نتقابل، يقفل أي تعب أو زعل."],
-      ["حق الفيتو (مرة واحدة)", "لو اتفقنا على حاجة ومش عاجباكي، الكوبون ده يلغيها فورًا."],
-      ["إنتِ الصح في الخناقة", "حتى لو غلطانة… الكوبون ده يأجّل المحاكمة لبكرة."],
-      ["أكلة إنتِ اللي تختاريها", "أطلبلك اللي على مزاجك من غير تعليق."],
-      ["ربع ساعة رغي وأنا ساكت", "احكي أي حاجة في دماغك وأنا هسمعك بتركيز."],
-      ["فويس نوت بصوتي", "أقولك فيه حاجة نفسي تسمعيها بصراحة."],
-      ["إعفاء من الرد السريع", "لو مش قادرة تردي النهارده، الكوبون ده يقفّل العداد."],
-      ["الريموت في إيدك", "اختيار الفيلم أو الأغنية أو المسلسل."],
-      ["رسالة فيها كلام حقيقي", "من غير كليشيهات، كلام من قلبي ليكي."],
-      ["مفاجأة صغيرة", "حاجة بسيطة في أقرب مقابلة، مش لازم مناسبة."],
-      ["كوبون مفتوح على بياض", "اطلبي حاجة واحدة معقولة في دماغك وأنا موافق."]
-    ];
-
-    let currentTab = "salon";
-    let currentFilter = "all";
-    let state = loadState();
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
-      } catch (_) {}
-      return { agreed: false, wallet: [], lastCode: null };
-    }
-
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-
-    function agree() {
-      state.agreed = true;
-      saveState();
-      render();
-    }
-
-    function updateGreeting() {
-      const h = new Date().getHours();
-      const text = h < 12 ? "صباح الخير يا ست الكل" : (h < 18 ? "مساء النور يا ست الكل" : "مساء الخير يا قمر");
-      document.getElementById("greetingText").textContent = text;
-    }
-
-    function calcElapsed(start, now) {
-      if (now <= start) return { years: 0, days: 0, hours: 0, mins: 0, secs: 0 };
-      let years = now.getFullYear() - start.getFullYear();
-      let anchor = new Date(start.getFullYear() + years, start.getMonth(), start.getDate(), start.getHours(), start.getMinutes(), start.getSeconds());
-      if (anchor > now) {
-        years -= 1;
-        anchor = new Date(start.getFullYear() + years, start.getMonth(), start.getDate(), start.getHours(), start.getMinutes(), start.getSeconds());
-      }
-      const rem = now.getTime() - anchor.getTime();
-      return {
-        years,
-        days: Math.floor(rem / 86400000),
-        hours: Math.floor((rem % 86400000) / 3600000),
-        mins: Math.floor((rem % 3600000) / 60000),
-        secs: Math.floor((rem % 60000) / 1000)
-      };
-    }
-
-    function updateCounter() {
-      const e = calcElapsed(START_DATE, new Date());
-      document.getElementById("cYears").textContent = e.years;
-      document.getElementById("cDays").textContent = e.days;
-      document.getElementById("cHours").textContent = e.hours;
-      document.getElementById("cMins").textContent = e.mins;
-      document.getElementById("cSecs").textContent = e.secs;
-    }
-
-    function showMissMessage() {
-      const box = document.getElementById("missBox");
-      box.textContent = MISS_MESSAGES[Math.floor(Math.random() * MISS_MESSAGES.length)];
-      box.style.display = "block";
-    }
-
-    function switchTab(tab) {
-      currentTab = tab;
-      ["salon", "coupons", "letters"].forEach(id => {
-        document.getElementById("tab-" + id).classList.toggle("hidden", id !== tab);
-      });
-      document.querySelectorAll(".nav-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.tab === tab);
-      });
-    }
-
-    function showToast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.style.display = "block";
-    }
-
-    function makeCode(index) {
-      const rand = Math.floor(10 + Math.random() * 89);
-      return `HOME-${rand}${String(index + 1).padStart(2, "0")}`;
-    }
-
-    function drawCoupon() {
-      const usedTitles = new Set(state.wallet.map(c => c.title));
-      const available = COUPONS
-        .map(([title, note], i) => ({ i, title, note }))
-        .filter(item => !usedTitles.has(item.title));
-
-      if (!available.length) {
-        showToast("خلصتي كل الـ 15 كوبون! دوسي «تصفير 🔄» لو عايزة تبدأي من جديد.");
-        return;
-      }
-
-      const pick = available[Math.floor(Math.random() * available.length)];
-      const entry = { code: makeCode(pick.i), title: pick.title, note: pick.note, used: false };
-      state.wallet.unshift(entry);
-      state.lastCode = entry.code;
-      saveState();
-      showToast("اتسحب كوبون جديد 🎉");
-      renderCoupons();
-      notifyWhatsApp(`سحبت كوبون جديد: ${entry.title}`, entry.code);
-    }
-
-    function redeemCoupon(code) {
-      const item = state.wallet.find(c => c.code === code);
-      if (!item || item.used) return;
-      item.used = true;
-      saveState();
-      showToast(`تمام، اتصرف الكوبون ${code} ✅`);
-      renderCoupons();
-      notifyWhatsApp(`اتصرف الكوبون: ${item.title}`, item.code);
-    }
-
-    function copyLast() {
-      if (!state.lastCode) {
-        showToast("لسه مفيش كود تنسخيه.");
-        return;
-      }
-      navigator.clipboard?.writeText(state.lastCode);
-      showToast(`اتنسخ الكود: ${state.lastCode} — ابعتهولي في الشات.`);
-    }
-
-    function resetWallet() {
-      if (!confirm("متأكدة إنك عايزة تصفّري الكوبونات؟")) return;
-      state.wallet = [];
-      state.lastCode = null;
-      saveState();
-      showToast("اتصفرت المحفظة.");
-      renderCoupons();
-    }
-
-    function setFilter(filter) {
-      currentFilter = filter;
-      document.querySelectorAll(".chip").forEach(c => {
-        c.classList.toggle("active", c.dataset.filter === filter);
-      });
-      renderCoupons();
-    }
-
-    function renderCoupons() {
-      const remaining = COUPONS.length - state.wallet.length;
-      document.getElementById("couponStats").textContent = `المتبقي في السحب: ${remaining} من ${COUPONS.length}`;
-      document.getElementById("walletBadge").textContent = `${state.wallet.length} / ${COUPONS.length}`;
-
-      const latest = state.wallet[0];
-      document.getElementById("latestBox").innerHTML = latest ? `
-        <div class="coupon-highlight">
-          <span class="code">${latest.code}</span>
-          <div style="font-weight:800; font-size:1.05rem; margin-bottom:4px;">${latest.title}</div>
-          <div style="color:var(--muted); font-size:0.9rem;">${latest.note}</div>
-        </div>
-      ` : "";
-
-      const filtered = state.wallet.filter(item => {
-        if (currentFilter === "ready") return !item.used;
-        if (currentFilter === "used") return item.used;
-        return true;
-      });
-
-      const list = document.getElementById("walletList");
-      if (!filtered.length) {
-        list.innerHTML = `<p style="font-size:0.9rem;">مفيش كوبونات في القسم ده دلوقتي.</p>`;
-        return;
-      }
-
-      list.innerHTML = filtered.map(item => `
-        <div class="item">
-          <div>
-            <strong>${item.title}</strong>
-            <small>${item.code} — ${item.note}</small>
+        <div class="voice-section">
+          <div class="voice-head">
+            <span>🎙️ فويسات بصوتي</span>
+            <span id="voiceStatus" class="voice-status">جاهز للتشغيل</span>
           </div>
-          ${item.used
-            ? `<span class="badge-used">مصروف ✅</span>`
-            : `<button class="mini-btn" onclick="redeemCoupon('${item.code}')">اصرف</button>`
-          }
-        </div>
-      `).join("");
-    }
-
-    function renderLetters() {
-      const list = document.getElementById("lettersList");
-      list.innerHTML = LETTERS.map(([title, body], idx) => `
-        <div class="env-card" id="env-${idx}" onclick="document.getElementById('env-${idx}').classList.toggle('open')">
-          <div class="env-head">
-            <span>✉️ ${title}</span>
-            <span style="color:var(--gold); font-size:0.82rem;">افتح</span>
+          <div class="voice-grid">
+            <button type="button" class="voice-btn" data-voice="morning.m4a" onclick="playVoice('morning.m4a', 'صباح الخير ☀️', this)">☀️ صباح الخير</button>
+            <button type="button" class="voice-btn" data-voice="night.m4a" onclick="playVoice('night.m4a', 'مساء الخير 🌙', this)">🌙 مساء الخير</button>
+            <button type="button" class="voice-btn" data-voice="love.m4a" onclick="playVoice('love.m4a', 'بحبك ❤️', this)">❤️ بحبك</button>
+            <button type="button" class="voice-btn" data-voice="drama.m4a" onclick="playVoice('drama.m4a', 'نكد 🙄', this)">🙄 نكد</button>
+            <button type="button" class="voice-btn voice-stop" onclick="stopVoice()">⏹️ إيقاف الصوت</button>
           </div>
-          <div class="env-body">${body}</div>
-        </div>
-      `).join("");
-    }
-
-    function render() {
-      document.getElementById("agreeView").classList.toggle("hidden", state.agreed);
-      document.getElementById("homeShell").classList.toggle("hidden", !state.agreed);
-      document.getElementById("bottomNav").classList.toggle("hidden", !state.agreed);
-      if (!state.agreed) return;
-      updateGreeting();
-      updateCounter();
-      renderCoupons();
-      renderLetters();
-      switchTab(currentTab);
-    }
-
-    render();
-    setInterval(updateCounter, 1000);
-  </script>
-</body>
-</html>
-<!-- آخر عناصر الصفحة -->
-  <div id="voice-box" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px;">
-    <button type="button" onclick="playVoice('morning.m4a')">صباح الخير ☀️</button>
-    <button type="button" onclick="playVoice('night.m4a')">مساء الخير 🌙</button>
-    <button type="button" onclick="playVoice('love.m4a')">بحبك ❤️</button>
-    <button type="button" onclick="playVoice('drama.m4a')">نكد 🙄</button>
-    <button type="button" onclick="stopVoice()">إيقاف ⏹️</button>
-  </div>
-
-  <audio id="voicePlayer" preload="none"></audio>
-
-  <script>
-    const voicePlayer = document.getElementById('voicePlayer');
-
-    function playVoice(fileName) {
-      voicePlayer.src = fileName;
-      voicePlayer.currentTime = 0;
-      voicePlayer.play().catch(() => {});
-    }
-
-    function stopVoice() {
-      voicePlayer.pause();
-      voicePlayer.currentTime = 0;
-    }
-  </script>
-</body>
-</html>
