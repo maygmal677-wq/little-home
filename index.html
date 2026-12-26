@@ -177,7 +177,7 @@
     .time-val { font-size: 1.2rem; font-weight: 800; color: var(--gold); }
     .time-lbl { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
 
-    /* دفتر الحسابات الحي (بدون زراير إظهار) */
+    /* دفتر الحسابات الحي */
     .ledger-panel {
       margin-top: 14px;
       background: linear-gradient(160deg, rgba(38, 21, 36, 0.88), rgba(18, 11, 18, 0.82));
@@ -207,7 +207,6 @@
       font-size: 0.9rem;
       font-weight: 800;
       color: var(--gold);
-      letter-spacing: 0.2px;
     }
     .ledger-tag {
       font-size: 0.73rem;
@@ -251,9 +250,7 @@
       opacity: 0.9;
     }
 
-    .scale-wrap {
-      margin-top: 12px;
-    }
+    .scale-wrap { margin-top: 12px; }
     .scale-meta {
       display: flex;
       justify-content: space-between;
@@ -290,8 +287,19 @@
       transform: translate(-50%, -50%);
       transition: left 0.45s cubic-bezier(0.22, 1, 0.36, 1);
     }
+    .ledger-payout {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: rgba(245, 194, 107, 0.09);
+      border: 1px solid rgba(245, 194, 107, 0.22);
+      font-size: 0.79rem;
+      color: var(--gold);
+      text-align: center;
+      line-height: 1.5;
+    }
     .ledger-verdict {
-      margin-top: 9px;
+      margin-top: 8px;
       font-size: 0.82rem;
       color: var(--text);
       text-align: center;
@@ -542,19 +550,19 @@
           </div>
           <div class="ledger-accounts">
             <div class="acct-box acct-credit">
-              <div class="acct-label"><span>رصيد الدائن</span><span>مستحق لك</span></div>
+              <div class="acct-label"><span>رصيد الدائن</span><span>لك (محصّل)</span></div>
               <div id="creditVal" class="acct-val">0</div>
-              <div id="creditSub" class="acct-sub">نقط صرف وفويسات</div>
+              <div id="creditSub" class="acct-sub">0 مصروف • 0 فويس</div>
             </div>
             <div class="acct-box acct-debit">
-              <div class="acct-label"><span>رصيد المدين</span><span>في ذمة البيت</span></div>
+              <div class="acct-label"><span>رصيد المدين</span><span>عليها (معلّق)</span></div>
               <div id="debitVal" class="acct-val">0</div>
-              <div id="debitSub" class="acct-sub">كوبونات جاهزة وأظرف</div>
+              <div id="debitSub" class="acct-sub">0 جاهز • 4 ظرف مقفول</div>
             </div>
           </div>
           <div class="scale-wrap">
             <div class="scale-meta">
-              <span>مدين (عليها)</span>
+              <span>مدين (معلّق)</span>
               <span>صافي: <strong id="netVal">0</strong></span>
               <span>دائن (لك)</span>
             </div>
@@ -563,6 +571,7 @@
               <div id="scaleNeedle" class="scale-needle"></div>
             </div>
           </div>
+          <div id="ledgerPayout" class="ledger-payout">مستحقاتك الفعلية: لسه مفيش صرف مسجل — أول كوبون يتصرف يبدأ التحصيل.</div>
           <div id="ledgerVerdict" class="ledger-verdict">دفتر البيت مفتوح على بياض، وكل حركة بتوزنه تلقائيًا.</div>
         </div>
 
@@ -632,7 +641,7 @@
   <script>
     (function () {
       const START_DATE = new Date(2021, 7, 28, 0, 0, 0);
-      const STORAGE_KEY = "our_little_home_v8";
+      const STORAGE_KEY = "our_little_home_v9";
       const YOUR_WHATSAPP = "201033413829";
 
       const MISS_MESSAGES = [
@@ -641,7 +650,9 @@
         "مرة تعزمي إنتِ بقى مش كل حاجة عليّا يا حبيبتي 😂",
         "إنتِ الراحة اللي برجع لها في آخر اليوم، بس ده مش معناه إنك تفلتِي من الحساب.",
         "ابعتيلي أي كلمة دلوقتي حتى لو نقطة، وهتلاقيني موجود.",
-        "في حاجات كتير تتقال، بس المختصر: وجودك فارق جدًا."
+        "في حاجات كتير تتقال، بس المختصر: وجودك فارق جدًا.",
+        "لو فاكره إنك هتهربي من العزومة عشان قلتلك وحشتيني… لا يا فندم.",
+        "صوتك بيهدّي يومي كله، بس برضه مش هنسى الكوبونات."
       ];
 
       const LETTERS = [
@@ -677,7 +688,9 @@
         wallet: [],
         lastCode: null,
         openedLetters: [],
-        voicePlays: 0
+        voicePlays: 0,
+        missQueue: [],
+        lastMissIndex: -1
       };
 
       function loadState() {
@@ -691,45 +704,70 @@
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
       }
 
+      function refillMissQueue() {
+        const indices = MISS_MESSAGES.map((_, i) => i);
+        for (let i = indices.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [indices[i], indices[j]] = [indices[j], indices[i]];
+        }
+        // منع تكرار نفس الرسالة عند بداية لفة جديدة
+        if (indices.length > 1 && indices[indices.length - 1] === state.lastMissIndex) {
+          const swapIdx = indices.length - 2;
+          [indices[swapIdx], indices[indices.length - 1]] = [indices[indices.length - 1], indices[swapIdx]];
+        }
+        state.missQueue = indices;
+      }
+
       function computeLedger() {
         const redeemedCount = state.wallet.filter(c => c.used).length;
         const readyCount = state.wallet.filter(c => !c.used).length;
-        const unopenedLetters = Math.max(0, LETTERS.length - (state.openedLetters?.length || 0));
+        const openedCount = Array.isArray(state.openedLetters) ? state.openedLetters.length : 0;
+        const unopenedLetters = Math.max(0, LETTERS.length - openedCount);
+        const voicePlays = state.voicePlays || 0;
 
-        // رصيد الدائن: وزن الصرف الفعلي + الفويسات المسموعة
-        const credit = redeemedCount * 15 + (state.voicePlays || 0) * 3;
-        // رصيد المدين: كوبونات جاهزة لسه متصرفتش + أظرف مقفولة
-        const debit = readyCount * 12 + unopenedLetters * 5;
+        // الدائن (لك): يجمع الكوبونات المصروفة + الفويسات المسموعة + الأظرف المفتوحة
+        const credit = redeemedCount * 20 + voicePlays * 4 + openedCount * 3;
+        // المدين (عليها): الكوبونات الجاهزة اللي لسه متصرفتش
+        const debit = readyCount * 10;
         const net = credit - debit;
 
-        return { credit, debit, net, redeemedCount, readyCount, unopenedLetters };
+        return { credit, debit, net, redeemedCount, readyCount, openedCount, unopenedLetters, voicePlays };
       }
 
       function renderLedger() {
-        const { credit, debit, net, redeemedCount, readyCount, unopenedLetters } = computeLedger();
+        const { credit, debit, net, redeemedCount, readyCount, openedCount, unopenedLetters, voicePlays } = computeLedger();
         document.getElementById("creditVal").textContent = credit;
         document.getElementById("debitVal").textContent = debit;
-        document.getElementById("creditSub").textContent = `${redeemedCount} مصروف • ${state.voicePlays || 0} فويس`;
+        document.getElementById("creditSub").textContent = `${redeemedCount} مصروف • ${voicePlays} فويس • ${openedCount} ظرف`;
         document.getElementById("debitSub").textContent = `${readyCount} جاهز • ${unopenedLetters} ظرف مقفول`;
         document.getElementById("netVal").textContent = (net > 0 ? "+" : "") + net;
 
-        // تحريك إبرة الميزان بين 10% و90% حسب الصافي
         const clamped = Math.max(-60, Math.min(60, net));
         const pct = 50 + (clamped / 60) * 40;
         document.getElementById("scaleNeedle").style.left = `${pct}%`;
 
+        const payoutEl = document.getElementById("ledgerPayout");
         const badge = document.getElementById("ledgerBadge");
         const verdict = document.getElementById("ledgerVerdict");
 
-        if (Math.abs(net) <= 4 && (credit > 0 || debit > 0)) {
-          badge.textContent = "متوازن ⚖️";
-          verdict.textContent = "الكفة مظبوطة بالمللي… بس العزومة لسه متسجلة في ذاكرة البيت.";
-        } else if (net > 4) {
+        const perks = [];
+        if (redeemedCount > 0) perks.push(`${redeemedCount} كوبون اتصرف لك`);
+        if (voicePlays > 0) perks.push(`${voicePlays} مرة سمعتك`);
+        if (openedCount > 0) perks.push(`${openedCount} ظرف اتفتح`);
+
+        payoutEl.textContent = perks.length
+          ? `مستحقاتك الفعلية: ${perks.join(" • ")}`
+          : "مستحقاتك الفعلية: لسه مفيش صرف مسجل — أول كوبون يتصرف يبدأ التحصيل.";
+
+        if (net > 4) {
           badge.textContent = "دائن لصالحك";
-          verdict.textContent = "رصيدك الدائن غالب يا حبيبتي… حِساب الصرف شغال ومش بيهزر.";
+          verdict.textContent = "رصيدك الدائن غالب يا حبيبتي — اللي ليك بقى متسجل وواضح.";
         } else if (net < -4) {
-          badge.textContent = "مدين مفتوح";
-          verdict.textContent = "في كوبونات وأظرف راكنة في الذمة يا كوسة… وقت الصرف قرب.";
+          badge.textContent = "مدين معلّق";
+          verdict.textContent = "في كوبونات جاهزة لسه متصرفتش؛ اصرفي واحد عشان يتحول لحقك.";
+        } else if (credit > 0 || debit > 0) {
+          badge.textContent = "متوازن ⚖️";
+          verdict.textContent = "الكفة متوازنة بين اللي اتصرف واللي لسه جاهز.";
         } else {
           badge.textContent = "بداية العقد";
           verdict.textContent = "دفتر البيت مفتوح على بياض، وكل حركة بتوزنه تلقائيًا.";
@@ -817,8 +855,15 @@
       }
 
       window.showMissMessage = function () {
+        if (!Array.isArray(state.missQueue) || !state.missQueue.length) {
+          refillMissQueue();
+        }
+        const idx = state.missQueue.pop();
+        state.lastMissIndex = idx;
+        saveState();
+
         const box = document.getElementById("missBox");
-        box.textContent = MISS_MESSAGES[Math.floor(Math.random() * MISS_MESSAGES.length)];
+        box.textContent = MISS_MESSAGES[idx];
         box.style.display = "block";
       };
 
