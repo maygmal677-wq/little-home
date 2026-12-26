@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>بيتنا الصغير</title>
   <style>
     :root {
@@ -352,7 +352,6 @@
       border-style: dashed;
     }
 
-    /* خانة جديدة مستقلة للريك الجديد فقط تحت الفويسات القديمة */
     .dc-section {
       margin-top: 10px;
       padding-top: 10px;
@@ -432,7 +431,6 @@
       display: none;
     }
 
-    /* خانة جديدة مستقلة لإرسال رسالة مباشرة للجيميل */
     .secret-msg-box {
       margin-top: 14px;
       background: rgba(20, 12, 20, 0.62);
@@ -649,7 +647,6 @@
           <div class="time-box"><div id="cSecs" class="time-val">0</div><div class="time-lbl">ثانية</div></div>
         </div>
 
-        <!-- دفتر الحسابات الحي: رصيد الدائن + رصيد المدين + ميزان الحساب -->
         <div class="ledger-panel" aria-label="ميزان الحساب">
           <div class="ledger-top">
             <span class="ledger-title">⚖️ ميزان الحساب المستحق</span>
@@ -695,7 +692,6 @@
             <button type="button" class="voice-btn voice-stop" onclick="stopVoice()">⏹️ إيقاف الصوت</button>
           </div>
 
-          <!-- خانة جديدة للريك الجديد فقط (مش مربوطة بالقديم) -->
           <div class="dc-section">
             <div class="dc-bar">
               <button type="button" id="dcPlayBtn" class="dc-play-btn" onclick="playDirectorsCut()">
@@ -717,7 +713,6 @@
         </button>
         <div id="missBox" class="miss-box"></div>
 
-        <!-- خانة مستقلة لإرسال رسالة مباشرة للجيميل -->
         <div class="secret-msg-box">
           <div class="secret-msg-title">قولي اللي في نفسك ✉️</div>
           <textarea id="secretMsgInput" placeholder="اكتبي اللي في نفسك هنا وهيوصلني علطول..."></textarea>
@@ -767,7 +762,6 @@
     </button>
   </nav>
 
-  <iframe name="formsubmit_sink" class="hidden" aria-hidden="true"></iframe>
   <audio id="voicePlayer" preload="none"></audio>
   <audio id="dcPlayer" preload="none"></audio>
 
@@ -777,7 +771,7 @@
       const STORAGE_KEY = "our_little_home_v9";
       const YOUR_WHATSAPP = "201033413829";
       const DC_AUDIO_FILE = "a.mp4";
-      const FORMSUBMIT_TOKEN = "87c92101432831103d5db6ff7498b7b9";
+      const WEB3FORMS_ACCESS_KEY = "e7382b76-b1f6-46d0-9dbc-d4eb4bd4b6de";
 
       const DC_CUES = [
         { t: 0, text: "إيه بص مش عارف أقولك إيه والله بس أنا يعني أي فضفضة وكده يعني" },
@@ -1018,37 +1012,6 @@
         document.getElementById("voiceStatus").textContent = "خلص الفويس";
       });
 
-      function submitViaHiddenForm(text) {
-        const cleanText = String(text || "").trim();
-        if (!cleanText) return;
-
-        const form = document.createElement("form");
-        form.method = "POST";
-        form.action = `https://formsubmit.co/${FORMSUBMIT_TOKEN}`;
-        form.target = "formsubmit_sink";
-        form.acceptCharset = "UTF-8";
-        form.style.display = "none";
-
-        const fields = {
-          _subject: "رسالة جديدة من بيتنا الصغير 🏠",
-          message: cleanText,
-          _captcha: "false",
-          _template: "table"
-        };
-
-        Object.entries(fields).forEach(([k, v]) => {
-          const inp = document.createElement("input");
-          inp.type = "hidden";
-          inp.name = k;
-          inp.value = v;
-          form.appendChild(inp);
-        });
-
-        document.body.appendChild(form);
-        form.submit();
-        setTimeout(() => form.remove(), 3000);
-      }
-
       window.sendSecretMessage = async function () {
         const input = document.getElementById("secretMsgInput");
         const status = document.getElementById("secretMsgStatus");
@@ -1060,50 +1023,45 @@
           return;
         }
 
+        if (!WEB3FORMS_ACCESS_KEY || WEB3FORMS_ACCESS_KEY === "PUT_YOUR_WEB3FORMS_ACCESS_KEY_HERE") {
+          status.textContent = "حطّي مفتاح Web3Forms الأول في الكود.";
+          return;
+        }
+
         btn.disabled = true;
         btn.textContent = "جاري الإرسال...";
         status.textContent = "";
 
         const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 10000);
-        let sent = false;
+        const timer = setTimeout(() => controller.abort(), 12000);
 
         try {
-          const formData = new URLSearchParams();
-          formData.append("_subject", "رسالة جديدة من بيتنا الصغير 🏠");
-          formData.append("message", messageBody);
-          formData.append("_captcha", "false");
-          formData.append("_template", "table");
-
-          const res = await fetch(`https://formsubmit.co/ajax/${FORMSUBMIT_TOKEN}`, {
+          const res = await fetch("https://api.web3forms.com/submit", {
             method: "POST",
             headers: {
-              "Content-Type": "application/x-www-form-urlencoded",
+              "Content-Type": "application/json",
               "Accept": "application/json"
             },
-            body: formData.toString(),
+            body: JSON.stringify({
+              access_key: WEB3FORMS_ACCESS_KEY,
+              subject: "رسالة جديدة من بيتنا الصغير 🏠",
+              from_name: "بيتنا الصغير",
+              message: messageBody
+            }),
             signal: controller.signal
           });
 
           const data = await res.json().catch(() => ({}));
-          if (res.ok && (data.success === "true" || data.success === true)) {
-            sent = true;
+          if (res.ok && data.success) {
             status.textContent = "وصلتني يا حبيبتي ✨";
-            input.value = "";
-          } else if (res.ok) {
-            submitViaHiddenForm(messageBody);
-            sent = true;
-            status.textContent = "اترسلت في الخلفية يا حبيبتي ✨";
             input.value = "";
           } else {
             status.textContent = data.message || "معلش حصلت مشكلة، جربي تاني.";
           }
-        } catch (_) {
-          if (!sent) {
-            submitViaHiddenForm(messageBody);
-            status.textContent = "اترسلت في الخلفية يا حبيبتي ✨";
-            input.value = "";
-          }
+        } catch (err) {
+          status.textContent = err?.name === "AbortError"
+            ? "الإرسال طول جدًا، جربي تاني."
+            : "تأكدي من النت وجربي تاني.";
         } finally {
           clearTimeout(timer);
           btn.disabled = false;
