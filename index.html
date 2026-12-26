@@ -476,122 +476,307 @@
   <audio id="voicePlayer" preload="none"></audio>
 
   <script>
-    const START_DATE = new Date(2021, 7, 28, 0, 0, 0);
-    const STORAGE_KEY = "our_little_home_v6";
-    const YOUR_WHATSAPP = "201033413829";
+    (function () {
+      const START_DATE = new Date(2021, 7, 28, 0, 0, 0);
+      const STORAGE_KEY = "our_little_home_v7";
+      const YOUR_WHATSAPP = "201033413829";
 
-    const voicePlayer = document.getElementById("voicePlayer");
+      const MISS_MESSAGES = [
+        "بحبك يا كوسة… حتى لو مش جنبك دلوقتي، إنتِ أول حاجة في دماغي.",
+        "خدي نفس طويل وابتسمي… وبلاش «أصل مرة» لما أقولك وحشتيني.",
+        "مرة تعزمي إنتِ بقى مش كل حاجة عليّا يا حبيبتي 😂",
+        "إنتِ الراحة اللي برجع لها في آخر اليوم، بس ده مش معناه إنك تفلتِي من الحساب.",
+        "ابعتيلي أي كلمة دلوقتي حتى لو نقطة، وهتلاقيني موجود.",
+        "في حاجات كتير تتقال، بس المختصر: وجودك فارق جدًا."
+      ];
 
-    function clearVoiceActive() {
-      document.querySelectorAll(".voice-btn[data-voice]").forEach(btn => btn.classList.remove("playing"));
-    }
+      const LETTERS = [
+        ["افتحيه لما تكوني متضايقة مني", "لو أنا السبب في زعلك، حقك عليّا… بس مش دايمًا «أصل مرة» تمشي، تعالى نتكلم ونصلّحها سوا."],
+        ["افتحيه لما تبقي مضغوطة", "سيبي كل حاجة ربع ساعة، اشربي حاجة بتحبيها، وافتكري إننا سوا في اللي جاي."],
+        ["افتحيه لما تشتاقيلي", "اسحبي كوبون من الدولاب أو ابعتيلي «تعالى» — وبلاش كسوف."],
+        ["ظرف مفاجأة", "المفاجأة الجاية: خروجة حلوة، والمرة اللي بعدها العزومة عليكي يا حبيبتي 😉"]
+      ];
 
-    function playVoice(fileName, label = fileName, btn = null) {
-      clearVoiceActive();
-      const targetBtn = btn || document.querySelector(`.voice-btn[data-voice="${fileName}"]`);
-      if (targetBtn) targetBtn.classList.add("playing");
-      document.getElementById("voiceStatus").textContent = `جاري التشغيل: ${label}`;
-      voicePlayer.src = `./${fileName}`;
-      voicePlayer.currentTime = 0;
-      voicePlayer.play().catch(() => {
-        document.getElementById("voiceStatus").textContent = "تعذر التشغيل (تأكد من رفع الملف)";
+      const COUPONS = [
+        ["ترقصيلي", "رقصة صغيرة خاصة ليا لما نتقابل، من غير كسوف."],
+        ["تقوليلي يا حبيبي لمدة أسبوع", "أسبوع كامل وأنا بسمعها منك في الكلام، وأي يوم تفوّتيه يترحّل."],
+        ["بوسة", "تتصرف في ثانية أول ما نشوف بعض."],
+        ["عزومة على حسابك (مرة واحدة)", "عشان نكسر القاعدة شوية: المرة دي عليكي يا قمر."],
+        ["حضن طويل", "أول ما نتقابل، يقفل أي تعب أو زعل."],
+        ["حق الفيتو (مرة واحدة)", "لو اتفقنا على حاجة ومش عاجباكي، الكوبون ده يلغيها فورًا."],
+        ["إنتِ الصح في الخناقة", "حتى لو غلطانة… الكوبون ده يأجّل المحاكمة لبكرة."],
+        ["أكلة إنتِ اللي تختاريها", "أطلبلك اللي على مزاجك من غير تعليق."],
+        ["ربع ساعة رغي وأنا ساكت", "احكي أي حاجة في دماغك وأنا هسمعك بتركيز."],
+        ["فويس نوت بصوتي", "أقولك فيه حاجة نفسي تسمعيها بصراحة."],
+        ["إعفاء من الرد السريع", "لو مش قادرة تردي النهارده، الكوبون ده يقفّل العداد."],
+        ["الريموت في إيدك", "اختيار الفيلم أو الأغنية أو المسلسل."],
+        ["رسالة فيها كلام حقيقي", "من غير كليشيهات، كلام من قلبي ليكي."],
+        ["مفاجأة صغيرة", "حاجة بسيطة في أقرب مقابلة، مش لازم مناسبة."],
+        ["كوبون مفتوح على بياض", "اطلبي حاجة واحدة معقولة في دماغك وأنا موافق."]
+      ];
+
+      const voicePlayer = document.getElementById("voicePlayer");
+      let currentTab = "salon";
+      let currentFilter = "all";
+      let state = { agreed: false, wallet: [], lastCode: null };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) state = Object.assign(state, JSON.parse(raw));
+        } catch (_) {}
+      }
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+      }
+
+      function clearVoiceActive() {
+        document.querySelectorAll(".voice-btn[data-voice]").forEach(btn => btn.classList.remove("playing"));
+      }
+
+      window.playVoice = function (fileName, label = fileName, btn = null) {
+        clearVoiceActive();
+        const targetBtn = btn || document.querySelector(`.voice-btn[data-voice="${fileName}"]`);
+        if (targetBtn) targetBtn.classList.add("playing");
+        document.getElementById("voiceStatus").textContent = `جاري التشغيل: ${label}`;
+        voicePlayer.src = `./${fileName}`;
+        voicePlayer.currentTime = 0;
+        voicePlayer.play().catch(() => {
+          document.getElementById("voiceStatus").textContent = "تعذر التشغيل (تأكد من رفع الملف)";
+        });
+      };
+
+      window.stopVoice = function () {
+        voicePlayer.pause();
+        voicePlayer.currentTime = 0;
+        clearVoiceActive();
+        document.getElementById("voiceStatus").textContent = "تم الإيقاف";
+      };
+
+      voicePlayer.addEventListener("ended", () => {
+        clearVoiceActive();
+        document.getElementById("voiceStatus").textContent = "خلص الفويس";
       });
-    }
 
-    function stopVoice() {
-      voicePlayer.pause();
-      voicePlayer.currentTime = 0;
-      clearVoiceActive();
-      document.getElementById("voiceStatus").textContent = "تم الإيقاف";
-    }
+      function notifyWhatsApp(eventText, code = "") {
+        const msg = encodeURIComponent(`🏠 بيتنا الصغير\n${eventText}${code ? `\nالكود: ${code}` : ""}`);
+        window.open(`https://wa.me/${YOUR_WHATSAPP}?text=${msg}`, "_blank");
+      }
 
-    voicePlayer.addEventListener("ended", () => {
-      clearVoiceActive();
-      document.getElementById("voiceStatus").textContent = "خلص الفويس";
-    });
+      (function setupBgFallback() {
+        const probe = new Image();
+        probe.onload = () => {
+          document.documentElement.style.setProperty("--bg-img", 'url("./bg.jpg")');
+        };
+        probe.onerror = () => {
+          document.querySelectorAll(".bg-photo").forEach(img => { img.style.display = "none"; });
+        };
+        probe.src = "./bg.jpg";
+      })();
 
-    function notifyWhatsApp(eventText, code = "") {
-      const msg = encodeURIComponent(`🏠 بيتنا الصغير\n${eventText}${code ? `\nالكود: ${code}` : ""}`);
-      window.open(`https://wa.me/${YOUR_WHATSAPP}?text=${msg}`, "_blank");
-    }
+      function updateGreeting() {
+        const h = new Date().getHours();
+        const text = h < 12 ? "صباح الخير يا حبيبتي" : (h < 18 ? "مساء النور يا حبيبتي" : "مساء الخير يا حبيبتي");
+        document.getElementById("greetingText").textContent = text;
+      }
 
-    (function setupBgFallback() {
-      const probe = new Image();
-      probe.onload = () => {
-        document.documentElement.style.setProperty("--bg-img", 'url("./bg.jpg")');
+      function calcElapsed(start, now) {
+        if (now <= start) return { years: 0, days: 0, hours: 0, mins: 0, secs: 0 };
+        let years = now.getFullYear() - start.getFullYear();
+        let anchor = new Date(start.getFullYear() + years, start.getMonth(), start.getDate(), start.getHours(), start.getMinutes(), start.getSeconds());
+        if (anchor > now) {
+          years -= 1;
+          anchor = new Date(start.getFullYear() + years, start.getMonth(), start.getDate(), start.getHours(), start.getMinutes(), start.getSeconds());
+        }
+        const rem = now.getTime() - anchor.getTime();
+        return {
+          years,
+          days: Math.floor(rem / 86400000),
+          hours: Math.floor((rem % 86400000) / 3600000),
+          mins: Math.floor((rem % 3600000) / 60000),
+          secs: Math.floor((rem % 60000) / 1000)
+        };
+      }
+
+      function updateCounter() {
+        const e = calcElapsed(START_DATE, new Date());
+        document.getElementById("cYears").textContent = e.years;
+        document.getElementById("cDays").textContent = e.days;
+        document.getElementById("cHours").textContent = e.hours;
+        document.getElementById("cMins").textContent = e.mins;
+        document.getElementById("cSecs").textContent = e.secs;
+      }
+
+      window.showMissMessage = function () {
+        const box = document.getElementById("missBox");
+        box.textContent = MISS_MESSAGES[Math.floor(Math.random() * MISS_MESSAGES.length)];
+        box.style.display = "block";
       };
-      probe.onerror = () => {
-        document.querySelectorAll(".bg-photo").forEach(img => { img.style.display = "none"; });
+
+      window.switchTab = function (tab) {
+        currentTab = tab;
+        ["salon", "coupons", "letters"].forEach(id => {
+          document.getElementById("tab-" + id).classList.toggle("hidden", id !== tab);
+        });
+        document.querySelectorAll(".nav-btn").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.tab === tab);
+        });
       };
-      probe.src = "./bg.jpg";
-    })();
 
-    const MISS_MESSAGES = [
-      "بحبك يا كوسة… حتى لو مش جنبك دلوقتي، إنتِ أول حاجة في دماغي.",
-      "خدي نفس طويل وابتسمي… وبلاش «أصل مرة» لما أقولك وحشتيني.",
-      "مرة تعزمي إنتِ بقى مش كل حاجة عليّا يا حبيبتي 😂",
-      "إنتِ الراحة اللي برجع لها في آخر اليوم، بس ده مش معناه إنك تفلتِي من الحساب.",
-      "ابعتيلي أي كلمة دلوقتي حتى لو نقطة، وهتلاقيني موجود.",
-      "في حاجات كتير تتقال، بس المختصر: وجودك فارق جدًا."
-    ];
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.style.display = "block";
+      }
 
-    const LETTERS = [
-      ["افتحيه لما تكوني متضايقة مني", "لو أنا السبب في زعلك، حقك عليّا… بس مش دايمًا «أصل مرة» تمشي، تعالى نتكلم ونصلّحها سوا."],
-      ["افتحيه لما تبقي مضغوطة", "سيبي كل حاجة ربع ساعة، اشربي حاجة بتحبيها، وافتكري إننا سوا في اللي جاي."],
-      ["افتحيه لما تشتاقيلي", "اسحبي كوبون من الدولاب أو ابعتيلي «تعالى» — وبلاش كسوف."],
-      ["ظرف مفاجأة", "المفاجأة الجاية: خروجة حلوة، والمرة اللي بعدها العزومة عليكي يا حبيبتي 😉"]
-    ];
+      function makeCode(index) {
+        const rand = Math.floor(10 + Math.random() * 89);
+        return `HOME-${rand}${String(index + 1).padStart(2, "0")}`;
+      }
 
-    const COUPONS = [
-      ["ترقصيلي", "رقصة صغيرة خاصة ليا لما نتقابل، من غير كسوف."],
-      ["تقوليلي يا حبيبي لمدة أسبوع", "أسبوع كامل وأنا بسمعها منك في الكلام، وأي يوم تفوّتيه يترحّل."],
-      ["بوسة", "تتصرف في ثانية أول ما نشوف بعض."],
-      ["عزومة على حسابك (مرة واحدة)", "عشان نكسر القاعدة شوية: المرة دي عليكي يا قمر."],
-      ["حضن طويل", "أول ما نتقابل، يقفل أي تعب أو زعل."],
-      ["حق الفيتو (مرة واحدة)", "لو اتفقنا على حاجة ومش عاجباكي، الكوبون ده يلغيها فورًا."],
-      ["إنتِ الصح في الخناقة", "حتى لو غلطانة… الكوبون ده يأجّل المحاكمة لبكرة."],
-      ["أكلة إنتِ اللي تختاريها", "أطلبلك اللي على مزاجك من غير تعليق."],
-      ["ربع ساعة رغي وأنا ساكت", "احكي أي حاجة في دماغك وأنا هسمعك بتركيز."],
-      ["فويس نوت بصوتي", "أقولك فيه حاجة نفسي تسمعيها بصراحة."],
-      ["إعفاء من الرد السريع", "لو مش قادرة تردي النهارده، الكوبون ده يقفّل العداد."],
-      ["الريموت في إيدك", "اختيار الفيلم أو الأغنية أو المسلسل."],
-      ["رسالة فيها كلام حقيقي", "من غير كليشيهات، كلام من قلبي ليكي."],
-      ["مفاجأة صغيرة", "حاجة بسيطة في أقرب مقابلة، مش لازم مناسبة."],
-      ["كوبون مفتوح على بياض", "اطلبي حاجة واحدة معقولة في دماغك وأنا موافق."]
-    ];
+      window.drawCoupon = function () {
+        const usedTitles = new Set(state.wallet.map(c => c.title));
+        const available = COUPONS
+          .map(([title, note], i) => ({ i, title, note }))
+          .filter(item => !usedTitles.has(item.title));
 
-    let currentTab = "salon";
-    let currentFilter = "all";
-    let state = { agreed: false, wallet: [], lastCode: null };
+        if (!available.length) {
+          showToast("خلصتي كل الـ 15 كوبون! دوسي «تصفير 🔄» لو عايزة تبدأي من جديد.");
+          return;
+        }
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) state = Object.assign(state, JSON.parse(raw));
-      } catch (_) {}
-    }
+        const pick = available[Math.floor(Math.random() * available.length)];
+        const entry = { code: makeCode(pick.i), title: pick.title, note: pick.note, used: false };
+        state.wallet.unshift(entry);
+        state.lastCode = entry.code;
+        saveState();
+        showToast("اتسحب كوبون جديد 🎉");
+        renderCoupons();
+        notifyWhatsApp(`سحبت كوبون جديد: ${entry.title}`, entry.code);
+      };
 
-    function saveState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
-    }
+      window.redeemCoupon = function (code) {
+        const item = state.wallet.find(c => c.code === code);
+        if (!item || item.used) return;
+        item.used = true;
+        saveState();
+        showToast(`تمام، اتصرف الكوبون ${code} ✅`);
+        renderCoupons();
+        notifyWhatsApp(`اتصرف الكوبون: ${item.title}`, item.code);
+      };
 
-    function agree() {
-      state.agreed = true;
-      saveState();
+      window.copyLast = function () {
+        if (!state.lastCode) {
+          showToast("لسه مفيش كود تنسخيه.");
+          return;
+        }
+        navigator.clipboard?.writeText(state.lastCode);
+        showToast(`اتنسخ الكود: ${state.lastCode}`);
+      };
+
+      window.resetWallet = function () {
+        if (!confirm("متأكدة إنك عايزة تصفّري الكوبونات؟")) return;
+        state.wallet = [];
+        state.lastCode = null;
+        saveState();
+        showToast("اتصفرت المحفظة.");
+        renderCoupons();
+      };
+
+      window.setFilter = function (filter) {
+        currentFilter = filter;
+        document.querySelectorAll(".chip").forEach(c => {
+          c.classList.toggle("active", c.dataset.filter === filter);
+        });
+        renderCoupons();
+      };
+
+      function renderCoupons() {
+        const remaining = COUPONS.length - state.wallet.length;
+        document.getElementById("couponStats").textContent = `المتبقي في السحب: ${remaining} من ${COUPONS.length}`;
+        document.getElementById("walletBadge").textContent = `${state.wallet.length} / ${COUPONS.length}`;
+
+        const latest = state.wallet[0];
+        document.getElementById("latestBox").innerHTML = latest ? `
+          <div class="coupon-highlight">
+            <span class="code">${latest.code}</span>
+            <div style="font-weight:800; font-size:1.05rem; margin-bottom:4px;">${latest.title}</div>
+            <div style="color:var(--muted); font-size:0.9rem;">${latest.note}</div>
+          </div>
+        ` : "";
+
+        const filtered = state.wallet.filter(item => {
+          if (currentFilter === "ready") return !item.used;
+          if (currentFilter === "used") return item.used;
+          return true;
+        });
+
+        const list = document.getElementById("walletList");
+        if (!filtered.length) {
+          list.innerHTML = `<p style="font-size:0.9rem;">مفيش كوبونات في القسم ده دلوقتي.</p>`;
+          return;
+        }
+
+        list.innerHTML = filtered.map(item => `
+          <div class="item">
+            <div>
+              <strong>${item.title}</strong>
+              <small>${item.code} — ${item.note}</small>
+            </div>
+            ${item.used
+              ? `<span class="badge-used">مصروف ✅</span>`
+              : `<button type="button" class="mini-btn" onclick="redeemCoupon('${item.code}')">اصرف</button>`
+            }
+          </div>
+        `).join("");
+      }
+
+      function renderLetters() {
+        const list = document.getElementById("lettersList");
+        list.innerHTML = LETTERS.map(([title, body], idx) => `
+          <div class="env-card" id="env-${idx}" onclick="document.getElementById('env-${idx}').classList.toggle('open')">
+            <div class="env-head">
+              <span>✉️ ${title}</span>
+              <span style="color:var(--gold); font-size:0.82rem;">افتح</span>
+            </div>
+            <div class="env-body">${body}</div>
+          </div>
+        `).join("");
+      }
+
+      function render() {
+        const agreeView = document.getElementById("agreeView");
+        const homeShell = document.getElementById("homeShell");
+        const bottomNav = document.getElementById("bottomNav");
+
+        if (state.agreed) {
+          agreeView.style.setProperty("display", "none", "important");
+          homeShell.classList.remove("hidden");
+          bottomNav.classList.remove("hidden");
+          updateGreeting();
+          updateCounter();
+          renderCoupons();
+          renderLetters();
+          window.switchTab(currentTab);
+        } else {
+          agreeView.style.removeProperty("display");
+          homeShell.classList.add("hidden");
+          bottomNav.classList.add("hidden");
+        }
+      }
+
+      window.agree = function () {
+        state.agreed = true;
+        saveState();
+        render();
+      };
+
+      loadState();
       render();
-    }
-
-    document.getElementById("agreeBtn").addEventListener("click", agree);
-
-    function updateGreeting() {
-      const h = new Date().getHours();
-      const text = h < 12 ? "صباح الخير يا حبيبتي" : (h < 18 ? "مساء النور يا حبيبتي" : "مساء الخير يا حبيبتي");
-      document.getElementById("greetingText").textContent = text;
-    }
-
-    function calcElapsed(start, now) {
-      if (now <= start) return { years: 0, days: 0, hours: 0, mins: 0, secs: 0 };
-      let years = now.getFullYear() - start.getFullYear();
-      let anchor = new Date(start.getFullYear() + years, start.getMonth(), start.getDate(), start.getHours(), start.getMinutes(), start.getSeconds());
-      if (anchor > now) {
-        years -= 1;
+      document.getElementById("agreeBtn").addEventListener("click", window.agree);
+      setInterval(updateCounter, 1000);
+    })();
+  </script>
+</body>
+</html>
