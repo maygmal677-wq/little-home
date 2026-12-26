@@ -177,6 +177,128 @@
     .time-val { font-size: 1.2rem; font-weight: 800; color: var(--gold); }
     .time-lbl { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
 
+    /* دفتر الحسابات الحي (بدون زراير إظهار) */
+    .ledger-panel {
+      margin-top: 14px;
+      background: linear-gradient(160deg, rgba(38, 21, 36, 0.88), rgba(18, 11, 18, 0.82));
+      border: 1px solid rgba(245, 194, 107, 0.34);
+      border-radius: 20px;
+      padding: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+    .ledger-panel::after {
+      content: "";
+      position: absolute;
+      inset: 0 auto auto 0;
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), var(--accent-soft), transparent);
+      opacity: 0.7;
+    }
+    .ledger-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+    .ledger-title {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--gold);
+      letter-spacing: 0.2px;
+    }
+    .ledger-tag {
+      font-size: 0.73rem;
+      color: var(--accent-soft);
+      background: rgba(225, 29, 72, 0.18);
+      border: 1px solid rgba(253, 164, 175, 0.28);
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .ledger-accounts {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .acct-box {
+      background: rgba(16, 10, 16, 0.65);
+      border: 1px solid rgba(255, 232, 240, 0.12);
+      border-radius: 15px;
+      padding: 10px 11px;
+    }
+    .acct-label {
+      font-size: 0.74rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .acct-val {
+      font-size: 1.28rem;
+      font-weight: 900;
+      margin-top: 3px;
+      font-variant-numeric: tabular-nums;
+    }
+    .acct-credit .acct-val { color: var(--gold); }
+    .acct-debit .acct-val { color: var(--accent-soft); }
+    .acct-sub {
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-top: 2px;
+      opacity: 0.9;
+    }
+
+    .scale-wrap {
+      margin-top: 12px;
+    }
+    .scale-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .scale-track {
+      position: relative;
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(253, 164, 175, 0.28), rgba(245, 194, 107, 0.22) 50%, rgba(34, 197, 94, 0.32));
+      border: 1px solid rgba(255, 232, 240, 0.14);
+    }
+    .scale-center {
+      position: absolute;
+      left: 50%;
+      top: -3px;
+      width: 2px;
+      height: 16px;
+      background: rgba(255, 247, 250, 0.45);
+      transform: translateX(-50%);
+    }
+    .scale-needle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--gold);
+      border: 2px solid #120b12;
+      box-shadow: 0 0 12px rgba(245, 194, 107, 0.75);
+      transform: translate(-50%, -50%);
+      transition: left 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ledger-verdict {
+      margin-top: 9px;
+      font-size: 0.82rem;
+      color: var(--text);
+      text-align: center;
+      line-height: 1.5;
+      opacity: 0.95;
+    }
+
     .voice-section {
       margin-top: 14px;
       background: rgba(20, 12, 20, 0.62);
@@ -412,6 +534,38 @@
           <div class="time-box"><div id="cSecs" class="time-val">0</div><div class="time-lbl">ثانية</div></div>
         </div>
 
+        <!-- دفتر الحسابات الحي: رصيد الدائن + رصيد المدين + ميزان الحساب -->
+        <div class="ledger-panel" aria-label="ميزان الحساب">
+          <div class="ledger-top">
+            <span class="ledger-title">⚖️ ميزان الحساب المستحق</span>
+            <span id="ledgerBadge" class="ledger-tag">متوازن</span>
+          </div>
+          <div class="ledger-accounts">
+            <div class="acct-box acct-credit">
+              <div class="acct-label"><span>رصيد الدائن</span><span>مستحق لك</span></div>
+              <div id="creditVal" class="acct-val">0</div>
+              <div id="creditSub" class="acct-sub">نقط صرف وفويسات</div>
+            </div>
+            <div class="acct-box acct-debit">
+              <div class="acct-label"><span>رصيد المدين</span><span>في ذمة البيت</span></div>
+              <div id="debitVal" class="acct-val">0</div>
+              <div id="debitSub" class="acct-sub">كوبونات جاهزة وأظرف</div>
+            </div>
+          </div>
+          <div class="scale-wrap">
+            <div class="scale-meta">
+              <span>مدين (عليها)</span>
+              <span>صافي: <strong id="netVal">0</strong></span>
+              <span>دائن (لك)</span>
+            </div>
+            <div class="scale-track">
+              <div class="scale-center"></div>
+              <div id="scaleNeedle" class="scale-needle"></div>
+            </div>
+          </div>
+          <div id="ledgerVerdict" class="ledger-verdict">دفتر البيت مفتوح على بياض، وكل حركة بتوزنه تلقائيًا.</div>
+        </div>
+
         <div class="voice-section">
           <div class="voice-head">
             <span>🎙️ فويسات بصوتي</span>
@@ -478,7 +632,7 @@
   <script>
     (function () {
       const START_DATE = new Date(2021, 7, 28, 0, 0, 0);
-      const STORAGE_KEY = "our_little_home_v7";
+      const STORAGE_KEY = "our_little_home_v8";
       const YOUR_WHATSAPP = "201033413829";
 
       const MISS_MESSAGES = [
@@ -518,7 +672,13 @@
       const voicePlayer = document.getElementById("voicePlayer");
       let currentTab = "salon";
       let currentFilter = "all";
-      let state = { agreed: false, wallet: [], lastCode: null };
+      let state = {
+        agreed: false,
+        wallet: [],
+        lastCode: null,
+        openedLetters: [],
+        voicePlays: 0
+      };
 
       function loadState() {
         try {
@@ -531,6 +691,51 @@
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
       }
 
+      function computeLedger() {
+        const redeemedCount = state.wallet.filter(c => c.used).length;
+        const readyCount = state.wallet.filter(c => !c.used).length;
+        const unopenedLetters = Math.max(0, LETTERS.length - (state.openedLetters?.length || 0));
+
+        // رصيد الدائن: وزن الصرف الفعلي + الفويسات المسموعة
+        const credit = redeemedCount * 15 + (state.voicePlays || 0) * 3;
+        // رصيد المدين: كوبونات جاهزة لسه متصرفتش + أظرف مقفولة
+        const debit = readyCount * 12 + unopenedLetters * 5;
+        const net = credit - debit;
+
+        return { credit, debit, net, redeemedCount, readyCount, unopenedLetters };
+      }
+
+      function renderLedger() {
+        const { credit, debit, net, redeemedCount, readyCount, unopenedLetters } = computeLedger();
+        document.getElementById("creditVal").textContent = credit;
+        document.getElementById("debitVal").textContent = debit;
+        document.getElementById("creditSub").textContent = `${redeemedCount} مصروف • ${state.voicePlays || 0} فويس`;
+        document.getElementById("debitSub").textContent = `${readyCount} جاهز • ${unopenedLetters} ظرف مقفول`;
+        document.getElementById("netVal").textContent = (net > 0 ? "+" : "") + net;
+
+        // تحريك إبرة الميزان بين 10% و90% حسب الصافي
+        const clamped = Math.max(-60, Math.min(60, net));
+        const pct = 50 + (clamped / 60) * 40;
+        document.getElementById("scaleNeedle").style.left = `${pct}%`;
+
+        const badge = document.getElementById("ledgerBadge");
+        const verdict = document.getElementById("ledgerVerdict");
+
+        if (Math.abs(net) <= 4 && (credit > 0 || debit > 0)) {
+          badge.textContent = "متوازن ⚖️";
+          verdict.textContent = "الكفة مظبوطة بالمللي… بس العزومة لسه متسجلة في ذاكرة البيت.";
+        } else if (net > 4) {
+          badge.textContent = "دائن لصالحك";
+          verdict.textContent = "رصيدك الدائن غالب يا حبيبتي… حِساب الصرف شغال ومش بيهزر.";
+        } else if (net < -4) {
+          badge.textContent = "مدين مفتوح";
+          verdict.textContent = "في كوبونات وأظرف راكنة في الذمة يا كوسة… وقت الصرف قرب.";
+        } else {
+          badge.textContent = "بداية العقد";
+          verdict.textContent = "دفتر البيت مفتوح على بياض، وكل حركة بتوزنه تلقائيًا.";
+        }
+      }
+
       function clearVoiceActive() {
         document.querySelectorAll(".voice-btn[data-voice]").forEach(btn => btn.classList.remove("playing"));
       }
@@ -540,6 +745,9 @@
         const targetBtn = btn || document.querySelector(`.voice-btn[data-voice="${fileName}"]`);
         if (targetBtn) targetBtn.classList.add("playing");
         document.getElementById("voiceStatus").textContent = `جاري التشغيل: ${label}`;
+        state.voicePlays = (state.voicePlays || 0) + 1;
+        saveState();
+        renderLedger();
         voicePlayer.src = `./${fileName}`;
         voicePlayer.currentTime = 0;
         voicePlayer.play().catch(() => {
@@ -622,6 +830,7 @@
         document.querySelectorAll(".nav-btn").forEach(btn => {
           btn.classList.toggle("active", btn.dataset.tab === tab);
         });
+        if (tab === "salon") renderLedger();
       };
 
       function showToast(msg) {
@@ -653,6 +862,7 @@
         saveState();
         showToast("اتسحب كوبون جديد 🎉");
         renderCoupons();
+        renderLedger();
         notifyWhatsApp(`سحبت كوبون جديد: ${entry.title}`, entry.code);
       };
 
@@ -663,6 +873,7 @@
         saveState();
         showToast(`تمام، اتصرف الكوبون ${code} ✅`);
         renderCoupons();
+        renderLedger();
         notifyWhatsApp(`اتصرف الكوبون: ${item.title}`, item.code);
       };
 
@@ -682,6 +893,7 @@
         saveState();
         showToast("اتصفرت المحفظة.");
         renderCoupons();
+        renderLedger();
       };
 
       window.setFilter = function (filter) {
@@ -732,17 +944,32 @@
         `).join("");
       }
 
+      window.toggleLetter = function (idx) {
+        const card = document.getElementById("env-" + idx);
+        if (!card) return;
+        card.classList.toggle("open");
+        if (!Array.isArray(state.openedLetters)) state.openedLetters = [];
+        if (!state.openedLetters.includes(idx)) {
+          state.openedLetters.push(idx);
+          saveState();
+          renderLedger();
+        }
+      };
+
       function renderLetters() {
         const list = document.getElementById("lettersList");
-        list.innerHTML = LETTERS.map(([title, body], idx) => `
-          <div class="env-card" id="env-${idx}" onclick="document.getElementById('env-${idx}').classList.toggle('open')">
-            <div class="env-head">
-              <span>✉️ ${title}</span>
-              <span style="color:var(--gold); font-size:0.82rem;">افتح</span>
+        list.innerHTML = LETTERS.map(([title, body], idx) => {
+          const isOpen = Array.isArray(state.openedLetters) && state.openedLetters.includes(idx);
+          return `
+            <div class="env-card ${isOpen ? "open" : ""}" id="env-${idx}" onclick="toggleLetter(${idx})">
+              <div class="env-head">
+                <span>✉️ ${title}</span>
+                <span style="color:var(--gold); font-size:0.82rem;">${isOpen ? "مفتوح" : "افتح"}</span>
+              </div>
+              <div class="env-body">${body}</div>
             </div>
-            <div class="env-body">${body}</div>
-          </div>
-        `).join("");
+          `;
+        }).join("");
       }
 
       function render() {
@@ -756,6 +983,7 @@
           bottomNav.classList.remove("hidden");
           updateGreeting();
           updateCounter();
+          renderLedger();
           renderCoupons();
           renderLetters();
           window.switchTab(currentTab);
