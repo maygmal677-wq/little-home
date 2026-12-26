@@ -712,3 +712,30 @@
   </script>
 </body>
 </html>
+<!-- آخر عناصر الصفحة -->
+  <div id="voice-box" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px;">
+    <button type="button" onclick="playVoice('morning.m4a')">صباح الخير ☀️</button>
+    <button type="button" onclick="playVoice('night.m4a')">مساء الخير 🌙</button>
+    <button type="button" onclick="playVoice('love.m4a')">بحبك ❤️</button>
+    <button type="button" onclick="playVoice('drama.m4a')">نكد 🙄</button>
+    <button type="button" onclick="stopVoice()">إيقاف ⏹️</button>
+  </div>
+
+  <audio id="voicePlayer" preload="none"></audio>
+
+  <script>
+    const voicePlayer = document.getElementById('voicePlayer');
+
+    function playVoice(fileName) {
+      voicePlayer.src = fileName;
+      voicePlayer.currentTime = 0;
+      voicePlayer.play().catch(() => {});
+    }
+
+    function stopVoice() {
+      voicePlayer.pause();
+      voicePlayer.currentTime = 0;
+    }
+  </script>
+</body>
+</html>
