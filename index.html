@@ -777,12 +777,6 @@
       const YOUR_WHATSAPP = "201033413829";
       const DC_AUDIO_FILE = "a.mp4";
       const SECRET_EMAIL = "87c92101432831103d5db6ff7498b7b9";
-```[cite: 3]
-
-ومش محتاج تغيّر أي حاجة في `fetch` لأنها أصلاً شغالة على الشكل ده:
-
-```js
-const res = await fetch(`https://formsubmit.co/ajax/${SECRET_EMAIL}`, {
 
       const DC_CUES = [
         { t: 0, text: "إيه بص مش عارف أقولك إيه والله بس أنا يعني أي فضفضة وكده يعني" },
@@ -1038,28 +1032,38 @@ const res = await fetch(`https://formsubmit.co/ajax/${SECRET_EMAIL}`, {
         btn.textContent = "جاري الإرسال...";
         status.textContent = "";
 
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 12000);
+
         try {
+          const formData = new URLSearchParams();
+          formData.append("_subject", "رسالة جديدة من بيتنا الصغير 🏠");
+          formData.append("message", text);
+          formData.append("_captcha", "false");
+
           const res = await fetch(`https://formsubmit.co/ajax/${SECRET_EMAIL}`, {
             method: "POST",
             headers: {
-              "Content-Type": "application/json",
+              "Content-Type": "application/x-www-form-urlencoded",
               "Accept": "application/json"
             },
-            body: JSON.stringify({
-              _subject: "رسالة جديدة من بيتنا الصغير 🏠",
-              message: text
-            })
+            body: formData.toString(),
+            signal: controller.signal
           });
 
-          if (res.ok) {
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && (data.success === "true" || data.success === true || Object.keys(data).length === 0)) {
             status.textContent = "وصلتني يا حبيبتي ✨";
             input.value = "";
           } else {
-            status.textContent = "معلش حصلت مشكلة، جربي تاني.";
+            status.textContent = data.message || "معلش حصلت مشكلة، جربي تاني.";
           }
-        } catch (_) {
-          status.textContent = "تأكدي من النت وجربي تاني.";
+        } catch (err) {
+          status.textContent = err?.name === "AbortError"
+            ? "الإرسال طول جدًا، جربي تاني."
+            : "تأكدي من النت وجربي تاني.";
         } finally {
+          clearTimeout(timer);
           btn.disabled = false;
           btn.textContent = "إرسال 💌";
         }
