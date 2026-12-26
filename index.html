@@ -352,6 +352,74 @@
       border-style: dashed;
     }
 
+    /* خانة جديدة مستقلة للريك الجديد فقط تحت الفويسات القديمة */
+    .dc-section {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(245, 194, 107, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .dc-bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .dc-play-btn {
+      flex: 1;
+      min-height: 40px;
+      border-radius: 12px;
+      border: 1px solid rgba(245, 194, 107, 0.45);
+      background: linear-gradient(135deg, rgba(225, 29, 72, 0.28), rgba(245, 194, 107, 0.16));
+      color: #fff;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .dc-play-btn.playing {
+      border-color: var(--gold);
+      box-shadow: 0 0 12px rgba(245, 194, 107, 0.35);
+    }
+    .dc-toggle-btn {
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--gold);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .dc-toggle-btn.active {
+      background: rgba(245, 194, 107, 0.2);
+      border-color: var(--gold);
+    }
+    .dc-box {
+      display: none;
+      background: rgba(14, 8, 14, 0.78);
+      border: 1px solid rgba(245, 194, 107, 0.3);
+      border-radius: 14px;
+      padding: 11px 12px;
+      text-align: center;
+    }
+    .dc-box.show { display: block; }
+    .dc-time {
+      font-size: 0.7rem;
+      color: var(--gold);
+      margin-bottom: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+    .dc-line {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.65;
+      min-height: 1.6em;
+    }
+
     .miss-box {
       margin-top: 12px;
       background: rgba(255, 255, 255, 0.08);
@@ -587,6 +655,22 @@
             <button type="button" class="voice-btn" data-voice="drama.m4a" onclick="playVoice('drama.m4a', 'نكد 🙄', this)">🙄 نكد</button>
             <button type="button" class="voice-btn voice-stop" onclick="stopVoice()">⏹️ إيقاف الصوت</button>
           </div>
+
+          <!-- خانة جديدة للريك الجديد فقط (مش مربوطة بالقديم) -->
+          <div class="dc-section">
+            <div class="dc-bar">
+              <button type="button" id="dcPlayBtn" class="dc-play-btn" onclick="playDirectorsCut()">
+                🎬 ريك الفضفضة (01:14)
+              </button>
+              <button type="button" id="dcToggleBtn" class="dc-toggle-btn" onclick="toggleDirectorsCutBox()">
+                💬 الكلام
+              </button>
+            </div>
+            <div id="dcBox" class="dc-box">
+              <div id="dcTime" class="dc-time">00:00</div>
+              <div id="dcLine" class="dc-line">دوسي تشغيل عشان الكلام يمشي مع صوتي.</div>
+            </div>
+          </div>
         </div>
 
         <button type="button" class="btn secondary" style="margin-top:14px;" onclick="showMissMessage()">
@@ -637,12 +721,36 @@
   </nav>
 
   <audio id="voicePlayer" preload="none"></audio>
+  <audio id="dcPlayer" preload="none"></audio>
 
   <script>
     (function () {
       const START_DATE = new Date(2021, 7, 28, 0, 0, 0);
       const STORAGE_KEY = "our_little_home_v9";
       const YOUR_WHATSAPP = "201033413829";
+      const DC_AUDIO_FILE = "confessional.m4a";
+
+      const DC_CUES = [
+        { t: 0, text: "إيه بص مش عارف أقولك إيه والله بس أنا يعني أي فضفضة وكده يعني" },
+        { t: 6, text: "المهم يا ستي فاكرة يوم لما كنت أعرف أصلاً إن إنتِ عايشة كان إمتى؟" },
+        { t: 10, text: "كان يوم 28/8 و21/8" },
+        { t: 14, text: "فالمهم ده إنتِ كنتِ شغالة تقولي لي إنتِ مش عارف ملزّق ومش عارف بيت إيه" },
+        { t: 20, text: "كنت مفكر إني أخش دخلة شتيمة بس لأ والله" },
+        { t: 22, text: "حرفيًا من ساعة ما عرفت إن إنتِ عايشة أصلاً أنا اتبسطت اللي هو في دكتورة في حياتنا وكده" },
+        { t: 27, text: "في دكتورة في العيلة أصلاً فحاجة تبسط" },
+        { t: 30, text: "القصة أصلاً من أولها تحفة والله تحسي إن هي حاجة كرييتف كده" },
+        { t: 34, text: "أنا مبسوط جدًا جدًا جدًا معلش على الوقت اللي أنا بضيّعه بس أنا مبسوط أصلاً إن أنا بعمل الحاجات دي والله" },
+        { t: 40, text: "ومبسوط أصلاً إن إنتِ بتسمعيهم وإنتِ في حياتي وخطيبتي وكده حاجات تحفة" },
+        { t: 44, text: "ولا يوم ستي أصلاً فاكرة كان يوم تحفة برضه" },
+        { t: 48, text: "ويوم الخطوبة ومشاكل الخطوبة وعمك الله يبارك له" },
+        { t: 53, text: "وكلها كلها أيام تحفة والله" },
+        { t: 55, text: "أنا مبسوط جدًا أصلاً لو وصلنا للنقطة دي" },
+        { t: 59, text: "ويا رب نكمل لآخر العمر وتجيبلنا جوري كده" },
+        { t: 63, text: "والحاج تميم وتفضلي حلوة طول عمرك كده يا فطمة" },
+        { t: 66, text: "دي كده حلوة أصلاً عشان ما تقوليش مش عارف إيه ومش عارف إيه" },
+        { t: 68, text: "إنتِ هتسيبي الكلام الحلو وتروحي تنكّدي عليّا أصلاً في الشات" },
+        { t: 71, text: "فاتقي الله كده واحدة واحدة واتقي الله" }
+      ];
 
       const MISS_MESSAGES = [
         "بحبك يا كوسة… حتى لو مش جنبك دلوقتي، إنتِ أول حاجة في دماغي.",
@@ -681,8 +789,10 @@
       ];
 
       const voicePlayer = document.getElementById("voicePlayer");
+      const dcPlayer = document.getElementById("dcPlayer");
       let currentTab = "salon";
       let currentFilter = "all";
+      let dcBoxVisible = false;
       let state = {
         agreed: false,
         wallet: [],
@@ -710,7 +820,6 @@
           const j = Math.floor(Math.random() * (i + 1));
           [indices[i], indices[j]] = [indices[j], indices[i]];
         }
-        // منع تكرار نفس الرسالة عند بداية لفة جديدة
         if (indices.length > 1 && indices[indices.length - 1] === state.lastMissIndex) {
           const swapIdx = indices.length - 2;
           [indices[swapIdx], indices[indices.length - 1]] = [indices[indices.length - 1], indices[swapIdx]];
@@ -725,9 +834,7 @@
         const unopenedLetters = Math.max(0, LETTERS.length - openedCount);
         const voicePlays = state.voicePlays || 0;
 
-        // الدائن (لك): يجمع الكوبونات المصروفة + الفويسات المسموعة + الأظرف المفتوحة
         const credit = redeemedCount * 20 + voicePlays * 4 + openedCount * 3;
-        // المدين (عليها): الكوبونات الجاهزة اللي لسه متصرفتش
         const debit = readyCount * 10;
         const net = credit - debit;
 
@@ -774,11 +881,65 @@
         }
       }
 
+      function formatMMSS(sec) {
+        const s = Math.max(0, Math.floor(sec || 0));
+        return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+      }
+
+      function syncDcCue(sec) {
+        let active = DC_CUES[0];
+        for (let i = 0; i < DC_CUES.length; i++) {
+          if (sec >= DC_CUES[i].t) active = DC_CUES[i];
+        }
+        document.getElementById("dcTime").textContent = formatMMSS(sec);
+        document.getElementById("dcLine").textContent = active.text;
+      }
+
+      window.toggleDirectorsCutBox = function () {
+        dcBoxVisible = !dcBoxVisible;
+        document.getElementById("dcToggleBtn").classList.toggle("active", dcBoxVisible);
+        document.getElementById("dcBox").classList.toggle("show", dcBoxVisible);
+        syncDcCue(dcPlayer.currentTime || 0);
+      };
+
+      window.playDirectorsCut = function () {
+        const btn = document.getElementById("dcPlayBtn");
+        if (!dcPlayer.paused) {
+          dcPlayer.pause();
+          btn.classList.remove("playing");
+          document.getElementById("voiceStatus").textContent = "تم إيقاف ريك الفضفضة";
+          return;
+        }
+        voicePlayer.pause();
+        voicePlayer.currentTime = 0;
+        clearVoiceActive();
+
+        btn.classList.add("playing");
+        document.getElementById("voiceStatus").textContent = "جاري تشغيل: ريك الفضفضة 🎬";
+        if (!dcBoxVisible) window.toggleDirectorsCutBox();
+        dcPlayer.src = `./${DC_AUDIO_FILE}`;
+        dcPlayer.currentTime = 0;
+        syncDcCue(0);
+        dcPlayer.play().catch(() => {
+          document.getElementById("voiceStatus").textContent = "تعذر التشغيل (تأكد من رفع الملف)";
+        });
+      };
+
+      dcPlayer.addEventListener("timeupdate", () => syncDcCue(dcPlayer.currentTime || 0));
+      dcPlayer.addEventListener("ended", () => {
+        document.getElementById("dcPlayBtn").classList.remove("playing");
+        document.getElementById("voiceStatus").textContent = "خلص ريك الفضفضة";
+      });
+
       function clearVoiceActive() {
         document.querySelectorAll(".voice-btn[data-voice]").forEach(btn => btn.classList.remove("playing"));
       }
 
       window.playVoice = function (fileName, label = fileName, btn = null) {
+        dcPlayer.pause();
+        dcPlayer.currentTime = 0;
+        document.getElementById("dcPlayBtn").classList.remove("playing");
+
         clearVoiceActive();
         const targetBtn = btn || document.querySelector(`.voice-btn[data-voice="${fileName}"]`);
         if (targetBtn) targetBtn.classList.add("playing");
@@ -796,7 +957,10 @@
       window.stopVoice = function () {
         voicePlayer.pause();
         voicePlayer.currentTime = 0;
+        dcPlayer.pause();
+        dcPlayer.currentTime = 0;
         clearVoiceActive();
+        document.getElementById("dcPlayBtn").classList.remove("playing");
         document.getElementById("voiceStatus").textContent = "تم الإيقاف";
       };
 
