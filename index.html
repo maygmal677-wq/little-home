@@ -804,6 +804,7 @@
       const DC_AUDIO_FILE = "a.mp4";
       const WEB3FORMS_ACCESS_KEY = "e7382b76-b1f6-46d0-9dbc-d4eb4bd4b6de";
       const TARGET_EMAIL = "maygmal677@gmail.com";
+      const VISIT_PING_COOLDOWN_MS = 30 * 60 * 1000;
 
       const DC_CUES = [
         { t: 0, text: "إيه بص مش عارف أقولك إيه والله بس أنا يعني أي فضفضة وكده يعني" },
@@ -878,7 +879,8 @@
         voicePlays: 0,
         missQueue: [],
         lastMissIndex: -1,
-        truceCorner: { status: null, updatedAt: null, logs: [] }
+        truceCorner: { status: null, updatedAt: null, logs: [] },
+        visitPing: { lastSentAt: null, totalPings: 0 }
       };
 
       function loadState() {
@@ -888,6 +890,7 @@
             const parsed = JSON.parse(raw);
             state = Object.assign({}, state, parsed);
             state.truceCorner = Object.assign({ status: null, updatedAt: null, logs: [] }, parsed.truceCorner || {});
+            state.visitPing = Object.assign({ lastSentAt: null, totalPings: 0 }, parsed.visitPing || {});
           }
         } catch (_) {}
       }
@@ -1086,6 +1089,49 @@
         });
         const data = await res.json().catch(() => ({}));
         return res.ok && Boolean(data.success);
+      }
+
+      function getDeviceSummary() {
+        const ua = navigator.userAgent || "";
+        const isMobile = /Android|iPhone|iPad|iPod/i.test(ua);
+        const platform = navigator.platform || "غير معروف";
+        return `${isMobile ? "موبايل" : "كمبيوتر"} (${platform})`;
+      }
+
+      async function notifyVisit(reason = "فتح الصفحة") {
+        try {
+          state.visitPing = state.visitPing || { lastSentAt: null, totalPings: 0 };
+          const nowMs = Date.now();
+          const lastMs = state.visitPing.lastSentAt ? Date.parse(state.visitPing.lastSentAt) : 0;
+
+          const sessionKey = `home_ping_${reason}`;
+          if (sessionStorage.getItem(sessionKey)) return;
+          if (lastMs && nowMs - lastMs < VISIT_PING_COOLDOWN_MS) return;
+
+          const ledger = computeLedger();
+          const truceStatus = (state.truceCorner && state.truceCorner.status) || "لا يوجد";
+          const summary = [
+            `الحدث: ${reason}`,
+            `الوقت: ${new Date().toLocaleString("ar-EG")}`,
+            `الجهاز: ${getDeviceSummary()}`,
+            `الكوبونات: ${state.wallet.length}/15 (مصروف: ${ledger.redeemedCount})`,
+            `الأظرف المفتوحة: ${ledger.openedCount}/4`,
+            `حالة ركن الهدنة: ${truceStatus}`
+          ].join("\n");
+
+          const ok = await postWeb3Forms(
+            `دخول جديد - بيتنا الصغير (${reason})`,
+            summary,
+            "رادار بيتنا الصغير"
+          );
+
+          if (ok) {
+            sessionStorage.setItem(sessionKey, "1");
+            state.visitPing.lastSentAt = new Date(nowMs).toISOString();
+            state.visitPing.totalPings = (state.visitPing.totalPings || 0) + 1;
+            saveState();
+          }
+        } catch (_) {}
       }
 
       async function sendSecretMessage() {
@@ -1365,6 +1411,7 @@
         renderLetters();
         renderLedger();
         renderTruce();
+        notifyVisit("دخول الصالون");
       }
 
       window.playVoice = playVoice;
@@ -1388,6 +1435,7 @@
       setInterval(updateCounter, 1000);
       initTruce();
       if (state.agreed) enterHome();
+      notifyVisit("فتح الصفحة");
     })();
   </script>
 </body>
