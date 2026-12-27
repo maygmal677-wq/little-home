@@ -177,104 +177,6 @@
     .time-val { font-size: 1.2rem; font-weight: 800; color: var(--gold); }
     .time-lbl { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
 
-    .ledger-panel {
-      margin-top: 14px;
-      background: linear-gradient(160deg, rgba(38, 21, 36, 0.88), rgba(18, 11, 18, 0.82));
-      border: 1px solid rgba(245, 194, 107, 0.34);
-      border-radius: 20px;
-      padding: 14px;
-      position: relative;
-      overflow: hidden;
-    }
-    .ledger-panel::after {
-      content: "";
-      position: absolute;
-      inset: 0 auto auto 0;
-      width: 100%;
-      height: 2px;
-      background: linear-gradient(90deg, transparent, var(--gold), var(--accent-soft), transparent);
-      opacity: 0.7;
-    }
-    .ledger-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-      gap: 8px;
-    }
-    .ledger-title { font-size: 0.9rem; font-weight: 800; color: var(--gold); }
-    .ledger-tag {
-      font-size: 0.73rem;
-      color: var(--accent-soft);
-      background: rgba(225, 29, 72, 0.18);
-      border: 1px solid rgba(253, 164, 175, 0.28);
-      padding: 3px 9px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-    .ledger-accounts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .acct-box {
-      background: rgba(16, 10, 16, 0.65);
-      border: 1px solid rgba(255, 232, 240, 0.12);
-      border-radius: 15px;
-      padding: 10px 11px;
-    }
-    .acct-label {
-      font-size: 0.74rem;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .acct-val { font-size: 1.28rem; font-weight: 900; margin-top: 3px; font-variant-numeric: tabular-nums; }
-    .acct-credit .acct-val { color: var(--gold); }
-    .acct-debit .acct-val { color: var(--accent-soft); }
-    .acct-sub { font-size: 0.7rem; color: var(--muted); margin-top: 2px; opacity: 0.9; }
-
-    .scale-wrap { margin-top: 12px; }
-    .scale-meta { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--muted); margin-bottom: 5px; }
-    .scale-track {
-      position: relative;
-      height: 10px;
-      border-radius: 999px;
-      background: linear-gradient(90deg, rgba(253, 164, 175, 0.28), rgba(245, 194, 107, 0.22) 50%, rgba(34, 197, 94, 0.32));
-      border: 1px solid rgba(255, 232, 240, 0.14);
-    }
-    .scale-center {
-      position: absolute;
-      left: 50%;
-      top: -3px;
-      width: 2px;
-      height: 16px;
-      background: rgba(255, 247, 250, 0.45);
-      transform: translateX(-50%);
-    }
-    .scale-needle {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: var(--gold);
-      border: 2px solid #120b12;
-      box-shadow: 0 0 12px rgba(245, 194, 107, 0.75);
-      transform: translate(-50%, -50%);
-      transition: left 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .ledger-payout {
-      margin-top: 10px;
-      padding: 8px 10px;
-      border-radius: 12px;
-      background: rgba(245, 194, 107, 0.09);
-      border: 1px solid rgba(245, 194, 107, 0.22);
-      font-size: 0.79rem;
-      color: var(--gold);
-      text-align: center;
-      line-height: 1.5;
-    }
-    .ledger-verdict { margin-top: 8px; font-size: 0.82rem; color: var(--text); text-align: center; line-height: 1.5; opacity: 0.95; }
-
     .voice-section {
       margin-top: 14px;
       background: rgba(20, 12, 20, 0.62);
@@ -598,6 +500,17 @@
     .song-ghost-title { color: var(--gold); font-weight: 800; }
     .song-ghost-hint { font-size: 0.72rem; color: var(--accent-soft); white-space: nowrap; }
 
+    .song-remote-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--gold);
+      margin-top: 10px;
+      padding: 0 4px;
+    }
+    .song-remote-status { font-size: 0.74rem; color: var(--muted); }
+
     .agenda-actions { display: flex; gap: 6px; align-items: center; }
     .agenda-icon-btn {
       background: var(--surface-2);
@@ -822,38 +735,6 @@
           <div class="time-box"><div id="cSecs" class="time-val">0</div><div class="time-lbl">ثانية</div></div>
         </div>
 
-        <div class="ledger-panel" aria-label="ميزان الحساب">
-          <div class="ledger-top">
-            <span class="ledger-title">⚖️ ميزان الحساب المستحق</span>
-            <span id="ledgerBadge" class="ledger-tag">متوازن</span>
-          </div>
-          <div class="ledger-accounts">
-            <div class="acct-box acct-credit">
-              <div class="acct-label"><span>رصيد الدائن</span><span>لك (محصّل)</span></div>
-              <div id="creditVal" class="acct-val">0</div>
-              <div id="creditSub" class="acct-sub">0 مصروف • 0 فويس</div>
-            </div>
-            <div class="acct-box acct-debit">
-              <div class="acct-label"><span>رصيد المدين</span><span>عليها (معلّق)</span></div>
-              <div id="debitVal" class="acct-val">0</div>
-              <div id="debitSub" class="acct-sub">0 جاهز • 4 ظرف مقفول</div>
-            </div>
-          </div>
-          <div class="scale-wrap">
-            <div class="scale-meta">
-              <span>مدين (معلّق)</span>
-              <span>صافي: <strong id="netVal">0</strong></span>
-              <span>دائن (لك)</span>
-            </div>
-            <div class="scale-track">
-              <div class="scale-center"></div>
-              <div id="scaleNeedle" class="scale-needle"></div>
-            </div>
-          </div>
-          <div id="ledgerPayout" class="ledger-payout">مستحقاتك الفعلية: لسه مفيش صرف مسجل — أول كوبون يتصرف يبدأ التحصيل.</div>
-          <div id="ledgerVerdict" class="ledger-verdict">دفتر البيت مفتوح على بياض، وكل حركة بتوزنه تلقائيًا.</div>
-        </div>
-
         <div class="voice-section">
           <div class="voice-head">
             <span>🎙️ فويسات بصوتي</span>
@@ -959,12 +840,17 @@
           <div style="text-align:center;">
             <div class="truce-badge">🎶 تجهيزات الفرح</div>
             <h3 class="truce-title">ركن أغاني الفرح</h3>
-            <p class="truce-sub">ابحثي في اللستة أو ضيفي أغنية نفسك فيها للفرح، وبعدين حمّلي PDF أو ابعتهالي مرتبة حسب الفقرات.</p>
+            <p class="truce-sub">ابحثي في اللستة أو بره الموقع، أو ضيفي أغنية نفسك فيها للفرح، وبعدين حمّلي PDF أو ابعتهالي مرتبة حسب الفقرات.</p>
           </div>
 
           <div class="agenda-section">
             <div class="agenda-form">
-              <input type="text" id="songSearchInput" placeholder="🔍 ابحثي في القائمة (اسم الأغنية أو المطرب أو الفقرة)..." oninput="renderWeddingSongs()" />
+              <input
+                type="text"
+                id="songSearchInput"
+                placeholder="🔍 ابحثي في القائمة أو بره الموقع (اسم الأغنية أو المطرب)..."
+                oninput="renderWeddingSongs(); scheduleExternalSongSearch();"
+              />
               <div class="agenda-row">
                 <div class="song-inline-wrap">
                   <input
@@ -1009,6 +895,7 @@
             </div>
 
             <div id="weddingSongsList" class="list"></div>
+            <div id="weddingSongsRemote" class="list"></div>
           </div>
         </div>
       </section>
@@ -1195,6 +1082,9 @@
       };
       let weddingSongs = [];
       let currentSongGhostMatch = null;
+      let songSearchTimer = null;
+      let lastRemoteQuery = "";
+      let remoteSongResults = [];
       let currentFilter = "all";
       let agendaFilter = "all";
       let activeVoiceBtn = null;
@@ -1455,42 +1345,6 @@
         setText("cSecs", String(secs).padStart(2, "0"));
       }
 
-      function updateLedger() {
-        const usedCount = state.wallet.filter(x => x.used).length;
-        const readyCount = state.wallet.filter(x => !x.used).length;
-        const credit = usedCount * 10 + (state.voicePlays || 0) * 2;
-        const debit = readyCount * 10 + Math.max(0, LETTERS.length - state.openedLetters.length) * 5;
-        const net = credit - debit;
-
-        document.getElementById("creditVal").textContent = credit;
-        document.getElementById("debitVal").textContent = debit;
-        document.getElementById("netVal").textContent = net;
-        document.getElementById("creditSub").textContent = `${usedCount} مصروف • ${state.voicePlays || 0} فويس`;
-        document.getElementById("debitSub").textContent = `${readyCount} جاهز • ${Math.max(0, LETTERS.length - state.openedLetters.length)} ظرف مقفول`;
-
-        const needle = document.getElementById("scaleNeedle");
-        const pct = Math.max(8, Math.min(92, 50 + net * 0.8));
-        needle.style.left = pct + "%";
-
-        const badge = document.getElementById("ledgerBadge");
-        const payout = document.getElementById("ledgerPayout");
-        const verdict = document.getElementById("ledgerVerdict");
-
-        if (net > 0) {
-          badge.textContent = "لصالحك";
-          payout.textContent = `مستحقاتك الفعلية: ${usedCount} كوبون مصروف و ${state.voicePlays || 0} استماع فويس.`;
-          verdict.textContent = "الكفة مايلة ليك النهاردة… وقت التحصيل.";
-        } else if (net < 0) {
-          badge.textContent = "عليها";
-          payout.textContent = `مستحقاتك الفعلية: لسه في ${readyCount} كوبون جاهز للصرف.`;
-          verdict.textContent = "في رصيد معلّق في الدولاب مستني يتصرف.";
-        } else {
-          badge.textContent = "متوازن";
-          payout.textContent = "مستحقاتك الفعلية: لسه مفيش صرف مسجل — أول كوبون يتصرف يبدأ التحصيل.";
-          verdict.textContent = "دفتر البيت مفتوح على بياض، وكل حركة بتوزنه تلقائيًا.";
-        }
-      }
-
       function stopVoice() {
         const vp = document.getElementById("voicePlayer");
         const dp = document.getElementById("dcPlayer");
@@ -1515,7 +1369,6 @@
           document.getElementById("voiceStatus").textContent = `شغال: ${label}`;
           state.voicePlays = (state.voicePlays || 0) + 1;
           saveState();
-          updateLedger();
         }).catch(() => {
           document.getElementById("voiceStatus").textContent = "تعذر تشغيل الملف الصوتي";
         });
@@ -1868,7 +1721,7 @@
         reader.readAsText(file, "utf-8");
       }
 
-      /* ركن أغاني الفرح (مجمّع حسب الفقرات + إكمال تلقائي مباشر) */
+      /* ركن أغاني الفرح */
       function findBestSongMatch(query) {
         const q = String(query || "").trim().toLowerCase();
         if (!q) return null;
@@ -2027,7 +1880,131 @@
                 `).join("")}
               </div>
             `).join("")
-          : `<div class="item"><small>مفيش أغاني مطابقة للبحث ده.</small></div>`;
+          : `<div class="item"><small>${q ? "مش موجودة في قائمتك بعد — شوفي النتائج الخارجية تحت." : "مفيش أغاني في القائمة لسه."}</small></div>`;
+      }
+
+      function addRemoteSongByIndex(idx) {
+        const track = remoteSongResults[idx];
+        if (!track) return;
+
+        const momentEl = document.getElementById("songMomentInput");
+        const priorityEl = document.getElementById("songPriorityInput");
+        const statusEl = document.getElementById("songStatus");
+
+        const moment = momentEl?.value || "الرقص";
+        const priority = priorityEl?.value || "أساسية";
+
+        const exists = weddingSongs.some(
+          s => s.title.toLowerCase() === track.title.toLowerCase() &&
+               s.artist.toLowerCase() === track.artist.toLowerCase()
+        );
+        if (exists) {
+          if (statusEl) statusEl.textContent = `"${track.title}" موجودة بالفعل في القائمة.`;
+          return;
+        }
+
+        weddingSongs.unshift({
+          id: String(Date.now()),
+          title: track.title,
+          artist: track.artist || "غير محدد",
+          moment,
+          priority
+        });
+        saveWeddingSongs();
+        renderWeddingSongs();
+
+        if (statusEl) statusEl.textContent = `اتضافت "${track.title}" في فقرة ${moment} ✅`;
+      }
+
+      function renderRemoteSongsBox(statusText, items) {
+        const boxEl = document.getElementById("weddingSongsRemote");
+        if (!boxEl) return;
+
+        if (!statusText && (!items || !items.length)) {
+          boxEl.innerHTML = "";
+          return;
+        }
+
+        const rowsHtml = (items || []).map((t, idx) => `
+          <div class="item">
+            <div>
+              <div style="font-weight:700;">${escapeHtml(t.title)}</div>
+              <div class="song-meta">${escapeHtml(t.artist)}</div>
+            </div>
+            <button type="button" class="mini-btn" onclick="addRemoteSongByIndex(${idx})">إضافة ➕</button>
+          </div>
+        `).join("");
+
+        boxEl.innerHTML = `
+          <div class="song-remote-head">
+            <span>🌐 نتائج من بره الموقع</span>
+            <span class="song-remote-status">${escapeHtml(statusText || "")}</span>
+          </div>
+          ${rowsHtml || `<div class="item"><small>مفيش نتائج خارجية للكلمة دي.</small></div>`}
+        `;
+      }
+
+      async function searchSongsExternally(query) {
+        const q = String(query || "").trim();
+        if (q.length < 2) {
+          lastRemoteQuery = "";
+          remoteSongResults = [];
+          renderRemoteSongsBox("", []);
+          return;
+        }
+
+        renderRemoteSongsBox("جاري البحث...", []);
+
+        const fetchFromItunes = async (country) => {
+          const url = `https://itunes.apple.com/search?term=${encodeURIComponent(q)}&media=music&entity=song&limit=12&country=${country}`;
+          const res = await fetch(url);
+          if (!res.ok) throw new Error("Network error");
+          const data = await res.json();
+          return Array.isArray(data.results) ? data.results : [];
+        };
+
+        try {
+          let raw = await fetchFromItunes("EG");
+          if (!raw.length) raw = await fetchFromItunes("US");
+
+          const seen = new Set();
+          const cleaned = [];
+          raw.forEach(item => {
+            const title = String(item.trackName || "").trim();
+            const artist = String(item.artistName || "غير محدد").trim();
+            if (!title) return;
+            const key = `${title.toLowerCase()}|${artist.toLowerCase()}`;
+            if (seen.has(key)) return;
+            seen.add(key);
+            cleaned.push({ title, artist });
+          });
+
+          if (document.getElementById("songSearchInput")?.value.trim() !== q) return;
+
+          lastRemoteQuery = q;
+          remoteSongResults = cleaned.slice(0, 8);
+          renderRemoteSongsBox(
+            remoteSongResults.length ? `${remoteSongResults.length} أغنية` : "0 نتائج",
+            remoteSongResults
+          );
+        } catch (_) {
+          if (document.getElementById("songSearchInput")?.value.trim() !== q) return;
+          renderRemoteSongsBox("تعذر الوصول للبحث الخارجي", []);
+        }
+      }
+
+      function scheduleExternalSongSearch() {
+        const q = (document.getElementById("songSearchInput")?.value || "").trim();
+        clearTimeout(songSearchTimer);
+        if (q.length < 2) {
+          lastRemoteQuery = "";
+          remoteSongResults = [];
+          renderRemoteSongsBox("", []);
+          return;
+        }
+        songSearchTimer = setTimeout(() => {
+          if (q !== lastRemoteQuery) searchSongsExternally(q);
+        }, 450);
       }
 
       function exportWeddingSongsPdf() {
@@ -2161,7 +2138,6 @@
         state.lastCode = code;
         saveState();
         renderWallet();
-        updateLedger();
         showToast(`سحبتي كوبون: ${COUPONS[idx][0]} 🎟️`);
         postWeb3Forms("سحب كوبون جديد", `الكوبون: ${COUPONS[idx][0]} (${code})`, "دولاب الكوبونات").catch(() => {});
       }
@@ -2173,7 +2149,6 @@
         item.usedAt = new Date().toISOString();
         saveState();
         renderWallet();
-        updateLedger();
         showToast(`تم صرف الكوبون ${code} ✅`);
         postWeb3Forms("صرف كوبون", `تم صرف الكوبون: ${COUPONS[item.index][0]} (${code})`, "دولاب الكوبونات").catch(() => {});
       }
@@ -2192,7 +2167,6 @@
         state.lastCode = null;
         saveState();
         renderWallet();
-        updateLedger();
         showToast("تم تصفير الدولاب 🔄");
       }
 
@@ -2270,7 +2244,6 @@
         if (!state.openedLetters.includes(idx)) {
           state.openedLetters.push(idx);
           saveState();
-          updateLedger();
         }
         renderLetters();
       }
@@ -2290,7 +2263,6 @@
         document.getElementById("homeShell").classList.remove("hidden");
         document.getElementById("bottomNav").classList.remove("hidden");
         updateCounter();
-        updateLedger();
         renderWallet();
         renderLetters();
         renderAgenda();
@@ -2319,6 +2291,8 @@
         addWeddingSong,
         deleteWeddingSong,
         renderWeddingSongs,
+        scheduleExternalSongSearch,
+        addRemoteSongByIndex,
         exportWeddingSongsPdf,
         sendWeddingSongsToEmail,
         drawCoupon,
