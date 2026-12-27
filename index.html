@@ -1317,17 +1317,16 @@
   </script>
 </body>
 </html>
-<!-- ==================== ركن الهدنة ==================== -->
-<section id="truce-corner" dir="rtl" aria-label="ركن الهدنة">
-  <style>
+<style>
     #truce-corner {
-      --bg-card: radial-gradient(circle at top right, #fff0f5, #fff9fb 55%, #ffffff 100%);
-      --rose-main: #c92a5d;
-      --rose-deep: #8f1640;
-      --rose-soft: #ffd6e4;
-      --ink-main: #2b1820;
-      --ink-muted: #6c4d5a;
-      --gold: #c69c4c;
+      --bg-card: linear-gradient(165deg, rgba(44, 18, 28, 0.94), rgba(26, 13, 19, 0.96));
+      --surface-soft: rgba(255, 255, 255, 0.05);
+      --surface-border: rgba(244, 168, 193, 0.20);
+      --rose-main: #d94b76;
+      --rose-deep: #f3b6c8;
+      --ink-main: #f7ecee;
+      --ink-muted: #cbb2ba;
+      --gold: #e2be7a;
 
       position: relative;
       max-width: 540px;
@@ -1335,8 +1334,9 @@
       padding: 28px 22px 24px;
       border-radius: 26px;
       background: var(--bg-card);
-      border: 1.5px solid var(--rose-soft);
-      box-shadow: 0 18px 45px rgba(143, 22, 64, 0.10), inset 0 1px 0 rgba(255,255,255,0.9);
+      border: 1.5px solid var(--surface-border);
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(14px);
       font-family: inherit;
       color: var(--ink-main);
       overflow: hidden;
@@ -1348,7 +1348,7 @@
       position: absolute;
       inset: 8px;
       border-radius: 20px;
-      border: 1px dashed rgba(201, 42, 93, 0.22);
+      border: 1px dashed rgba(226, 190, 122, 0.22);
       pointer-events: none;
     }
 
@@ -1358,8 +1358,9 @@
       gap: 6px;
       padding: 5px 14px;
       border-radius: 999px;
-      background: rgba(201, 42, 93, 0.09);
-      color: var(--rose-main);
+      background: rgba(159, 18, 57, 0.28);
+      border: 1px solid rgba(244, 168, 193, 0.22);
+      color: var(--rose-deep);
       font-size: 12.5px;
       font-weight: 700;
       margin-bottom: 12px;
@@ -1369,7 +1370,7 @@
       margin: 0 0 6px;
       font-size: 24px;
       font-weight: 800;
-      color: var(--rose-deep);
+      color: #fff3f6;
       letter-spacing: -0.2px;
     }
 
@@ -1385,10 +1386,10 @@
       display: none;
       margin: 0 auto 16px;
       padding: 8px 18px;
-      border: 2.5px solid #15803d;
+      border: 2px solid #4ade80;
       border-radius: 14px;
-      color: #15803d;
-      background: rgba(21, 128, 61, 0.07);
+      color: #86efac;
+      background: rgba(21, 128, 61, 0.18);
       font-weight: 800;
       font-size: 14px;
       transform: rotate(-4deg);
@@ -1424,7 +1425,7 @@
       font-weight: 700;
       font-family: inherit;
       cursor: pointer;
-      transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, background 0.2s ease;
     }
 
     .truce-btn:disabled {
@@ -1433,9 +1434,10 @@
     }
 
     .truce-btn-forgive {
-      background: linear-gradient(135deg, #e11d48, #9f1239);
-      color: #fff;
-      box-shadow: 0 10px 24px rgba(190, 18, 60, 0.28);
+      background: linear-gradient(135deg, #be123c, #7f1d38);
+      color: #fff5f7;
+      border: 1px solid rgba(255, 196, 214, 0.24);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
     }
 
     .truce-btn-forgive:hover:not(:disabled) {
@@ -1443,11 +1445,15 @@
     }
 
     .truce-btn-still {
-      background: #fff;
-      color: var(--rose-main);
-      border: 1.5px solid #f4a8c1;
-      box-shadow: 0 6px 16px rgba(143, 22, 64, 0.06);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--rose-deep);
+      border: 1.5px solid rgba(244, 168, 193, 0.30);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
       position: relative;
+    }
+
+    .truce-btn-still:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.11);
     }
 
     .truce-perks {
@@ -1455,15 +1461,16 @@
       justify-content: center;
       gap: 8px;
       flex-wrap: wrap;
-      margin: 16px 0 4px;
+      margin: 4px 0;
     }
 
     .truce-chip {
       font-size: 12px;
-      padding: 5px 11px;
+      font-family: inherit;
+      padding: 6px 12px;
       border-radius: 999px;
-      background: #fff;
-      border: 1px solid #f6d5e0;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(244, 168, 193, 0.20);
       color: var(--ink-muted);
       cursor: pointer;
       transition: all 0.15s ease;
@@ -1471,9 +1478,9 @@
 
     .truce-chip.active,
     .truce-chip:hover {
-      background: #ffe4ed;
-      border-color: var(--rose-main);
-      color: var(--rose-deep);
+      background: rgba(190, 18, 60, 0.28);
+      border-color: rgba(244, 168, 193, 0.52);
+      color: #fff3f6;
     }
 
     .truce-note-box {
@@ -1481,8 +1488,8 @@
       margin-top: 16px;
       padding: 16px;
       border-radius: 18px;
-      background: rgba(255, 255, 255, 0.92);
-      border: 1px solid #f5cedb;
+      background: rgba(18, 9, 13, 0.55);
+      border: 1px solid rgba(244, 168, 193, 0.16);
       text-align: right;
     }
 
@@ -1502,18 +1509,22 @@
       min-height: 88px;
       padding: 12px 14px;
       border-radius: 14px;
-      border: 1.5px solid #f2bdd0;
+      border: 1.5px solid rgba(244, 168, 193, 0.22);
       font-family: inherit;
       font-size: 14px;
       color: var(--ink-main);
-      background: #fffdfd;
+      background: rgba(255, 255, 255, 0.05);
       resize: vertical;
       outline: none;
     }
 
+    .truce-textarea::placeholder {
+      color: rgba(203, 178, 186, 0.65);
+    }
+
     .truce-textarea:focus {
       border-color: var(--rose-main);
-      box-shadow: 0 0 0 3px rgba(201, 42, 93, 0.12);
+      box-shadow: 0 0 0 3px rgba(217, 75, 118, 0.18);
     }
 
     .truce-send-row {
@@ -1524,9 +1535,14 @@
       margin-top: 10px;
     }
 
+    #truce-counter {
+      color: var(--ink-muted) !important;
+    }
+
     .truce-btn-send {
-      background: linear-gradient(135deg, #9f1239, #6b0f2b);
-      color: #fff;
+      background: linear-gradient(135deg, #9f1239, #5c1026);
+      color: #fff5f7;
+      border: 1px solid rgba(244, 168, 193, 0.22);
       padding: 10px 20px;
       border-radius: 13px;
       font-size: 14px;
@@ -1537,11 +1553,11 @@
       min-height: 22px;
       font-size: 14px;
       font-weight: 600;
-      color: var(--rose-deep);
+      color: var(--gold);
     }
 
     .truce-history {
-      margin-top: 12px;
+      margin-top: 10px;
       font-size: 12px;
       color: var(--ink-muted);
     }
@@ -1560,243 +1576,3 @@
       100% { transform: translateY(-230px) scale(1.35) rotate(18deg); opacity: 0; }
     }
   </style>
-
-  <div class="truce-badge">🕊️ هدنة بيتنا الصغير</div>
-  <h3 class="truce-title">ركن الهدنة</h3>
-  <p id="truce-subtitle" class="truce-subtitle">
-    حقك عليا لو زعلتك امبارح.. أنا مش بكابر، أنا عايزك راضية وبس. لسه زعلانة مني؟
-  </p>
-
-  <div id="truce-stamp" class="truce-stamp">تم الصلح رسميًا ✅</div>
-
-  <div id="truce-arena" class="truce-arena">
-    <button id="truce-forgive" class="truce-btn truce-btn-forgive" type="button">
-      صفيت خلاص ❤️
-    </button>
-    <button id="truce-still" class="truce-btn truce-btn-still" type="button">
-      لسه شوية
-    </button>
-  </div>
-
-  <div id="truce-note-box" class="truce-note-box">
-    <div class="truce-perks" aria-label="اختيارات سريعة">
-      <button type="button" class="truce-chip" data-perk="محتاجين خروجة هادية">☕ خروجة هادية</button>
-      <button type="button" class="truce-chip" data-perk="أكلة على مزاجي النهاردة">🍕 أكلة على مزاجي</button>
-      <button type="button" class="truce-chip" data-perk="اعتذار صوتي/فويس طويل">🎙️ فويس اعتذار</button>
-      <button type="button" class="truce-chip" data-perk="سيبني شوية وبعدين نتكلم">⏳ وقت هادي</button>
-    </div>
-
-    <textarea
-      id="truce-note"
-      class="truce-textarea"
-      placeholder="اكتبيلي اللي مضايقك أو إيه اللي يراضيكي دلوقتي..."
-      style="margin-top:10px;"
-    ></textarea>
-
-    <div class="truce-send-row">
-      <span id="truce-counter" style="font-size:12px;color:#8c6b79;">0 / 500</span>
-      <button id="truce-send" class="truce-btn truce-btn-send" type="button">
-        ابعتيلي الرسالة 💌
-      </button>
-    </div>
-  </div>
-
-  <p id="truce-status" class="truce-status"></p>
-  <div id="truce-history" class="truce-history"></div>
-</section>
-
-<script>
-  (() => {
-    const STORAGE_KEY = 'our_little_home_v9';
-    const WEB3FORMS_KEY = 'e7382b76-b1f6-46d0-9dbc-d4eb4bd4b6de';
-    const TARGET_EMAIL = 'maygmal677@gmail.com';
-
-    const root = document.getElementById('truce-corner');
-    const arena = document.getElementById('truce-arena');
-    const subtitle = document.getElementById('truce-subtitle');
-    const stamp = document.getElementById('truce-stamp');
-    const btnForgive = document.getElementById('truce-forgive');
-    const btnStill = document.getElementById('truce-still');
-    const noteBox = document.getElementById('truce-note-box');
-    const noteInput = document.getElementById('truce-note');
-    const counterEl = document.getElementById('truce-counter');
-    const btnSend = document.getElementById('truce-send');
-    const statusEl = document.getElementById('truce-status');
-    const historyEl = document.getElementById('truce-history');
-
-    const dodgeLines = [
-      'طب بصي يمينك شوية 👀',
-      'ده بيهرب بس قلبي ثابت عندك',
-      'خلاص مش ههرب تاني.. قولي اللي يرضيكي'
-    ];
-    let dodgeCount = 0;
-
-    function readState() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
-      } catch {
-        return {};
-      }
-    }
-
-    function writeState(next) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-    }
-
-    function formatDateAr(iso) {
-      try {
-        return new Date(iso).toLocaleString('ar-EG', {
-          day: 'numeric',
-          month: 'short',
-          hour: '2-digit',
-          minute: '2-digit'
-        });
-      } catch {
-        return iso;
-      }
-    }
-
-    function renderSavedState() {
-      const state = readState();
-      const truce = state.truceCorner;
-      if (!truce) return;
-
-      if (truce.status === 'forgiven') {
-        stamp.textContent = `تم الصلح رسميًا ✅ (${formatDateAr(truce.updatedAt)})`;
-        stamp.classList.add('show');
-        subtitle.textContent = 'البيت رجع ينوّر تاني.. شكرًا إنك صفيتي.';
-      }
-      if (Array.isArray(truce.logs) && truce.logs.length) {
-        const last = truce.logs[0];
-        historyEl.textContent = `آخر تحديث: ${last.summary} • ${formatDateAr(last.at)}`;
-      }
-    }
-
-    function burstHearts() {
-      const glyphs = ['❤️', '🩷', '✨', '🤍', '🌷'];
-      for (let i = 0; i < 18; i++) {
-        const el = document.createElement('span');
-        el.className = 'truce-heart';
-        el.textContent = glyphs[i % glyphs.length];
-        el.style.left = `${8 + Math.random() * 84}%`;
-        el.style.animationDelay = `${Math.random() * 0.35}s`;
-        root.appendChild(el);
-        setTimeout(() => el.remove(), 1950);
-      }
-    }
-
-    async function sendWeb3Forms(subject, message) {
-      const res = await fetch('https://api.web3forms.com/submit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          access_key: WEB3FORMS_KEY,
-          subject,
-          from_name: 'بيتنا الصغير - ركن الهدنة',
-          replyto: TARGET_EMAIL,
-          message
-        })
-      });
-      const data = await res.json().catch(() => ({}));
-      return res.ok && Boolean(data.success);
-    }
-
-    function pushLog(status, summary, extra = {}) {
-      const state = readState();
-      state.truceCorner = state.truceCorner || { logs: [] };
-      const now = new Date().toISOString();
-      state.truceCorner.status = status;
-      state.truceCorner.updatedAt = now;
-      state.truceCorner.logs.unshift({ at: now, status, summary, ...extra });
-      state.truceCorner.logs = state.truceCorner.logs.slice(0, 20);
-      writeState(state);
-      renderSavedState();
-    }
-
-    function openNoteBox(msg) {
-      noteBox.classList.add('open');
-      statusEl.textContent = msg;
-      noteInput.focus();
-    }
-
-    btnForgive.addEventListener('click', async () => {
-      btnForgive.disabled = true;
-      btnStill.style.transform = '';
-      burstHearts();
-      pushLog('forgiven', 'صفيت خلاص');
-      noteBox.classList.remove('open');
-      statusEl.textContent = 'أحلى خبر في الدنيا.. ببعتلك إشعار دلوقتي';
-
-      const ok = await sendWeb3Forms(
-        'الهدنة تمت في بيتنا الصغير ❤️',
-        'داست على "صفيت خلاص" في ركن الهدنة.'
-      );
-      statusEl.textContent = ok
-        ? 'وصلني إنك صفيتي.. حقك عليا ومش هزعلِك تاني ❤️'
-        : 'اتسجلت هنا إنك صفيتي، بس الإرسال محتاج محاولة كمان.';
-      btnForgive.disabled = false;
-    });
-
-    function handleStillClick() {
-      dodgeCount += 1;
-      if (dodgeCount <= 2) {
-        const maxX = Math.max(0, arena.clientWidth - btnStill.offsetWidth - 16);
-        const dx = (Math.random() > 0.5 ? 1 : -1) * Math.min(90, maxX * 0.45);
-        btnStill.style.transform = `translate(${dx}px, -4px)`;
-        statusEl.textContent = dodgeLines[dodgeCount - 1];
-      } else {
-        btnStill.style.transform = '';
-        openNoteBox('تمام يا ست الكل، خدي راحتك وقوليلي إيه اللي يراضيكي');
-      }
-    }
-
-    btnStill.addEventListener('click', handleStillClick);
-
-    root.querySelectorAll('.truce-chip').forEach((chip) => {
-      chip.addEventListener('click', () => {
-        root.querySelectorAll('.truce-chip').forEach((c) => c.classList.remove('active'));
-        chip.classList.add('active');
-        const perk = chip.dataset.perk || '';
-        const current = noteInput.value.trim();
-        noteInput.value = current ? `${current} — ${perk}` : perk;
-        noteInput.dispatchEvent(new Event('input'));
-      });
-    });
-
-    noteInput.addEventListener('input', () => {
-      if (noteInput.value.length > 500) {
-        noteInput.value = noteInput.value.slice(0, 500);
-      }
-      counterEl.textContent = `${noteInput.value.length} / 500`;
-    });
-
-    btnSend.addEventListener('click', async () => {
-      const message = noteInput.value.trim();
-      if (!message) {
-        statusEl.textContent = 'اكتبيلي كلمة أو اختاري اختيار سريع الأول';
-        return;
-      }
-
-      btnSend.disabled = true;
-      statusEl.textContent = 'ببعت رسالتك...';
-
-      const ok = await sendWeb3Forms(
-        'رسالة صلح من ركن الهدنة - بيتنا الصغير',
-        message
-      );
-
-      if (ok) {
-        pushLog('note_sent', `رسالة: ${message.slice(0, 40)}`, { message });
-        noteInput.value = '';
-        counterEl.textContent = '0 / 500';
-        statusEl.textContent = 'رسالتك وصلتني على طول.. هعمل اللي يرضيكي';
-      } else {
-        pushLog('failed', 'فشل إرسال رسالة صلح', { message });
-        statusEl.textContent = 'حصلت مشكلة في الإرسال، جربي تاني بعد شوية';
-      }
-      btnSend.disabled = false;
-    });
-
-    renderSavedState();
-  })();
-</script>
