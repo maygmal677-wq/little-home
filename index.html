@@ -385,7 +385,6 @@
     .secret-msg-box textarea:focus { border-color: rgba(245, 194, 107, 0.55); }
     .secret-msg-status { font-size: 0.8rem; color: var(--gold); text-align: center; min-height: 1.2em; }
 
-    /* ركن الهدنة */
     .truce-panel {
       position: relative;
       margin-top: 14px;
@@ -513,12 +512,7 @@
       100% { transform: translateY(-200px) scale(1.3) rotate(16deg); opacity: 0; }
     }
 
-    /* أجندة البيت الصغير */
-    .agenda-section {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
+    .agenda-section { display: flex; flex-direction: column; gap: 10px; }
     .agenda-form {
       display: flex;
       flex-direction: column;
@@ -538,14 +532,8 @@
       font-size: 0.9rem;
       outline: none;
     }
-    .agenda-form input:focus, .agenda-form select:focus {
-      border-color: rgba(245, 194, 107, 0.55);
-    }
-    .agenda-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
+    .agenda-form input:focus, .agenda-form select:focus { border-color: rgba(245, 194, 107, 0.55); }
+    .agenda-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .agenda-item {
       background: rgba(20, 12, 20, 0.65);
       border: 1px solid var(--border);
@@ -556,29 +544,11 @@
       align-items: center;
       gap: 10px;
     }
-    .agenda-item.done {
-      opacity: 0.65;
-      border-color: rgba(34, 197, 94, 0.35);
-    }
-    .agenda-item.done .agenda-title {
-      text-decoration: line-through;
-      color: var(--muted);
-    }
-    .agenda-title {
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: var(--text);
-    }
-    .agenda-meta {
-      font-size: 0.76rem;
-      color: var(--gold);
-      margin-top: 3px;
-    }
-    .agenda-actions {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-    }
+    .agenda-item.done { opacity: 0.65; border-color: rgba(34, 197, 94, 0.35); }
+    .agenda-item.done .agenda-title { text-decoration: line-through; color: var(--muted); }
+    .agenda-title { font-size: 0.95rem; font-weight: 700; color: var(--text); }
+    .agenda-meta { font-size: 0.76rem; color: var(--gold); margin-top: 3px; }
+    .agenda-actions { display: flex; gap: 6px; align-items: center; }
     .agenda-icon-btn {
       background: var(--surface-2);
       color: var(--text);
@@ -588,16 +558,8 @@
       font-size: 0.82rem;
       cursor: pointer;
     }
-    .agenda-icon-btn.ok {
-      background: rgba(34, 197, 94, 0.2);
-      color: #86efac;
-      border-color: rgba(34, 197, 94, 0.4);
-    }
-    .agenda-icon-btn.del {
-      background: rgba(225, 29, 72, 0.16);
-      color: var(--accent-soft);
-      border-color: rgba(253, 164, 175, 0.28);
-    }
+    .agenda-icon-btn.ok { background: rgba(34, 197, 94, 0.2); color: #86efac; border-color: rgba(34, 197, 94, 0.4); }
+    .agenda-icon-btn.del { background: rgba(225, 29, 72, 0.16); color: var(--accent-soft); border-color: rgba(253, 164, 175, 0.28); }
 
     .tabs-row { display: flex; gap: 8px; margin: 12px 0 8px; }
     .chip {
@@ -726,7 +688,6 @@
             <div class="salon-tag">من 28 أغسطس 2021 لحد النهارده</div>
           </div>
         </div>
-
         <h2>الصالون ☕</h2>
         <div class="counter-grid">
           <div class="time-box"><div id="cYears" class="time-val">5</div><div class="time-lbl">سنة</div></div>
@@ -809,7 +770,6 @@
           <div id="secretMsgStatus" class="secret-msg-status"></div>
         </div>
 
-        <!-- ركن الهدنة -->
         <div id="truce-corner" class="truce-panel" aria-label="ركن الهدنة">
           <div class="truce-badge">🕊️ هدنة بيتنا الصغير</div>
           <h3 class="truce-title">ركن الهدنة</h3>
@@ -838,7 +798,6 @@
           <div id="truceHistory" class="truce-history"></div>
         </div>
 
-        <!-- أجندة البيت الصغير -->
         <div id="agenda-corner" class="truce-panel" style="text-align:right; margin-top:16px;" aria-label="أجندة البيت الصغير">
           <div style="text-align:center;">
             <div class="truce-badge">📅 تنظيم بيتنا الصغير</div>
@@ -930,6 +889,7 @@
       const DC_AUDIO_FILE = "a.mp4";
       const WEB3FORMS_ACCESS_KEY = "e7382b76-b1f6-46d0-9dbc-d4eb4bd4b6de";
       const TARGET_EMAIL = "maygmal677@gmail.com";
+      const AGENDA_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxm7fWqyg-6jk-v2FqCxLeQ4Srl-OV7JEcgXH4cxLNIvC_a7TnmR4glpbSfrcEkzqqJ/exec";
 
       const DC_CUES = [
         { t: 0, text: "إيه بص مش عارف أقولك إيه والله بس أنا يعني أي فضفضة وكده يعني" },
@@ -1051,6 +1011,25 @@
         });
         const data = await res.json().catch(() => ({}));
         return res.ok && Boolean(data.success);
+      }
+
+      async function syncAgendaToSheets(action, item) {
+        if (!AGENDA_WEBHOOK_URL) return;
+        try {
+          await fetch(AGENDA_WEBHOOK_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              action: action || "upsert",
+              item: item || null,
+              agenda: state.agenda || [],
+              syncedAt: new Date().toISOString()
+            })
+          });
+        } catch (e) {
+          console.error("Agenda sync failed:", e);
+        }
       }
 
       function detectDeviceLabel(uaData) {
@@ -1434,6 +1413,7 @@
         state.agenda.unshift(item);
         saveState();
         renderAgenda();
+        syncAgendaToSheets("add", item);
 
         titleEl.value = "";
         timeEl.value = "";
@@ -1453,10 +1433,10 @@
             "أجندة بيتنا الصغير"
           );
           statusEl.textContent = ok
-            ? "اتسجّل واتبعتلك إشعار فوري ✅ (وصدّر agenda.json لتنبيه الـ 30 دقيقة)"
-            : "اتسجّل محليًا (Web3Forms رجّع حجب/خطأ) — صدّر agenda.json لـ Apps Script.";
+            ? "اتسجّل واتزامن مع Google Sheets واتبعتلك إشعار ✅"
+            : "اتسجّل واتزامن مع Google Sheets (Web3Forms رجّع حجب/خطأ).";
         } catch (_) {
-          statusEl.textContent = "اتسجّل محليًا — صدّر agenda.json لـ Apps Script.";
+          statusEl.textContent = "اتسجّل محليًا — راجع الاتصال للشيت.";
         } finally {
           btn.disabled = false;
         }
@@ -1468,12 +1448,15 @@
         item.done = !item.done;
         saveState();
         renderAgenda();
+        syncAgendaToSheets("toggle", item);
       }
 
       function deleteAgendaItem(id) {
+        const deletedItem = (state.agenda || []).find(x => String(x.id) === String(id)) || { id: String(id) };
         state.agenda = (state.agenda || []).filter(x => String(x.id) !== String(id));
         saveState();
         renderAgenda();
+        syncAgendaToSheets("delete", deletedItem);
       }
 
       function exportAgendaJson() {
@@ -1518,6 +1501,7 @@
             }));
             saveState();
             renderAgenda();
+            syncAgendaToSheets("import", null);
             const statusEl = document.getElementById("agendaStatus");
             if (statusEl) statusEl.textContent = "تم استيراد agenda.json بنجاح ✅";
           } catch (_) {
