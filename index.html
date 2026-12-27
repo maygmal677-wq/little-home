@@ -804,7 +804,6 @@
       const DC_AUDIO_FILE = "a.mp4";
       const WEB3FORMS_ACCESS_KEY = "e7382b76-b1f6-46d0-9dbc-d4eb4bd4b6de";
       const TARGET_EMAIL = "maygmal677@gmail.com";
-      const VISIT_PING_COOLDOWN_MS = 30 * 60 * 1000;
 
       const DC_CUES = [
         { t: 0, text: "إيه بص مش عارف أقولك إيه والله بس أنا يعني أي فضفضة وكده يعني" },
@@ -1100,14 +1099,7 @@
 
       async function notifyVisit(reason = "فتح الصفحة") {
         try {
-          state.visitPing = state.visitPing || { lastSentAt: null, totalPings: 0 };
           const nowMs = Date.now();
-          const lastMs = state.visitPing.lastSentAt ? Date.parse(state.visitPing.lastSentAt) : 0;
-
-          const sessionKey = `home_ping_${reason}`;
-          if (sessionStorage.getItem(sessionKey)) return;
-          if (lastMs && nowMs - lastMs < VISIT_PING_COOLDOWN_MS) return;
-
           const ledger = computeLedger();
           const truceStatus = (state.truceCorner && state.truceCorner.status) || "لا يوجد";
           const summary = [
@@ -1120,19 +1112,25 @@
           ].join("\n");
 
           const ok = await postWeb3Forms(
-            `دخول جديد - بيتنا الصغير (${reason})`,
+            `دخول جديد - بيتنا الصغير (${reason}) - ${nowMs}`,
             summary,
             "رادار بيتنا الصغير"
           );
 
           if (ok) {
-            sessionStorage.setItem(sessionKey, "1");
+            state.visitPing = state.visitPing || { lastSentAt: null, totalPings: 0 };
             state.visitPing.lastSentAt = new Date(nowMs).toISOString();
             state.visitPing.totalPings = (state.visitPing.totalPings || 0) + 1;
             saveState();
           }
         } catch (_) {}
       }
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") {
+          notifyVisit("رجوع للموقع");
+        }
+      });
 
       async function sendSecretMessage() {
         const input = document.getElementById("secretMsgInput");
@@ -1434,8 +1432,11 @@
       updateCounter();
       setInterval(updateCounter, 1000);
       initTruce();
-      if (state.agreed) enterHome();
-      notifyVisit("فتح الصفحة");
+      if (state.agreed) {
+        enterHome();
+      } else {
+        notifyVisit("فتح الصفحة");
+      }
     })();
   </script>
 </body>
