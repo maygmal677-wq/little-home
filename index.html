@@ -42,7 +42,7 @@
       background:
         radial-gradient(circle at 50% 18%, rgba(245, 194, 107, 0.14), transparent 55%),
         linear-gradient(180deg, rgba(18, 11, 18, 0.45) 0%, rgba(18, 11, 18, 0.7) 55%, rgba(18, 11, 18, 0.88) 100%),
-        var(--bg-img, none) center/cover no-repeat;
+        var(--bg-img, url("./bg.jpg")) center/cover no-repeat;
       filter: blur(1.5px) saturate(1.05);
       transform: scale(1.03);
       z-index: -2;
@@ -177,7 +177,6 @@
     .time-val { font-size: 1.2rem; font-weight: 800; color: var(--gold); }
     .time-lbl { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
 
-    /* دفتر الحسابات الحي */
     .ledger-panel {
       margin-top: 14px;
       background: linear-gradient(160deg, rgba(38, 21, 36, 0.88), rgba(18, 11, 18, 0.82));
@@ -203,11 +202,7 @@
       margin-bottom: 10px;
       gap: 8px;
     }
-    .ledger-title {
-      font-size: 0.9rem;
-      font-weight: 800;
-      color: var(--gold);
-    }
+    .ledger-title { font-size: 0.9rem; font-weight: 800; color: var(--gold); }
     .ledger-tag {
       font-size: 0.73rem;
       color: var(--accent-soft);
@@ -217,11 +212,7 @@
       border-radius: 999px;
       white-space: nowrap;
     }
-    .ledger-accounts {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
+    .ledger-accounts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .acct-box {
       background: rgba(16, 10, 16, 0.65);
       border: 1px solid rgba(255, 232, 240, 0.12);
@@ -235,29 +226,13 @@
       justify-content: space-between;
       align-items: center;
     }
-    .acct-val {
-      font-size: 1.28rem;
-      font-weight: 900;
-      margin-top: 3px;
-      font-variant-numeric: tabular-nums;
-    }
+    .acct-val { font-size: 1.28rem; font-weight: 900; margin-top: 3px; font-variant-numeric: tabular-nums; }
     .acct-credit .acct-val { color: var(--gold); }
     .acct-debit .acct-val { color: var(--accent-soft); }
-    .acct-sub {
-      font-size: 0.7rem;
-      color: var(--muted);
-      margin-top: 2px;
-      opacity: 0.9;
-    }
+    .acct-sub { font-size: 0.7rem; color: var(--muted); margin-top: 2px; opacity: 0.9; }
 
     .scale-wrap { margin-top: 12px; }
-    .scale-meta {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.72rem;
-      color: var(--muted);
-      margin-bottom: 5px;
-    }
+    .scale-meta { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--muted); margin-bottom: 5px; }
     .scale-track {
       position: relative;
       height: 10px;
@@ -298,14 +273,7 @@
       text-align: center;
       line-height: 1.5;
     }
-    .ledger-verdict {
-      margin-top: 8px;
-      font-size: 0.82rem;
-      color: var(--text);
-      text-align: center;
-      line-height: 1.5;
-      opacity: 0.95;
-    }
+    .ledger-verdict { margin-top: 8px; font-size: 0.82rem; color: var(--text); text-align: center; line-height: 1.5; opacity: 0.95; }
 
     .voice-section {
       margin-top: 14px;
@@ -314,21 +282,9 @@
       border-radius: 18px;
       padding: 12px;
     }
-    .voice-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-      font-size: 0.88rem;
-      font-weight: 700;
-      color: var(--gold);
-    }
+    .voice-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 0.88rem; font-weight: 700; color: var(--gold); }
     .voice-status { font-size: 0.76rem; color: var(--muted); }
-    .voice-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-    }
+    .voice-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .voice-btn {
       width: 100%;
       min-height: 42px;
@@ -341,16 +297,8 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .voice-btn.playing {
-      background: rgba(225, 29, 72, 0.35);
-      border-color: var(--gold);
-    }
-    .voice-stop {
-      grid-column: 1 / -1;
-      background: rgba(18, 11, 18, 0.72);
-      color: var(--accent-soft);
-      border-style: dashed;
-    }
+    .voice-btn.playing { background: rgba(225, 29, 72, 0.35); border-color: var(--gold); }
+    .voice-stop { grid-column: 1 / -1; background: rgba(18, 11, 18, 0.72); color: var(--accent-soft); border-style: dashed; }
 
     .dc-section {
       margin-top: 10px;
@@ -360,11 +308,7 @@
       flex-direction: column;
       gap: 8px;
     }
-    .dc-bar {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
+    .dc-bar { display: flex; gap: 8px; align-items: center; }
     .dc-play-btn {
       flex: 1;
       min-height: 40px;
@@ -376,10 +320,7 @@
       font-weight: 800;
       cursor: pointer;
     }
-    .dc-play-btn.playing {
-      border-color: var(--gold);
-      box-shadow: 0 0 12px rgba(245, 194, 107, 0.35);
-    }
+    .dc-play-btn.playing { border-color: var(--gold); box-shadow: 0 0 12px rgba(245, 194, 107, 0.35); }
     .dc-toggle-btn {
       min-height: 40px;
       padding: 0 12px;
@@ -392,10 +333,7 @@
       cursor: pointer;
       white-space: nowrap;
     }
-    .dc-toggle-btn.active {
-      background: rgba(245, 194, 107, 0.2);
-      border-color: var(--gold);
-    }
+    .dc-toggle-btn.active { background: rgba(245, 194, 107, 0.2); border-color: var(--gold); }
     .dc-box {
       display: none;
       background: rgba(14, 8, 14, 0.78);
@@ -405,19 +343,8 @@
       text-align: center;
     }
     .dc-box.show { display: block; }
-    .dc-time {
-      font-size: 0.7rem;
-      color: var(--gold);
-      margin-bottom: 4px;
-      font-variant-numeric: tabular-nums;
-    }
-    .dc-line {
-      font-size: 0.92rem;
-      font-weight: 700;
-      color: var(--text);
-      line-height: 1.65;
-      min-height: 1.6em;
-    }
+    .dc-time { font-size: 0.7rem; color: var(--gold); margin-bottom: 4px; font-variant-numeric: tabular-nums; }
+    .dc-line { font-size: 0.92rem; font-weight: 700; color: var(--text); line-height: 1.65; min-height: 1.6em; }
 
     .miss-box {
       margin-top: 12px;
@@ -441,11 +368,7 @@
       flex-direction: column;
       gap: 8px;
     }
-    .secret-msg-title {
-      font-size: 0.88rem;
-      font-weight: 700;
-      color: var(--gold);
-    }
+    .secret-msg-title { font-size: 0.88rem; font-weight: 700; color: var(--gold); }
     .secret-msg-box textarea {
       width: 100%;
       min-height: 78px;
@@ -459,14 +382,135 @@
       resize: none;
       outline: none;
     }
-    .secret-msg-box textarea:focus {
-      border-color: rgba(245, 194, 107, 0.55);
-    }
-    .secret-msg-status {
-      font-size: 0.8rem;
-      color: var(--gold);
+    .secret-msg-box textarea:focus { border-color: rgba(245, 194, 107, 0.55); }
+    .secret-msg-status { font-size: 0.8rem; color: var(--gold); text-align: center; min-height: 1.2em; }
+
+    /* ركن الهدنة - متناسق مع الثيم الغامق */
+    .truce-panel {
+      position: relative;
+      margin-top: 14px;
+      padding: 18px 15px 16px;
+      border-radius: 20px;
+      background: linear-gradient(165deg, rgba(46, 20, 32, 0.92), rgba(18, 11, 18, 0.92));
+      border: 1px solid rgba(245, 194, 107, 0.34);
+      overflow: hidden;
       text-align: center;
-      min-height: 1.2em;
+    }
+    .truce-panel::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border-radius: 15px;
+      border: 1px dashed rgba(253, 164, 175, 0.24);
+      pointer-events: none;
+    }
+    .truce-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(225, 29, 72, 0.22);
+      border: 1px solid rgba(253, 164, 175, 0.32);
+      color: var(--accent-soft);
+      font-size: 0.76rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .truce-title { margin: 0 0 4px; font-size: 1.08rem; font-weight: 800; color: var(--gold); }
+    .truce-sub { margin: 0 auto 12px; font-size: 0.88rem; line-height: 1.6; color: var(--muted); max-width: 390px; }
+    .truce-stamp {
+      display: none;
+      margin: 0 auto 12px;
+      padding: 6px 14px;
+      border: 2px solid rgba(74, 222, 128, 0.75);
+      border-radius: 12px;
+      color: #86efac;
+      background: rgba(34, 197, 94, 0.14);
+      font-weight: 800;
+      font-size: 0.82rem;
+      transform: rotate(-3deg);
+      width: fit-content;
+    }
+    .truce-stamp.show { display: inline-block; }
+    .truce-arena {
+      position: relative;
+      min-height: 52px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .truce-btn {
+      border: 0;
+      border-radius: 13px;
+      padding: 10px 18px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .truce-btn-forgive {
+      background: linear-gradient(135deg, #e11d48, #9f1239);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+    .truce-btn-still {
+      background: var(--surface-2);
+      color: var(--accent-soft);
+      border: 1px solid rgba(253, 164, 175, 0.35);
+    }
+    .truce-note-box {
+      display: none;
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 15px;
+      background: rgba(14, 8, 14, 0.72);
+      border: 1px solid rgba(245, 194, 107, 0.24);
+      text-align: right;
+    }
+    .truce-note-box.open { display: block; }
+    .truce-chips { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-bottom: 8px; }
+    .truce-chip {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .truce-chip.active {
+      background: rgba(225, 29, 72, 0.28);
+      border-color: var(--gold);
+      color: #fff;
+    }
+    .truce-note-box textarea {
+      width: 100%;
+      min-height: 74px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(18, 11, 18, 0.85);
+      color: var(--text);
+      padding: 10px;
+      font-size: 0.88rem;
+      resize: none;
+      outline: none;
+    }
+    .truce-status { margin-top: 10px; font-size: 0.83rem; color: var(--gold); min-height: 1.2em; }
+    .truce-history { margin-top: 6px; font-size: 0.74rem; color: var(--muted); }
+    .truce-heart {
+      position: absolute;
+      bottom: -16px;
+      pointer-events: none;
+      font-size: 16px;
+      animation: floatHeart 1.5s ease-out forwards;
+      z-index: 5;
+    }
+    @keyframes floatHeart {
+      0% { transform: translateY(0) scale(0.7); opacity: 0.95; }
+      100% { transform: translateY(-200px) scale(1.3) rotate(16deg); opacity: 0; }
     }
 
     .tabs-row { display: flex; gap: 8px; margin: 12px 0 8px; }
@@ -482,11 +526,7 @@
       border: 1px solid var(--border);
       cursor: pointer;
     }
-    .chip.active {
-      background: rgba(225, 29, 72, 0.28);
-      color: var(--accent-soft);
-      border-color: rgba(253, 164, 175, 0.5);
-    }
+    .chip.active { background: rgba(225, 29, 72, 0.28); color: var(--accent-soft); border-color: rgba(253, 164, 175, 0.5); }
 
     .coupon-highlight {
       margin-top: 14px;
@@ -518,53 +558,16 @@
       gap: 10px;
     }
     .item small { color: var(--muted); display: block; margin-top: 3px; line-height: 1.45; }
-    .mini-btn {
-      background: var(--ok);
-      color: #05180c;
-      border: 0;
-      border-radius: 10px;
-      padding: 7px 12px;
-      font-weight: 800;
-      font-size: 0.82rem;
-      cursor: pointer;
-    }
-    .badge-used {
-      background: rgba(34, 197, 94, 0.18);
-      color: #86efac;
-      font-size: 0.78rem;
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-weight: 700;
-    }
+    .mini-btn { background: var(--ok); color: #05180c; border: 0; border-radius: 10px; padding: 7px 12px; font-weight: 800; font-size: 0.82rem; cursor: pointer; }
+    .badge-used { background: rgba(34, 197, 94, 0.18); color: #86efac; font-size: 0.78rem; padding: 5px 10px; border-radius: 999px; font-weight: 700; }
 
-    .env-card {
-      background: rgba(20, 12, 20, 0.65);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-      cursor: pointer;
-    }
+    .env-card { background: rgba(20, 12, 20, 0.65); border: 1px solid var(--border); border-radius: 16px; padding: 14px; cursor: pointer; }
     .env-card.open { border-color: rgba(245, 194, 107, 0.6); background: rgba(46, 26, 44, 0.75); }
     .env-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 0.96rem; }
-    .env-body {
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px dashed var(--border);
-      color: var(--text);
-      line-height: 1.7;
-      font-size: 0.92rem;
-      display: none;
-    }
+    .env-body { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); color: var(--text); line-height: 1.7; font-size: 0.92rem; display: none; }
     .env-card.open .env-body { display: block; }
 
-    .toast {
-      margin-top: 10px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.12);
-      font-size: 0.88rem;
-      display: none;
-    }
+    .toast { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.12); font-size: 0.88rem; display: none; }
 
     .nav {
       position: fixed;
@@ -719,6 +722,35 @@
           <button type="button" id="secretSendBtn" class="btn secondary" onclick="sendSecretMessage()">إرسال 💌</button>
           <div id="secretMsgStatus" class="secret-msg-status"></div>
         </div>
+
+        <!-- ركن الهدنة -->
+        <div id="truce-corner" class="truce-panel" aria-label="ركن الهدنة">
+          <div class="truce-badge">🕊️ هدنة بيتنا الصغير</div>
+          <h3 class="truce-title">ركن الهدنة</h3>
+          <p id="truceSubtitle" class="truce-sub">
+            حقك عليا لو زعلتك امبارح.. أنا مش بكابر، أنا عايزك راضية وبس. لسه زعلانة مني؟
+          </p>
+          <div id="truceStamp" class="truce-stamp">تم الصلح رسميًا ✅</div>
+
+          <div id="truceArena" class="truce-arena">
+            <button id="truceForgiveBtn" type="button" class="truce-btn truce-btn-forgive">صفيت خلاص ❤️</button>
+            <button id="truceStillBtn" type="button" class="truce-btn truce-btn-still">لسه شوية</button>
+          </div>
+
+          <div id="truceNoteBox" class="truce-note-box">
+            <div class="truce-chips">
+              <button type="button" class="truce-chip" data-perk="محتاجين خروجة هادية">☕ خروجة هادية</button>
+              <button type="button" class="truce-chip" data-perk="أكلة على مزاجي النهاردة">🍕 أكلة على مزاجي</button>
+              <button type="button" class="truce-chip" data-perk="فويس اعتذار طويل">🎙️ فويس اعتذار</button>
+              <button type="button" class="truce-chip" data-perk="سيبني شوية وبعدين نتكلم">⏳ وقت هادي</button>
+            </div>
+            <textarea id="truceNoteInput" placeholder="اكتبيلي اللي مضايقك أو إيه اللي يراضيكي دلوقتي..."></textarea>
+            <button id="truceSendBtn" type="button" class="btn secondary" style="margin-top:8px;">ابعتيلي الرسالة 💌</button>
+          </div>
+
+          <div id="truceStatus" class="truce-status"></div>
+          <div id="truceHistory" class="truce-history"></div>
+        </div>
       </section>
 
       <section id="tab-coupons" class="card hidden">
@@ -769,9 +801,9 @@
     (function () {
       const START_DATE = new Date(2021, 7, 28, 0, 0, 0);
       const STORAGE_KEY = "our_little_home_v9";
-      const YOUR_WHATSAPP = "201033413829";
       const DC_AUDIO_FILE = "a.mp4";
       const WEB3FORMS_ACCESS_KEY = "e7382b76-b1f6-46d0-9dbc-d4eb4bd4b6de";
+      const TARGET_EMAIL = "maygmal677@gmail.com";
 
       const DC_CUES = [
         { t: 0, text: "إيه بص مش عارف أقولك إيه والله بس أنا يعني أي فضفضة وكده يعني" },
@@ -836,6 +868,8 @@
       let currentTab = "salon";
       let currentFilter = "all";
       let dcBoxVisible = false;
+      let dodgeCount = 0;
+
       let state = {
         agreed: false,
         wallet: [],
@@ -843,13 +877,18 @@
         openedLetters: [],
         voicePlays: 0,
         missQueue: [],
-        lastMissIndex: -1
+        lastMissIndex: -1,
+        truceCorner: { status: null, updatedAt: null, logs: [] }
       };
 
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
-          if (raw) state = Object.assign(state, JSON.parse(raw));
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            state = Object.assign({}, state, parsed);
+            state.truceCorner = Object.assign({ status: null, updatedAt: null, logs: [] }, parsed.truceCorner || {});
+          }
         } catch (_) {}
       }
 
@@ -938,280 +977,329 @@
         document.getElementById("dcLine").textContent = active.text;
       }
 
-      window.toggleDirectorsCutBox = function () {
-        dcBoxVisible = !dcBoxVisible;
-        document.getElementById("dcToggleBtn").classList.toggle("active", dcBoxVisible);
-        document.getElementById("dcBox").classList.toggle("show", dcBoxVisible);
-        syncDcCue(dcPlayer.currentTime || 0);
-      };
+      function updateCounter() {
+        const now = new Date();
+        let years = now.getFullYear() - START_DATE.getFullYear();
+        const anniv = new Date(now.getFullYear(), START_DATE.getMonth(), START_DATE.getDate());
+        if (now < anniv) years--;
+        const lastAnniv = new Date(START_DATE.getFullYear() + years, START_DATE.getMonth(), START_DATE.getDate());
+        const diff = Math.max(0, now - lastAnniv);
+        document.getElementById("cYears").textContent = years;
+        document.getElementById("cDays").textContent = Math.floor(diff / 86400000);
+        document.getElementById("cHours").textContent = Math.floor((diff % 86400000) / 3600000);
+        document.getElementById("cMins").textContent = Math.floor((diff % 3600000) / 60000);
+        document.getElementById("cSecs").textContent = Math.floor((diff % 60000) / 1000);
+      }
 
-      window.playDirectorsCut = function () {
-        const btn = document.getElementById("dcPlayBtn");
-        if (!dcPlayer.paused) {
-          dcPlayer.pause();
-          btn.classList.remove("playing");
-          document.getElementById("voiceStatus").textContent = "تم إيقاف ريك الفضفضة";
-          return;
-        }
+      function clearVoiceHighlights() {
+        document.querySelectorAll(".voice-btn").forEach(b => b.classList.remove("playing"));
+        document.getElementById("dcPlayBtn").classList.remove("playing");
+      }
+
+      function stopVoice() {
         voicePlayer.pause();
         voicePlayer.currentTime = 0;
-        clearVoiceActive();
-
-        btn.classList.add("playing");
-        document.getElementById("voiceStatus").textContent = "جاري تشغيل: ريك الفضفضة 🎬";
-        if (!dcBoxVisible) window.toggleDirectorsCutBox();
-        dcPlayer.src = `./${DC_AUDIO_FILE}`;
+        dcPlayer.pause();
         dcPlayer.currentTime = 0;
-        syncDcCue(0);
-        dcPlayer.play().catch(() => {
-          document.getElementById("voiceStatus").textContent = "تعذر التشغيل (تأكد من رفع الملف)";
-        });
-      };
+        clearVoiceHighlights();
+        document.getElementById("voiceStatus").textContent = "تم الإيقاف";
+      }
 
-      dcPlayer.addEventListener("timeupdate", () => syncDcCue(dcPlayer.currentTime || 0));
+      function playVoice(file, label, btn) {
+        dcPlayer.pause();
+        clearVoiceHighlights();
+        if (voicePlayer.src.endsWith("/" + file) && !voicePlayer.paused) {
+          voicePlayer.pause();
+          document.getElementById("voiceStatus").textContent = "موقّت مؤقتًا";
+          return;
+        }
+        voicePlayer.src = file;
+        voicePlayer.play().then(() => {
+          if (btn) btn.classList.add("playing");
+          document.getElementById("voiceStatus").textContent = `شغال: ${label}`;
+          state.voicePlays = (state.voicePlays || 0) + 1;
+          saveState();
+          renderLedger();
+        }).catch(() => {
+          document.getElementById("voiceStatus").textContent = "تعذر تشغيل الملف الصوتي";
+        });
+      }
+
+      function playDirectorsCut() {
+        voicePlayer.pause();
+        clearVoiceHighlights();
+        const btn = document.getElementById("dcPlayBtn");
+        if (dcPlayer.src.endsWith("/" + DC_AUDIO_FILE) && !dcPlayer.paused) {
+          dcPlayer.pause();
+          document.getElementById("voiceStatus").textContent = "موقّت مؤقتًا";
+          return;
+        }
+        dcPlayer.src = DC_AUDIO_FILE;
+        dcPlayer.play().then(() => {
+          btn.classList.add("playing");
+          document.getElementById("voiceStatus").textContent = "شغال: ريك الفضفضة";
+          dcBoxVisible = true;
+          document.getElementById("dcBox").classList.add("show");
+          document.getElementById("dcToggleBtn").classList.add("active");
+        }).catch(() => {
+          document.getElementById("voiceStatus").textContent = "تعذر تشغيل a.mp4";
+        });
+      }
+
+      function toggleDirectorsCutBox() {
+        dcBoxVisible = !dcBoxVisible;
+        document.getElementById("dcBox").classList.toggle("show", dcBoxVisible);
+        document.getElementById("dcToggleBtn").classList.toggle("active", dcBoxVisible);
+      }
+
+      voicePlayer.addEventListener("ended", () => {
+        clearVoiceHighlights();
+        document.getElementById("voiceStatus").textContent = "خلص الفويس";
+      });
+      dcPlayer.addEventListener("timeupdate", () => syncDcCue(dcPlayer.currentTime));
       dcPlayer.addEventListener("ended", () => {
-        document.getElementById("dcPlayBtn").classList.remove("playing");
+        clearVoiceHighlights();
         document.getElementById("voiceStatus").textContent = "خلص ريك الفضفضة";
       });
 
-      function clearVoiceActive() {
-        document.querySelectorAll(".voice-btn[data-voice]").forEach(btn => btn.classList.remove("playing"));
-      }
-
-      window.playVoice = function (fileName, label = fileName, btn = null) {
-        dcPlayer.pause();
-        dcPlayer.currentTime = 0;
-        document.getElementById("dcPlayBtn").classList.remove("playing");
-
-        clearVoiceActive();
-        const targetBtn = btn || document.querySelector(`.voice-btn[data-voice="${fileName}"]`);
-        if (targetBtn) targetBtn.classList.add("playing");
-        document.getElementById("voiceStatus").textContent = `جاري التشغيل: ${label}`;
-        state.voicePlays = (state.voicePlays || 0) + 1;
-        saveState();
-        renderLedger();
-        voicePlayer.src = `./${fileName}`;
-        voicePlayer.currentTime = 0;
-        voicePlayer.play().catch(() => {
-          document.getElementById("voiceStatus").textContent = "تعذر التشغيل (تأكد من رفع الملف)";
-        });
-      };
-
-      window.stopVoice = function () {
-        voicePlayer.pause();
-        voicePlayer.currentTime = 0;
-        dcPlayer.pause();
-        dcPlayer.currentTime = 0;
-        clearVoiceActive();
-        document.getElementById("dcPlayBtn").classList.remove("playing");
-        document.getElementById("voiceStatus").textContent = "تم الإيقاف";
-      };
-
-      voicePlayer.addEventListener("ended", () => {
-        clearVoiceActive();
-        document.getElementById("voiceStatus").textContent = "خلص الفويس";
-      });
-
-      window.sendSecretMessage = async function () {
-        const input = document.getElementById("secretMsgInput");
-        const status = document.getElementById("secretMsgStatus");
-        const btn = document.getElementById("secretSendBtn");
-        const messageBody = (input.value || "").trim();
-
-        if (!messageBody) {
-          status.textContent = "اكتبي أي كلمة الأول يا حبيبتي 😉";
-          return;
-        }
-
-        if (!WEB3FORMS_ACCESS_KEY || WEB3FORMS_ACCESS_KEY === "PUT_YOUR_WEB3FORMS_ACCESS_KEY_HERE") {
-          status.textContent = "حطّي مفتاح Web3Forms الأول في الكود.";
-          return;
-        }
-
-        btn.disabled = true;
-        btn.textContent = "جاري الإرسال...";
-        status.textContent = "";
-
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 12000);
-
-        try {
-          const res = await fetch("https://api.web3forms.com/submit", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "Accept": "application/json"
-            },
-            body: JSON.stringify({
-              access_key: WEB3FORMS_ACCESS_KEY,
-              subject: "رسالة جديدة من بيتنا الصغير 🏠",
-              from_name: "بيتنا الصغير",
-              message: messageBody
-            }),
-            signal: controller.signal
-          });
-
-          const data = await res.json().catch(() => ({}));
-          if (res.ok && data.success) {
-            status.textContent = "وصلتني يا حبيبتي ✨";
-            input.value = "";
-          } else {
-            status.textContent = data.message || "معلش حصلت مشكلة، جربي تاني.";
-          }
-        } catch (err) {
-          status.textContent = err?.name === "AbortError"
-            ? "الإرسال طول جدًا، جربي تاني."
-            : "تأكدي من النت وجربي تاني.";
-        } finally {
-          clearTimeout(timer);
-          btn.disabled = false;
-          btn.textContent = "إرسال 💌";
-        }
-      };
-
-      function notifyWhatsApp(eventText, code = "") {
-        const msg = encodeURIComponent(`🏠 بيتنا الصغير\n${eventText}${code ? `\nالكود: ${code}` : ""}`);
-        window.open(`https://wa.me/${YOUR_WHATSAPP}?text=${msg}`, "_blank");
-      }
-
-      (function setupBgFallback() {
-        const probe = new Image();
-        probe.onload = () => {
-          document.documentElement.style.setProperty("--bg-img", 'url("./bg.jpg")');
-        };
-        probe.onerror = () => {
-          document.querySelectorAll(".bg-photo").forEach(img => { img.style.display = "none"; });
-        };
-        probe.src = "./bg.jpg";
-      })();
-
-      function updateGreeting() {
-        const h = new Date().getHours();
-        const text = h < 12 ? "صباح الخير يا حبيبتي" : (h < 18 ? "مساء النور يا حبيبتي" : "مساء الخير يا حبيبتي");
-        document.getElementById("greetingText").textContent = text;
-      }
-
-      function calcElapsed(start, now) {
-        if (now <= start) return { years: 0, days: 0, hours: 0, mins: 0, secs: 0 };
-        let years = now.getFullYear() - start.getFullYear();
-        let anchor = new Date(start.getFullYear() + years, start.getMonth(), start.getDate(), start.getHours(), start.getMinutes(), start.getSeconds());
-        if (anchor > now) {
-          years -= 1;
-          anchor = new Date(start.getFullYear() + years, start.getMonth(), start.getDate(), start.getHours(), start.getMinutes(), start.getSeconds());
-        }
-        const rem = now.getTime() - anchor.getTime();
-        return {
-          years,
-          days: Math.floor(rem / 86400000),
-          hours: Math.floor((rem % 86400000) / 3600000),
-          mins: Math.floor((rem % 3600000) / 60000),
-          secs: Math.floor((rem % 60000) / 1000)
-        };
-      }
-
-      function updateCounter() {
-        const e = calcElapsed(START_DATE, new Date());
-        document.getElementById("cYears").textContent = e.years;
-        document.getElementById("cDays").textContent = e.days;
-        document.getElementById("cHours").textContent = e.hours;
-        document.getElementById("cMins").textContent = e.mins;
-        document.getElementById("cSecs").textContent = e.secs;
-      }
-
-      window.showMissMessage = function () {
-        if (!Array.isArray(state.missQueue) || !state.missQueue.length) {
-          refillMissQueue();
-        }
+      function showMissMessage() {
+        if (!Array.isArray(state.missQueue) || state.missQueue.length === 0) refillMissQueue();
         const idx = state.missQueue.pop();
         state.lastMissIndex = idx;
         saveState();
-
         const box = document.getElementById("missBox");
         box.textContent = MISS_MESSAGES[idx];
         box.style.display = "block";
-      };
-
-      window.switchTab = function (tab) {
-        currentTab = tab;
-        ["salon", "coupons", "letters"].forEach(id => {
-          document.getElementById("tab-" + id).classList.toggle("hidden", id !== tab);
-        });
-        document.querySelectorAll(".nav-btn").forEach(btn => {
-          btn.classList.toggle("active", btn.dataset.tab === tab);
-        });
-        if (tab === "salon") renderLedger();
-      };
-
-      function showToast(msg) {
-        const el = document.getElementById("toast");
-        el.textContent = msg;
-        el.style.display = "block";
       }
 
-      function makeCode(index) {
-        const rand = Math.floor(10 + Math.random() * 89);
-        return `HOME-${rand}${String(index + 1).padStart(2, "0")}`;
+      async function postWeb3Forms(subject, message, fromName) {
+        const res = await fetch("https://api.web3forms.com/submit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({
+            access_key: WEB3FORMS_ACCESS_KEY,
+            subject,
+            from_name: fromName || "بيتنا الصغير",
+            replyto: TARGET_EMAIL,
+            message
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        return res.ok && Boolean(data.success);
       }
 
-      window.drawCoupon = function () {
-        const usedTitles = new Set(state.wallet.map(c => c.title));
-        const available = COUPONS
-          .map(([title, note], i) => ({ i, title, note }))
-          .filter(item => !usedTitles.has(item.title));
-
-        if (!available.length) {
-          showToast("خلصتي كل الـ 15 كوبون! دوسي «تصفير 🔄» لو عايزة تبدأي من جديد.");
+      async function sendSecretMessage() {
+        const input = document.getElementById("secretMsgInput");
+        const status = document.getElementById("secretMsgStatus");
+        const btn = document.getElementById("secretSendBtn");
+        const text = input.value.trim();
+        if (!text) {
+          status.textContent = "اكتبي أي حاجة الأول يا حبيبتي.";
           return;
         }
+        btn.disabled = true;
+        status.textContent = "جاري الإرسال...";
+        try {
+          const ok = await postWeb3Forms("قولي اللي في نفسك - بيتنا الصغير", text, "بيتنا الصغير");
+          if (ok) {
+            input.value = "";
+            status.textContent = "وصلتني رسالتك ❤️";
+          } else {
+            status.textContent = "حصلت مشكلة في الإرسال، جربي تاني.";
+          }
+        } catch (_) {
+          status.textContent = "مفيش اتصال، جربي تاني.";
+        } finally {
+          btn.disabled = false;
+        }
+      }
 
-        const pick = available[Math.floor(Math.random() * available.length)];
-        const entry = { code: makeCode(pick.i), title: pick.title, note: pick.note, used: false };
-        state.wallet.unshift(entry);
-        state.lastCode = entry.code;
+      function formatShortDate(iso) {
+        try {
+          return new Date(iso).toLocaleString("ar-EG", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+        } catch (_) {
+          return iso;
+        }
+      }
+
+      function burstTruceHearts() {
+        const panel = document.getElementById("truce-corner");
+        const glyphs = ["❤️", "🩷", "✨", "🤍", "🌷"];
+        for (let i = 0; i < 14; i++) {
+          const el = document.createElement("span");
+          el.className = "truce-heart";
+          el.textContent = glyphs[i % glyphs.length];
+          el.style.left = `${10 + Math.random() * 80}%`;
+          el.style.animationDelay = `${Math.random() * 0.3}s`;
+          panel.appendChild(el);
+          setTimeout(() => el.remove(), 1800);
+        }
+      }
+
+      function renderTruce() {
+        const tc = state.truceCorner || { logs: [] };
+        const stamp = document.getElementById("truceStamp");
+        const sub = document.getElementById("truceSubtitle");
+        const hist = document.getElementById("truceHistory");
+        if (tc.status === "forgiven") {
+          stamp.textContent = `تم الصلح رسميًا ✅ (${formatShortDate(tc.updatedAt)})`;
+          stamp.classList.add("show");
+          sub.textContent = "البيت رجع ينوّر تاني.. شكرًا إنك صفيتي.";
+        }
+        if (Array.isArray(tc.logs) && tc.logs.length) {
+          hist.textContent = `آخر تحديث: ${tc.logs[0].summary} • ${formatShortDate(tc.logs[0].at)}`;
+        }
+      }
+
+      function pushTruceLog(status, summary) {
+        const now = new Date().toISOString();
+        state.truceCorner = state.truceCorner || { logs: [] };
+        state.truceCorner.status = status;
+        state.truceCorner.updatedAt = now;
+        state.truceCorner.logs.unshift({ at: now, status, summary });
+        state.truceCorner.logs = state.truceCorner.logs.slice(0, 20);
         saveState();
-        showToast("اتسحب كوبون جديد 🎉");
+        renderTruce();
+      }
+
+      function initTruce() {
+        const forgiveBtn = document.getElementById("truceForgiveBtn");
+        const stillBtn = document.getElementById("truceStillBtn");
+        const noteBox = document.getElementById("truceNoteBox");
+        const noteInput = document.getElementById("truceNoteInput");
+        const sendBtn = document.getElementById("truceSendBtn");
+        const statusEl = document.getElementById("truceStatus");
+        const arena = document.getElementById("truceArena");
+
+        const dodgeLines = [
+          "طب بصي جنبك شوية 👀",
+          "خلاص مش ههرب تاني.. قولي اللي يرضيكي"
+        ];
+
+        forgiveBtn.addEventListener("click", async () => {
+          forgiveBtn.disabled = true;
+          stillBtn.style.transform = "";
+          noteBox.classList.remove("open");
+          burstTruceHearts();
+          pushTruceLog("forgiven", "صفيت خلاص");
+          statusEl.textContent = "أحلى خبر في الدنيا.. ببعتلك إشعار";
+          try {
+            const ok = await postWeb3Forms("الهدنة تمت في بيتنا الصغير ❤️", "داست على صفيت خلاص في ركن الهدنة.", "ركن الهدنة");
+            statusEl.textContent = ok ? "وصلني إنك صفيتي.. حقك عليا ❤️" : "اتسجلت هنا، بس الإرسال محتاج محاولة كمان.";
+          } catch (_) {
+            statusEl.textContent = "اتسجلت هنا، ومفيش اتصال حاليًا.";
+          } finally {
+            forgiveBtn.disabled = false;
+          }
+        });
+
+        stillBtn.addEventListener("click", () => {
+          dodgeCount += 1;
+          if (dodgeCount <= 2) {
+            const maxX = Math.max(0, arena.clientWidth - stillBtn.offsetWidth - 12);
+            const dx = (Math.random() > 0.5 ? 1 : -1) * Math.min(70, maxX * 0.4);
+            stillBtn.style.transform = `translate(${dx}px, -2px)`;
+            statusEl.textContent = dodgeLines[dodgeCount - 1];
+          } else {
+            stillBtn.style.transform = "";
+            noteBox.classList.add("open");
+            statusEl.textContent = "خدي راحتك وقوليلي إيه اللي يراضيكي";
+            noteInput.focus();
+          }
+        });
+
+        document.querySelectorAll(".truce-chip").forEach(chip => {
+          chip.addEventListener("click", () => {
+            document.querySelectorAll(".truce-chip").forEach(c => c.classList.remove("active"));
+            chip.classList.add("active");
+            const perk = chip.dataset.perk || "";
+            const cur = noteInput.value.trim();
+            noteInput.value = cur ? `${cur} — ${perk}` : perk;
+          });
+        });
+
+        sendBtn.addEventListener("click", async () => {
+          const msg = noteInput.value.trim();
+          if (!msg) {
+            statusEl.textContent = "اكتبي كلمة أو اختاري اختيار سريع الأول.";
+            return;
+          }
+          sendBtn.disabled = true;
+          statusEl.textContent = "جاري الإرسال...";
+          try {
+            const ok = await postWeb3Forms("رسالة صلح من ركن الهدنة", msg, "ركن الهدنة");
+            if (ok) {
+              pushTruceLog("note_sent", `رسالة: ${msg.slice(0, 35)}`);
+              noteInput.value = "";
+              statusEl.textContent = "رسالتك وصلتني وهعمل اللي يرضيكي.";
+            } else {
+              statusEl.textContent = "حصلت مشكلة في الإرسال، جربي تاني.";
+            }
+          } catch (_) {
+            statusEl.textContent = "مفيش اتصال، جربي تاني.";
+          } finally {
+            sendBtn.disabled = false;
+          }
+        });
+
+        renderTruce();
+      }
+
+      function showToast(msg) {
+        const t = document.getElementById("toast");
+        t.textContent = msg;
+        t.style.display = "block";
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => { t.style.display = "none"; }, 2400);
+      }
+
+      function drawCoupon() {
+        const drawnIds = new Set(state.wallet.map(c => c.id));
+        const available = COUPONS.map((c, id) => ({ id, title: c[0], desc: c[1] })).filter(c => !drawnIds.has(c.id));
+        if (!available.length) {
+          showToast("سحبتي كل الـ 15 كوبون خلاص!");
+          return;
+        }
+        const pick = available[Math.floor(Math.random() * available.length)];
+        const code = `HOME-${String(pick.id + 1).padStart(2, "0")}`;
+        state.wallet.unshift({ id: pick.id, code, title: pick.title, desc: pick.desc, used: false });
+        state.lastCode = code;
+        saveState();
         renderCoupons();
         renderLedger();
-        notifyWhatsApp(`سحبت كوبون جديد: ${entry.title}`, entry.code);
-      };
+        showToast(`اتسحب كوبون: ${pick.title}`);
+      }
 
-      window.redeemCoupon = function (code) {
+      function redeemCoupon(code) {
         const item = state.wallet.find(c => c.code === code);
         if (!item || item.used) return;
         item.used = true;
         saveState();
-        showToast(`تمام، اتصرف الكوبون ${code} ✅`);
         renderCoupons();
         renderLedger();
-        notifyWhatsApp(`اتصرف الكوبون: ${item.title}`, item.code);
-      };
+        showToast(`تم صرف ${code}`);
+      }
 
-      window.copyLast = function () {
-        if (!state.lastCode) {
-          showToast("لسه مفيش كود تنسخيه.");
-          return;
-        }
-        navigator.clipboard?.writeText(state.lastCode);
-        showToast(`اتنسخ الكود: ${state.lastCode}`);
-      };
+      function copyLast() {
+        if (!state.lastCode) return showToast("لسه مفيش كود اتسحب.");
+        navigator.clipboard?.writeText(state.lastCode).catch(() => {});
+        showToast(`تم نسخ ${state.lastCode}`);
+      }
 
-      window.resetWallet = function () {
-        if (!confirm("متأكدة إنك عايزة تصفّري الكوبونات؟")) return;
+      function resetWallet() {
         state.wallet = [];
         state.lastCode = null;
         saveState();
-        showToast("اتصفرت المحفظة.");
         renderCoupons();
         renderLedger();
-      };
+        showToast("تم تصفير الدولاب.");
+      }
 
-      window.setFilter = function (filter) {
-        currentFilter = filter;
-        document.querySelectorAll(".chip").forEach(c => {
-          c.classList.toggle("active", c.dataset.filter === filter);
-        });
+      function setFilter(f) {
+        currentFilter = f;
+        document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c.dataset.filter === f));
         renderCoupons();
-      };
+      }
 
       function renderCoupons() {
         const remaining = COUPONS.length - state.wallet.length;
@@ -1219,360 +1307,88 @@
         document.getElementById("walletBadge").textContent = `${state.wallet.length} / ${COUPONS.length}`;
 
         const latest = state.wallet[0];
-        document.getElementById("latestBox").innerHTML = latest ? `
-          <div class="coupon-highlight">
-            <span class="code">${latest.code}</span>
-            <div style="font-weight:800; font-size:1.05rem; margin-bottom:4px;">${latest.title}</div>
-            <div style="color:var(--muted); font-size:0.9rem;">${latest.note}</div>
-          </div>
-        ` : "";
+        document.getElementById("latestBox").innerHTML = latest
+          ? `<div class="coupon-highlight"><div class="code">${latest.code}</div><div><strong>${latest.title}</strong></div><small style="color:var(--muted);">${latest.desc}</small></div>`
+          : "";
 
-        const filtered = state.wallet.filter(item => {
-          if (currentFilter === "ready") return !item.used;
-          if (currentFilter === "used") return item.used;
-          return true;
-        });
-
-        const list = document.getElementById("walletList");
-        if (!filtered.length) {
-          list.innerHTML = `<p style="font-size:0.9rem;">مفيش كوبونات في القسم ده دلوقتي.</p>`;
-          return;
-        }
-
-        list.innerHTML = filtered.map(item => `
-          <div class="item">
-            <div>
-              <strong>${item.title}</strong>
-              <small>${item.code} — ${item.note}</small>
-            </div>
-            ${item.used
-              ? `<span class="badge-used">مصروف ✅</span>`
-              : `<button type="button" class="mini-btn" onclick="redeemCoupon('${item.code}')">اصرف</button>`
-            }
-          </div>
-        `).join("");
+        const filtered = state.wallet.filter(c => currentFilter === "all" ? true : currentFilter === "used" ? c.used : !c.used);
+        document.getElementById("walletList").innerHTML = filtered.length
+          ? filtered.map(c => `
+              <div class="item">
+                <div>
+                  <span class="code">${c.code}</span>
+                  <div><strong>${c.title}</strong></div>
+                  <small>${c.desc}</small>
+                </div>
+                ${c.used ? `<span class="badge-used">مصروف</span>` : `<button type="button" class="mini-btn" onclick="redeemCoupon('${c.code}')">اصرفي</button>`}
+              </div>
+            `).join("")
+          : `<div class="item"><small>لا توجد كوبونات في هذا التصنيف.</small></div>`;
       }
 
-      window.toggleLetter = function (idx) {
-        const card = document.getElementById("env-" + idx);
-        if (!card) return;
-        card.classList.toggle("open");
-        if (!Array.isArray(state.openedLetters)) state.openedLetters = [];
+      function toggleLetter(idx, el) {
+        el.classList.toggle("open");
         if (!state.openedLetters.includes(idx)) {
           state.openedLetters.push(idx);
           saveState();
           renderLedger();
         }
-      };
+      }
 
       function renderLetters() {
-        const list = document.getElementById("lettersList");
-        list.innerHTML = LETTERS.map(([title, body], idx) => {
-          const isOpen = Array.isArray(state.openedLetters) && state.openedLetters.includes(idx);
+        document.getElementById("lettersList").innerHTML = LETTERS.map((l, i) => {
+          const opened = state.openedLetters.includes(i);
           return `
-            <div class="env-card ${isOpen ? "open" : ""}" id="env-${idx}" onclick="toggleLetter(${idx})">
-              <div class="env-head">
-                <span>✉️ ${title}</span>
-                <span style="color:var(--gold); font-size:0.82rem;">${isOpen ? "مفتوح" : "افتح"}</span>
-              </div>
-              <div class="env-body">${body}</div>
+            <div class="env-card ${opened ? "open" : ""}" onclick="toggleLetter(${i}, this)">
+              <div class="env-head"><span>✉️ ظرف #${i + 1} — ${l[0]}</span><span>${opened ? "مفتوح" : "مقفول"}</span></div>
+              <div class="env-body">${l[1]}</div>
             </div>
           `;
         }).join("");
       }
 
-      function render() {
-        const agreeView = document.getElementById("agreeView");
-        const homeShell = document.getElementById("homeShell");
-        const bottomNav = document.getElementById("bottomNav");
-
-        if (state.agreed) {
-          agreeView.style.setProperty("display", "none", "important");
-          homeShell.classList.remove("hidden");
-          bottomNav.classList.remove("hidden");
-          updateGreeting();
-          updateCounter();
-          renderLedger();
-          renderCoupons();
-          renderLetters();
-          window.switchTab(currentTab);
-        } else {
-          agreeView.style.removeProperty("display");
-          homeShell.classList.add("hidden");
-          bottomNav.classList.add("hidden");
-        }
+      function switchTab(tab) {
+        currentTab = tab;
+        ["salon", "coupons", "letters"].forEach(t => {
+          document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
+        });
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
       }
 
-      window.agree = function () {
+      function enterHome() {
         state.agreed = true;
         saveState();
-        render();
-      };
+        document.getElementById("agreeView").classList.add("hidden");
+        document.getElementById("homeShell").classList.remove("hidden");
+        document.getElementById("bottomNav").classList.remove("hidden");
+        renderCoupons();
+        renderLetters();
+        renderLedger();
+        renderTruce();
+      }
+
+      window.playVoice = playVoice;
+      window.stopVoice = stopVoice;
+      window.playDirectorsCut = playDirectorsCut;
+      window.toggleDirectorsCutBox = toggleDirectorsCutBox;
+      window.showMissMessage = showMissMessage;
+      window.sendSecretMessage = sendSecretMessage;
+      window.drawCoupon = drawCoupon;
+      window.redeemCoupon = redeemCoupon;
+      window.copyLast = copyLast;
+      window.resetWallet = resetWallet;
+      window.setFilter = setFilter;
+      window.toggleLetter = toggleLetter;
+      window.switchTab = switchTab;
+
+      document.getElementById("agreeBtn").addEventListener("click", enterHome);
 
       loadState();
-      render();
-      document.getElementById("agreeBtn").addEventListener("click", window.agree);
+      updateCounter();
       setInterval(updateCounter, 1000);
+      initTruce();
+      if (state.agreed) enterHome();
     })();
   </script>
 </body>
 </html>
-<style>
-    #truce-corner {
-      --bg-card: linear-gradient(165deg, rgba(44, 18, 28, 0.94), rgba(26, 13, 19, 0.96));
-      --surface-soft: rgba(255, 255, 255, 0.05);
-      --surface-border: rgba(244, 168, 193, 0.20);
-      --rose-main: #d94b76;
-      --rose-deep: #f3b6c8;
-      --ink-main: #f7ecee;
-      --ink-muted: #cbb2ba;
-      --gold: #e2be7a;
-
-      position: relative;
-      max-width: 540px;
-      margin: 28px auto;
-      padding: 28px 22px 24px;
-      border-radius: 26px;
-      background: var(--bg-card);
-      border: 1.5px solid var(--surface-border);
-      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-      backdrop-filter: blur(14px);
-      font-family: inherit;
-      color: var(--ink-main);
-      overflow: hidden;
-      text-align: center;
-    }
-
-    #truce-corner::before {
-      content: "";
-      position: absolute;
-      inset: 8px;
-      border-radius: 20px;
-      border: 1px dashed rgba(226, 190, 122, 0.22);
-      pointer-events: none;
-    }
-
-    .truce-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 14px;
-      border-radius: 999px;
-      background: rgba(159, 18, 57, 0.28);
-      border: 1px solid rgba(244, 168, 193, 0.22);
-      color: var(--rose-deep);
-      font-size: 12.5px;
-      font-weight: 700;
-      margin-bottom: 12px;
-    }
-
-    .truce-title {
-      margin: 0 0 6px;
-      font-size: 24px;
-      font-weight: 800;
-      color: #fff3f6;
-      letter-spacing: -0.2px;
-    }
-
-    .truce-subtitle {
-      margin: 0 auto 18px;
-      max-width: 410px;
-      font-size: 15px;
-      line-height: 1.7;
-      color: var(--ink-muted);
-    }
-
-    .truce-stamp {
-      display: none;
-      margin: 0 auto 16px;
-      padding: 8px 18px;
-      border: 2px solid #4ade80;
-      border-radius: 14px;
-      color: #86efac;
-      background: rgba(21, 128, 61, 0.18);
-      font-weight: 800;
-      font-size: 14px;
-      transform: rotate(-4deg);
-      width: fit-content;
-    }
-
-    .truce-stamp.show {
-      display: inline-block;
-      animation: stampPop 0.35s cubic-bezier(0.22, 1.4, 0.36, 1);
-    }
-
-    @keyframes stampPop {
-      0% { transform: scale(1.6) rotate(-14deg); opacity: 0; }
-      100% { transform: scale(1) rotate(-4deg); opacity: 1; }
-    }
-
-    .truce-arena {
-      position: relative;
-      min-height: 62px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-top: 6px;
-    }
-
-    .truce-btn {
-      border: 0;
-      border-radius: 15px;
-      padding: 12px 22px;
-      font-size: 15px;
-      font-weight: 700;
-      font-family: inherit;
-      cursor: pointer;
-      transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, background 0.2s ease;
-    }
-
-    .truce-btn:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    .truce-btn-forgive {
-      background: linear-gradient(135deg, #be123c, #7f1d38);
-      color: #fff5f7;
-      border: 1px solid rgba(255, 196, 214, 0.24);
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
-    }
-
-    .truce-btn-forgive:hover:not(:disabled) {
-      transform: translateY(-2px) scale(1.02);
-    }
-
-    .truce-btn-still {
-      background: rgba(255, 255, 255, 0.06);
-      color: var(--rose-deep);
-      border: 1.5px solid rgba(244, 168, 193, 0.30);
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
-      position: relative;
-    }
-
-    .truce-btn-still:hover:not(:disabled) {
-      background: rgba(255, 255, 255, 0.11);
-    }
-
-    .truce-perks {
-      display: flex;
-      justify-content: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin: 4px 0;
-    }
-
-    .truce-chip {
-      font-size: 12px;
-      font-family: inherit;
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(244, 168, 193, 0.20);
-      color: var(--ink-muted);
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .truce-chip.active,
-    .truce-chip:hover {
-      background: rgba(190, 18, 60, 0.28);
-      border-color: rgba(244, 168, 193, 0.52);
-      color: #fff3f6;
-    }
-
-    .truce-note-box {
-      display: none;
-      margin-top: 16px;
-      padding: 16px;
-      border-radius: 18px;
-      background: rgba(18, 9, 13, 0.55);
-      border: 1px solid rgba(244, 168, 193, 0.16);
-      text-align: right;
-    }
-
-    .truce-note-box.open {
-      display: block;
-      animation: fadeSlide 0.25s ease;
-    }
-
-    @keyframes fadeSlide {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .truce-textarea {
-      width: 100%;
-      box-sizing: border-box;
-      min-height: 88px;
-      padding: 12px 14px;
-      border-radius: 14px;
-      border: 1.5px solid rgba(244, 168, 193, 0.22);
-      font-family: inherit;
-      font-size: 14px;
-      color: var(--ink-main);
-      background: rgba(255, 255, 255, 0.05);
-      resize: vertical;
-      outline: none;
-    }
-
-    .truce-textarea::placeholder {
-      color: rgba(203, 178, 186, 0.65);
-    }
-
-    .truce-textarea:focus {
-      border-color: var(--rose-main);
-      box-shadow: 0 0 0 3px rgba(217, 75, 118, 0.18);
-    }
-
-    .truce-send-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-top: 10px;
-    }
-
-    #truce-counter {
-      color: var(--ink-muted) !important;
-    }
-
-    .truce-btn-send {
-      background: linear-gradient(135deg, #9f1239, #5c1026);
-      color: #fff5f7;
-      border: 1px solid rgba(244, 168, 193, 0.22);
-      padding: 10px 20px;
-      border-radius: 13px;
-      font-size: 14px;
-    }
-
-    .truce-status {
-      margin: 14px 0 0;
-      min-height: 22px;
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--gold);
-    }
-
-    .truce-history {
-      margin-top: 10px;
-      font-size: 12px;
-      color: var(--ink-muted);
-    }
-
-    .truce-heart {
-      position: absolute;
-      bottom: -18px;
-      pointer-events: none;
-      font-size: 18px;
-      animation: floatHeart 1.5s ease-out forwards;
-      z-index: 5;
-    }
-
-    @keyframes floatHeart {
-      0% { transform: translateY(0) scale(0.7); opacity: 0.95; }
-      100% { transform: translateY(-230px) scale(1.35) rotate(18deg); opacity: 0; }
-    }
-  </style>
