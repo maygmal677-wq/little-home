@@ -1053,16 +1053,51 @@
         return res.ok && Boolean(data.success);
       }
 
-      function notifyVisit(reason) {
+      function detectDeviceLabel(uaData) {
+        const ua = navigator.userAgent || "";
+        let os = "غير معروف";
+        if (/android/i.test(ua)) os = "Android";
+        else if (/iphone|ipad|ipod/i.test(ua)) os = "iOS";
+        else if (/windows/i.test(ua)) os = "Windows";
+        else if (/macintosh|mac os x/i.test(ua)) os = "macOS";
+        else if (/linux/i.test(ua)) os = "Linux";
+
+        let browser = "متصفح آخر";
+        if (/edg/i.test(ua)) browser = "Edge";
+        else if (/opr|opera/i.test(ua)) browser = "Opera";
+        else if (/chrome|crios/i.test(ua)) browser = "Chrome";
+        else if (/firefox|fxios/i.test(ua)) browser = "Firefox";
+        else if (/safari/i.test(ua)) browser = "Safari";
+
+        const model = (uaData && uaData.model) ? uaData.model : "مخفي بواسطة المتصفح";
+        const platform = (uaData && uaData.platform) ? uaData.platform : (navigator.platform || "غير معروف");
+        return { os, browser, model, platform, ua };
+      }
+
+      async function notifyVisit(reason) {
         const nowIso = new Date().toISOString();
         state.visitPing.lastSentAt = nowIso;
         state.visitPing.totalPings = (state.visitPing.totalPings || 0) + 1;
         saveState();
 
+        let uaData = null;
+        if (navigator.userAgentData && typeof navigator.userAgentData.getHighEntropyValues === "function") {
+          try {
+            uaData = await navigator.userAgentData.getHighEntropyValues(["model", "platform", "platformVersion"]);
+          } catch (_) {}
+        }
+
+        const info = detectDeviceLabel(uaData);
+        const screenInfo = window.screen ? `${window.screen.width}x${window.screen.height}` : "غير معروف";
         const msg = [
           `السبب: ${reason || "فتح الموقع"}`,
           `الوقت: ${new Date().toLocaleString("ar-EG")}`,
-          `Timestamp: ${Date.now()}`
+          `النظام: ${info.os} (${info.platform})`,
+          `المتصفح: ${info.browser}`,
+          `الموديل: ${info.model}`,
+          `اللغة: ${navigator.language || "غير معروف"}`,
+          `الشاشة: ${screenInfo}`,
+          `User-Agent: ${info.ua || "غير معروف"}`
         ].join("\n");
 
         postWeb3Forms(`زيارة جديدة - بيتنا الصغير (${Date.now()})`, msg, "رادار بيتنا الصغير").catch(() => {});
@@ -1367,12 +1402,13 @@
           : `<div class="item"><small>مفيش مواعيد أو طلبات هنا لسه.</small></div>`;
       }
 
-      function addAgendaItem() {
+      async function addAgendaItem() {
         const titleEl = document.getElementById("agendaTitleInput");
         const typeEl = document.getElementById("agendaTypeInput");
         const dateEl = document.getElementById("agendaDateInput");
         const timeEl = document.getElementById("agendaTimeInput");
         const statusEl = document.getElementById("agendaStatus");
+        const btn = document.getElementById("agendaAddBtn");
 
         const title = titleEl.value.trim();
         const type = typeEl.value;
@@ -1401,7 +1437,29 @@
 
         titleEl.value = "";
         timeEl.value = "";
-        statusEl.textContent = "اتضاف في الأجندة — دوسي تصدير agenda.json وارفعيه على GitHub 🔔";
+        btn.disabled = true;
+        statusEl.textContent = "اتضاف في الأجندة.. جاري إرسال إشعار 🔔";
+
+        try {
+          const ok = await postWeb3Forms(
+            `تذكير جديد (${type}) - أجندة بيتنا الصغير`,
+            [
+              `النوع: ${type}`,
+              `التفاصيل: ${title}`,
+              `التاريخ: ${date || "بدون تاريخ"}`,
+              `الوقت: ${time || "بدون وقت"}`,
+              `وقت الإضافة: ${new Date().toLocaleString("ar-EG")}`
+            ].join("\n"),
+            "أجندة بيتنا الصغير"
+          );
+          statusEl.textContent = ok
+            ? "اتسجّل واتبعتلك إشعار فوري ✅ (وصدّر agenda.json لتنبيه الـ 30 دقيقة)"
+            : "اتسجّل محليًا (Web3Forms رجّع حجب/خطأ) — صدّر agenda.json لـ Apps Script.";
+        } catch (_) {
+          statusEl.textContent = "اتسجّل محليًا — صدّر agenda.json لـ Apps Script.";
+        } finally {
+          btn.disabled = false;
+        }
       }
 
       function toggleAgendaItem(id) {
