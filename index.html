@@ -1043,8 +1043,8 @@
       const AGENDA_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxm7fWqyg-6jk-v2FqCxLeQ4SrI-OV7JEcgXH4cxLNIvC_a7TnmR4gIpbSfrcEkzqqJ/exec";
 
       const DEFAULT_WEDDING_SONGS = [
-        { id: "s1", title: "أجمل حاجة", artist: "مقترح", moment: "الدخلة", priority: "أساسية", comment: "" },
-        { id: "s2", title: "سهرنا يا ليل", artist: "مقترح", moment: "الرقص", priority: "أساسية", comment: "" }
+        { id: "s1", title: "أجمل حاجة", artist: "غير محدد", moment: "الدخلة", priority: "أساسية", comment: "" },
+        { id: "s2", title: "سهرنا يا ليل", artist: "غير محدد", moment: "الرقص", priority: "أساسية", comment: "" }
       ];
 
       const WEDDING_SEGMENTS = [
@@ -1058,17 +1058,17 @@
       ];
 
       const WEDDING_SONG_CATALOG = [
-        { title: "أجمل حاجة", artist: "مقترح", moment: "الدخلة" },
-        { title: "سهرنا يا ليل", artist: "مقترح", moment: "الرقص" },
+        { title: "أجمل حاجة", artist: "غير محدد", moment: "الدخلة" },
+        { title: "سهرنا يا ليل", artist: "غير محدد", moment: "الرقص" },
         { title: "مفيش منها", artist: "تامر حسني", moment: "الدخلة" },
         { title: "أحلى حاجة فيكي", artist: "محمد حماقي", moment: "السلو" },
         { title: "حبيبي وأنت معايا", artist: "تامر حسني", moment: "السلو" },
         { title: "بشرة خير", artist: "حسين الجسمي", moment: "الرقص" },
         { title: "على رمش عيونها", artist: "وديعة الصافي", moment: "الزفة" },
-        { title: "مبروك يا عريس", artist: "شعبي", moment: "الزفة" },
+        { title: "مبروك يا عريس", artist: "غير محدد", moment: "الزفة" },
         { title: "قمر", artist: "عمرو دياب", moment: "صور السيشن" },
-        { title: "يا أغلى من حياتي", artist: "أغنية فرح", moment: "تقطيع التورتة" },
-        { title: "عقد الفل", artist: "أغنية فرح", moment: "كتب الكتاب" }
+        { title: "يا أغلى من حياتي", artist: "غير محدد", moment: "تقطيع التورتة" },
+        { title: "عقد الفل", artist: "غير محدد", moment: "كتب الكتاب" }
       ];
 
       const DC_CUES = [
@@ -1177,6 +1177,12 @@
         } catch (_) {}
       }
 
+      function sanitizeArtistName(artist) {
+        const clean = String(artist || "").trim();
+        if (!clean || clean === "مقترح") return "غير محدد";
+        return clean;
+      }
+
       function loadWeddingSongs() {
         try {
           const raw = localStorage.getItem(WEDDING_SONGS_KEY);
@@ -1184,8 +1190,8 @@
           weddingSongs = Array.isArray(parsed) && parsed.length
             ? parsed.map((s, idx) => ({
                 id: String(s.id || `s-${idx}`),
-                title: String(s.title || ""),
-                artist: String(s.artist || "غير محدد"),
+                title: String(s.title || "").trim(),
+                artist: sanitizeArtistName(s.artist),
                 moment: WEDDING_SEGMENTS.includes(s.moment) ? s.moment : "الرقص",
                 priority: s.priority === "احتياطي" ? "احتياطي" : "أساسية",
                 comment: String(s.comment || "")
@@ -1221,12 +1227,14 @@
       }
 
       function buildYouTubeSearchUrl(title, artist) {
-        const q = [title, artist && artist !== "غير محدد" && artist !== "مقترح" ? artist : ""].filter(Boolean).join(" ");
+        const cleanArtist = sanitizeArtistName(artist);
+        const q = [title, cleanArtist !== "غير محدد" ? cleanArtist : ""].filter(Boolean).join(" ");
         return `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`;
       }
 
       function buildSpotifySearchUrl(title, artist) {
-        const q = [title, artist && artist !== "غير محدد" && artist !== "مقترح" ? artist : ""].filter(Boolean).join(" ");
+        const cleanArtist = sanitizeArtistName(artist);
+        const q = [title, cleanArtist !== "غير محدد" ? cleanArtist : ""].filter(Boolean).join(" ");
         return `https://open.spotify.com/search/${encodeURIComponent(q)}`;
       }
 
@@ -1831,7 +1839,7 @@
 
         const savedAsCatalog = weddingSongs.map(s => ({
           title: s.title,
-          artist: s.artist,
+          artist: sanitizeArtistName(s.artist),
           moment: s.moment
         }));
         const pool = [...savedAsCatalog, ...WEDDING_SONG_CATALOG];
@@ -1858,7 +1866,7 @@
         }
 
         previewEl.innerHTML = `
-          <span>الاسم الكامل: <span class="song-ghost-title">${escapeHtml(match.title)}</span> <small style="color:var(--muted);">(${escapeHtml(match.artist)})</small></span>
+          <span>الاسم الكامل: <span class="song-ghost-title">${escapeHtml(match.title)}</span> <small style="color:var(--muted);">(${escapeHtml(sanitizeArtistName(match.artist))})</small></span>
           <span class="song-ghost-hint">Tab / دوسي للإكمال</span>
         `;
         previewEl.classList.add("show");
@@ -1872,8 +1880,9 @@
         const previewEl = document.getElementById("songGhostPreview");
 
         if (inputEl) inputEl.value = currentSongGhostMatch.title;
-        if (artistEl && currentSongGhostMatch.artist && currentSongGhostMatch.artist !== "غير محدد") {
-          artistEl.value = currentSongGhostMatch.artist;
+        const cleanArtist = sanitizeArtistName(currentSongGhostMatch.artist);
+        if (artistEl && cleanArtist !== "غير محدد") {
+          artistEl.value = cleanArtist;
         }
         if (momentEl && WEDDING_SEGMENTS.includes(currentSongGhostMatch.moment)) {
           momentEl.value = currentSongGhostMatch.moment;
@@ -1916,7 +1925,7 @@
         const statusEl = document.getElementById("songStatus");
 
         const title = (titleEl?.value || "").trim();
-        const artist = (artistEl?.value || "").trim() || "غير محدد";
+        const artist = sanitizeArtistName(artistEl?.value);
         const moment = momentEl?.value || "الرقص";
         const priority = priorityEl?.value || "أساسية";
         const comment = (commentEl?.value || "").trim();
@@ -1962,7 +1971,7 @@
         const filtered = weddingSongs.filter(s =>
           !q ||
           normalizeArabicForMatch(s.title).includes(q) ||
-          normalizeArabicForMatch(s.artist).includes(q) ||
+          normalizeArabicForMatch(sanitizeArtistName(s.artist)).includes(q) ||
           normalizeArabicForMatch(s.moment || "").includes(q) ||
           normalizeArabicForMatch(s.comment || "").includes(q)
         );
@@ -1976,20 +1985,23 @@
                   <span>${escapeHtml(segment)}</span>
                   <span class="song-group-count">${songs.length}</span>
                 </div>
-                ${songs.map(s => `
-                  <div class="item">
-                    <div>
-                      <div style="font-weight:700;">${escapeHtml(s.title)}</div>
-                      <div class="song-meta">${escapeHtml(s.priority || "أساسية")} • ${escapeHtml(s.artist)}</div>
-                      ${s.comment ? `<div class="song-comment">💬 ${escapeHtml(s.comment)}</div>` : ""}
+                ${songs.map(s => {
+                  const artistLabel = sanitizeArtistName(s.artist);
+                  return `
+                    <div class="item">
+                      <div>
+                        <div style="font-weight:700;">${escapeHtml(s.title)}</div>
+                        <div class="song-meta">${escapeHtml(s.priority || "أساسية")} • ${escapeHtml(artistLabel)}</div>
+                        ${s.comment ? `<div class="song-comment">💬 ${escapeHtml(s.comment)}</div>` : ""}
+                      </div>
+                      <div class="agenda-actions">
+                        <a class="ext-link-btn yt" href="${buildYouTubeSearchUrl(s.title, artistLabel)}" target="_blank" rel="noopener">YT</a>
+                        <a class="ext-link-btn sp" href="${buildSpotifySearchUrl(s.title, artistLabel)}" target="_blank" rel="noopener">Spotify</a>
+                        <button type="button" class="agenda-icon-btn del" onclick="deleteWeddingSong('${s.id}')">حذف</button>
+                      </div>
                     </div>
-                    <div class="agenda-actions">
-                      <a class="ext-link-btn yt" href="${buildYouTubeSearchUrl(s.title, s.artist)}" target="_blank" rel="noopener">YT</a>
-                      <a class="ext-link-btn sp" href="${buildSpotifySearchUrl(s.title, s.artist)}" target="_blank" rel="noopener">Spotify</a>
-                      <button type="button" class="agenda-icon-btn del" onclick="deleteWeddingSong('${s.id}')">حذف</button>
-                    </div>
-                  </div>
-                `).join("")}
+                  `;
+                }).join("")}
               </div>
             `).join("")
           : `<div class="item"><small>${q ? "مش موجودة في قائمتك بعد — شوفي النتائج الخارجية تحت." : "مفيش أغاني في القائمة لسه."}</small></div>`;
@@ -2007,10 +2019,11 @@
         const moment = momentEl?.value || "الرقص";
         const priority = priorityEl?.value || "أساسية";
         const comment = (commentEl?.value || "").trim();
+        const artist = sanitizeArtistName(track.artist);
 
         const exists = weddingSongs.some(
           s => normalizeArabicForMatch(s.title) === normalizeArabicForMatch(track.title) &&
-               normalizeArabicForMatch(s.artist) === normalizeArabicForMatch(track.artist) &&
+               normalizeArabicForMatch(sanitizeArtistName(s.artist)) === normalizeArabicForMatch(artist) &&
                s.moment === moment
         );
         if (exists) {
@@ -2021,7 +2034,7 @@
         weddingSongs.unshift({
           id: String(Date.now()),
           title: track.title,
-          artist: track.artist || "غير محدد",
+          artist,
           moment,
           priority,
           comment
@@ -2046,7 +2059,8 @@
 
         const rowsHtml = (items || []).map((t, idx) => {
           const hasPreview = Boolean(t.previewUrl);
-          const metaParts = [t.artist];
+          const artistLabel = sanitizeArtistName(t.artist);
+          const metaParts = [artistLabel];
           if (t.album) metaParts.push(t.album);
           if (t.year) metaParts.push(t.year);
           if (t.versionTag) metaParts.push(t.versionTag);
@@ -2061,8 +2075,8 @@
                 ${hasPreview
                   ? `<button type="button" class="preview-btn" data-preview-idx="${idx}" onclick="toggleSongPreview(${idx}, this)">اسمع 🎧</button>`
                   : ""}
-                <a class="ext-link-btn yt" href="${buildYouTubeSearchUrl(t.title, t.artist)}" target="_blank" rel="noopener">YouTube</a>
-                <a class="ext-link-btn sp" href="${buildSpotifySearchUrl(t.title, t.artist)}" target="_blank" rel="noopener">Spotify</a>
+                <a class="ext-link-btn yt" href="${buildYouTubeSearchUrl(t.title, artistLabel)}" target="_blank" rel="noopener">YouTube</a>
+                <a class="ext-link-btn sp" href="${buildSpotifySearchUrl(t.title, artistLabel)}" target="_blank" rel="noopener">Spotify</a>
                 <button type="button" class="mini-btn" onclick="addRemoteSongByIndex(${idx})">إضافة ➕</button>
               </div>
             </div>
@@ -2078,6 +2092,61 @@
         `;
       }
 
+      function fetchItunesJsonp(url, timeoutMs = 6500) {
+        return new Promise((resolve, reject) => {
+          const cbName = `__itunes_cb_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+          const script = document.createElement("script");
+          let done = false;
+
+          const cleanup = () => {
+            if (script.parentNode) script.parentNode.removeChild(script);
+            try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
+          };
+
+          const timer = setTimeout(() => {
+            if (done) return;
+            done = true;
+            cleanup();
+            reject(new Error("JSONP timeout"));
+          }, timeoutMs);
+
+          window[cbName] = (data) => {
+            if (done) return;
+            done = true;
+            clearTimeout(timer);
+            cleanup();
+            resolve(Array.isArray(data?.results) ? data.results : []);
+          };
+
+          script.onerror = () => {
+            if (done) return;
+            done = true;
+            clearTimeout(timer);
+            cleanup();
+            reject(new Error("JSONP error"));
+          };
+
+          const sep = url.includes("?") ? "&" : "?";
+          script.src = `${url}${sep}callback=${cbName}`;
+          document.body.appendChild(script);
+        });
+      }
+
+      async function fetchItunesResults(paramsStr) {
+        const url = `https://itunes.apple.com/search?${paramsStr}`;
+        try {
+          const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+          const timer = controller ? setTimeout(() => controller.abort(), 5500) : null;
+          const res = await fetch(url, controller ? { signal: controller.signal } : undefined);
+          if (timer) clearTimeout(timer);
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+          return Array.isArray(data.results) ? data.results : [];
+        } catch (_) {
+          return fetchItunesJsonp(url, 6500);
+        }
+      }
+
       async function searchSongsExternally(query) {
         const q = String(query || "").trim();
         if (q.length < 2) {
@@ -2087,30 +2156,18 @@
           return;
         }
 
-        renderRemoteSongsBox("جاري البحث...", []);
+        renderRemoteSongsBox("جاري البحث...", remoteSongResults);
 
-        const fetchItunes = async (paramsStr) => {
-          const url = `https://itunes.apple.com/search?${paramsStr}`;
-          const res = await fetch(url);
-          if (!res.ok) throw new Error("Network error");
-          const data = await res.json();
-          return Array.isArray(data.results) ? data.results : [];
-        };
-
-        const searchCountry = async (country) => {
-          const encoded = encodeURIComponent(q);
-          const [generalList, artistList] = await Promise.all([
-            fetchItunes(`term=${encoded}&media=music&entity=song&limit=50&country=${country}`).catch(() => []),
-            fetchItunes(`term=${encoded}&media=music&entity=song&attribute=artistTerm&limit=50&country=${country}`).catch(() => [])
-          ]);
-          return [...artistList, ...generalList];
-        };
+        const encoded = encodeURIComponent(q);
 
         try {
-          let raw = await searchCountry("EG");
-          if (raw.length < 8) {
-            const extra = await searchCountry("US");
-            raw = [...raw, ...extra];
+          let raw = await fetchItunesResults(`term=${encoded}&media=music&entity=song&limit=35&country=EG`);
+          if (raw.length < 6) {
+            const usRaw = await fetchItunesResults(`term=${encoded}&media=music&entity=song&limit=35&country=US`).catch(() => []);
+            raw = [...raw, ...usRaw];
+          }
+          if (!raw.length) {
+            raw = await fetchItunesResults(`term=${encoded}&media=music&entity=song&limit=35`).catch(() => []);
           }
 
           const qNorm = normalizeArabicForMatch(q);
@@ -2118,7 +2175,7 @@
 
           raw.forEach(item => {
             const title = String(item.trackName || "").trim();
-            const artist = String(item.artistName || "غير محدد").trim();
+            const artist = sanitizeArtistName(item.artistName);
             const album = String(item.collectionName || "").trim();
             const year = item.releaseDate ? String(item.releaseDate).slice(0, 4) : "";
             const previewUrl = String(item.previewUrl || "").trim();
@@ -2151,7 +2208,8 @@
             }
           });
 
-          if (document.getElementById("songSearchInput")?.value.trim() !== q) return;
+          const currentInput = normalizeArabicForMatch(document.getElementById("songSearchInput")?.value || "");
+          if (currentInput && currentInput !== qNorm) return;
 
           const sorted = Array.from(byKey.values())
             .sort((a, b) => b.score - a.score)
@@ -2164,8 +2222,7 @@
             sorted
           );
         } catch (_) {
-          if (document.getElementById("songSearchInput")?.value.trim() !== q) return;
-          renderRemoteSongsBox("تعذر الوصول للبحث الخارجي", []);
+          renderRemoteSongsBox("تعذر الوصول للبحث الخارجي على هذا الجهاز", []);
         }
       }
 
@@ -2184,7 +2241,7 @@
       }
 
       function getHallReadinessWarning(songs) {
-        const missingArtist = songs.filter(s => !s.artist || s.artist === "غير محدد").length;
+        const missingArtist = songs.filter(s => !s.artist || sanitizeArtistName(s.artist) === "غير محدد").length;
         const seen = new Set();
         let duplicates = 0;
         songs.forEach(s => {
@@ -2212,7 +2269,7 @@
             <tr>
               <td>${i + 1}</td>
               <td>${escapeHtml(s.title)}</td>
-              <td>${escapeHtml(s.artist)}</td>
+              <td>${escapeHtml(sanitizeArtistName(s.artist))}</td>
               <td>${escapeHtml(s.priority || "أساسية")}</td>
               <td>${escapeHtml(s.comment || "—")}</td>
             </tr>
