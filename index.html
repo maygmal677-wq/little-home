@@ -548,6 +548,33 @@
     .agenda-item.done .agenda-title { text-decoration: line-through; color: var(--muted); }
     .agenda-title { font-size: 0.95rem; font-weight: 700; color: var(--text); }
     .agenda-meta { font-size: 0.76rem; color: var(--gold); margin-top: 3px; }
+    .song-meta { font-size: 0.76rem; color: var(--gold); margin-top: 3px; }
+    .song-group {
+      background: rgba(20, 12, 20, 0.55);
+      border: 1px solid rgba(245, 194, 107, 0.24);
+      border-radius: 16px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .song-group-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--gold);
+      padding: 2px 4px;
+    }
+    .song-group-count {
+      font-size: 0.74rem;
+      color: var(--accent-soft);
+      background: rgba(225, 29, 72, 0.2);
+      border: 1px solid rgba(253, 164, 175, 0.28);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
     .agenda-actions { display: flex; gap: 6px; align-items: center; }
     .agenda-icon-btn {
       background: var(--surface-2);
@@ -904,6 +931,47 @@
             <div id="agendaList" class="list"></div>
           </div>
         </div>
+
+        <div id="wedding-songs-corner" class="truce-panel" style="text-align:right; margin-top:16px;" aria-label="ركن أغاني الفرح">
+          <div style="text-align:center;">
+            <div class="truce-badge">🎶 تجهيزات الفرح</div>
+            <h3 class="truce-title">ركن أغاني الفرح</h3>
+            <p class="truce-sub">ابحثي في اللستة أو ضيفي أغنية نفسك فيها للفرح، وبعدين حمّلي PDF أو ابعتهالي مرتبة حسب الفقرات.</p>
+          </div>
+
+          <div class="agenda-section">
+            <div class="agenda-form">
+              <input type="text" id="songSearchInput" placeholder="🔍 ابحثي في القائمة (اسم الأغنية أو المطرب أو الفقرة)..." oninput="renderWeddingSongs()" />
+              <div class="agenda-row">
+                <input type="text" id="songTitleInput" placeholder="اسم الأغنية" />
+                <input type="text" id="songArtistInput" placeholder="المطرب (اختياري)" />
+              </div>
+              <div class="agenda-row">
+                <select id="songMomentInput">
+                  <option value="كتب الكتاب">💍 كتب الكتاب</option>
+                  <option value="الدخلة">✨ الدخلة</option>
+                  <option value="الزفة">🥁 الزفة</option>
+                  <option value="السلو">💃 سلو / رومانسي</option>
+                  <option value="صور السيشن">📸 صور السيشن</option>
+                  <option value="الرقص">🎉 رقص وهيصة</option>
+                  <option value="تقطيع التورتة">🎂 تقطيع التورتة</option>
+                </select>
+                <select id="songPriorityInput">
+                  <option value="أساسية">⭐ أساسية</option>
+                  <option value="احتياطي">🔄 احتياطي</option>
+                </select>
+              </div>
+              <div class="grid-2" style="margin-top:4px;">
+                <button type="button" id="songAddBtn" class="btn secondary" onclick="addWeddingSong()">إضافة للقائمة ➕</button>
+                <button type="button" id="songPdfBtn" class="btn ghost" onclick="exportWeddingSongsPdf()">تحميل PDF 📄</button>
+              </div>
+              <button type="button" id="songSendBtn" class="btn" onclick="sendWeddingSongsToEmail()">إرسال القائمة للإيميل 💌</button>
+              <div id="songStatus" class="secret-msg-status"></div>
+            </div>
+
+            <div id="weddingSongsList" class="list"></div>
+          </div>
+        </div>
       </section>
 
       <section id="tab-coupons" class="card hidden">
@@ -978,6 +1046,7 @@
     (function () {
       const START_DATE = new Date(2021, 7, 28, 0, 0, 0);
       const STORAGE_KEY = "our_little_home_v9";
+      const WEDDING_SONGS_KEY = "our_little_home_wedding_songs_v1";
       const LAST_VISIT_KEY = "fiancee_last_visit_ts";
       const ABSENCE_ALERT_KEY = "fiancee_absence_alert_ts";
       const MIN_ABSENCE_MINUTES = 30;
@@ -985,6 +1054,21 @@
       const WEB3FORMS_ACCESS_KEY = "e7382b76-b1f6-46d0-9dbc-d4eb4bd4b6de";
       const TARGET_EMAIL = "maygmal677@gmail.com";
       const AGENDA_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxm7fWqyg-6jk-v2FqCxLeQ4SrI-OV7JEcgXH4cxLNIvC_a7TnmR4gIpbSfrcEkzqqJ/exec";
+
+      const DEFAULT_WEDDING_SONGS = [
+        { id: "s1", title: "أجمل حاجة", artist: "مقترح", moment: "الدخلة", priority: "أساسية" },
+        { id: "s2", title: "سهرنا يا ليل", artist: "مقترح", moment: "الرقص", priority: "أساسية" }
+      ];
+
+      const WEDDING_SEGMENTS = [
+        "كتب الكتاب",
+        "الدخلة",
+        "الزفة",
+        "السلو",
+        "صور السيشن",
+        "الرقص",
+        "تقطيع التورتة"
+      ];
 
       const DC_CUES = [
         { t: 0, text: "إيه بص مش عارف أقولك إيه والله بس أنا يعني أي فضفضة وكده يعني" },
@@ -1056,6 +1140,7 @@
         visitPing: { lastSentAt: null, totalPings: 0 },
         agenda: []
       };
+      let weddingSongs = [];
       let currentFilter = "all";
       let agendaFilter = "all";
       let activeVoiceBtn = null;
@@ -1082,6 +1167,30 @@
       function saveState() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_) {}
+      }
+
+      function loadWeddingSongs() {
+        try {
+          const raw = localStorage.getItem(WEDDING_SONGS_KEY);
+          const parsed = raw ? JSON.parse(raw) : null;
+          weddingSongs = Array.isArray(parsed) && parsed.length
+            ? parsed.map((s, idx) => ({
+                id: String(s.id || `s-${idx}`),
+                title: String(s.title || ""),
+                artist: String(s.artist || "غير محدد"),
+                moment: WEDDING_SEGMENTS.includes(s.moment) ? s.moment : "الرقص",
+                priority: s.priority === "احتياطي" ? "احتياطي" : "أساسية"
+              }))
+            : DEFAULT_WEDDING_SONGS.slice();
+        } catch (_) {
+          weddingSongs = DEFAULT_WEDDING_SONGS.slice();
+        }
+      }
+
+      function saveWeddingSongs() {
+        try {
+          localStorage.setItem(WEDDING_SONGS_KEY, JSON.stringify(weddingSongs));
         } catch (_) {}
       }
 
@@ -1705,6 +1814,203 @@
         reader.readAsText(file, "utf-8");
       }
 
+      /* ركن أغاني الفرح (مجمّع حسب الفقرات) */
+      function getGroupedWeddingSongs(filteredList) {
+        const map = new Map();
+        WEDDING_SEGMENTS.forEach(seg => map.set(seg, []));
+
+        filteredList.forEach(song => {
+          const seg = WEDDING_SEGMENTS.includes(song.moment) ? song.moment : "الرقص";
+          map.get(seg).push(song);
+        });
+
+        return Array.from(map.entries()).filter(([, songs]) => songs.length > 0);
+      }
+
+      function addWeddingSong() {
+        const titleEl = document.getElementById("songTitleInput");
+        const artistEl = document.getElementById("songArtistInput");
+        const momentEl = document.getElementById("songMomentInput");
+        const priorityEl = document.getElementById("songPriorityInput");
+        const statusEl = document.getElementById("songStatus");
+
+        const title = (titleEl?.value || "").trim();
+        const artist = (artistEl?.value || "").trim() || "غير محدد";
+        const moment = momentEl?.value || "الرقص";
+        const priority = priorityEl?.value || "أساسية";
+
+        if (!title) {
+          if (statusEl) statusEl.textContent = "اكتبي اسم الأغنية الأول.";
+          return;
+        }
+
+        weddingSongs.unshift({
+          id: String(Date.now()),
+          title,
+          artist,
+          moment,
+          priority
+        });
+        saveWeddingSongs();
+        renderWeddingSongs();
+
+        if (titleEl) titleEl.value = "";
+        if (artistEl) artistEl.value = "";
+        if (statusEl) statusEl.textContent = `اتضافت "${title}" في فقرة ${moment} ✅`;
+      }
+
+      function deleteWeddingSong(id) {
+        weddingSongs = weddingSongs.filter(s => String(s.id) !== String(id));
+        saveWeddingSongs();
+        renderWeddingSongs();
+      }
+
+      function renderWeddingSongs() {
+        const listEl = document.getElementById("weddingSongsList");
+        const q = (document.getElementById("songSearchInput")?.value || "").trim().toLowerCase();
+        if (!listEl) return;
+
+        const filtered = weddingSongs.filter(s =>
+          !q ||
+          s.title.toLowerCase().includes(q) ||
+          s.artist.toLowerCase().includes(q) ||
+          (s.moment || "").toLowerCase().includes(q) ||
+          (s.priority || "").toLowerCase().includes(q)
+        );
+
+        const groups = getGroupedWeddingSongs(filtered);
+
+        listEl.innerHTML = groups.length
+          ? groups.map(([segment, songs]) => `
+              <div class="song-group">
+                <div class="song-group-head">
+                  <span>${escapeHtml(segment)}</span>
+                  <span class="song-group-count">${songs.length}</span>
+                </div>
+                ${songs.map(s => `
+                  <div class="item">
+                    <div>
+                      <div style="font-weight:700;">${escapeHtml(s.title)}</div>
+                      <div class="song-meta">${escapeHtml(s.priority || "أساسية")} • ${escapeHtml(s.artist)}</div>
+                    </div>
+                    <button type="button" class="agenda-icon-btn del" onclick="deleteWeddingSong('${s.id}')">حذف</button>
+                  </div>
+                `).join("")}
+              </div>
+            `).join("")
+          : `<div class="item"><small>مفيش أغاني مطابقة للبحث ده.</small></div>`;
+      }
+
+      function exportWeddingSongsPdf() {
+        const statusEl = document.getElementById("songStatus");
+        if (!weddingSongs.length) {
+          if (statusEl) statusEl.textContent = "القائمة فاضية.";
+          return;
+        }
+
+        const groups = getGroupedWeddingSongs(weddingSongs);
+        const sectionsHtml = groups.map(([segment, songs]) => {
+          const rows = songs.map((s, i) => `
+            <tr>
+              <td>${i + 1}</td>
+              <td>${escapeHtml(s.title)}</td>
+              <td>${escapeHtml(s.artist)}</td>
+              <td>${escapeHtml(s.priority || "أساسية")}</td>
+            </tr>
+          `).join("");
+
+          return `
+            <section class="seg-block">
+              <h2>${escapeHtml(segment)} (${songs.length})</h2>
+              <table>
+                <thead><tr><th>#</th><th>الأغنية</th><th>المطرب</th><th>الأولوية</th></tr></thead>
+                <tbody>${rows}</tbody>
+              </table>
+            </section>
+          `;
+        }).join("");
+
+        const win = window.open("", "_blank");
+        if (!win) {
+          if (statusEl) statusEl.textContent = "اسمح بالنوافذ المنبثقة عشان يفتح ملف الـ PDF.";
+          return;
+        }
+
+        win.document.write(`
+          <!DOCTYPE html>
+          <html lang="ar" dir="rtl">
+          <head>
+            <meta charset="UTF-8" />
+            <title>قائمة أغاني الفرح</title>
+            <style>
+              body { font-family: system-ui, Tahoma, sans-serif; padding: 24px; color: #1b121b; }
+              h1 { margin: 0 0 6px; font-size: 22px; }
+              p { color: #555; margin: 0 0 18px; }
+              .seg-block { margin-bottom: 22px; page-break-inside: avoid; }
+              h2 { margin: 0 0 8px; font-size: 16px; color: #881337; }
+              table { width: 100%; border-collapse: collapse; }
+              th, td { border: 1px solid #ddd; padding: 8px 10px; text-align: right; }
+              th { background: #f6eef3; }
+            </style>
+          </head>
+          <body>
+            <h1>🎶 قائمة أغاني الفرح (مرتبة حسب الفقرات) — بيتنا الصغير</h1>
+            <p>التاريخ: ${new Date().toLocaleDateString("ar-EG")} • إجمالي الأغاني: ${weddingSongs.length}</p>
+            ${sectionsHtml}
+            <script>window.onload = () => { window.print(); };<\/script>
+          </body>
+          </html>
+        `);
+        win.document.close();
+        if (statusEl) statusEl.textContent = "اتفتح ملف الطباعة المرتب بالفقرات — اختاري Save as PDF 📄";
+      }
+
+      function formatWeddingSongsForEmail() {
+        const groups = getGroupedWeddingSongs(weddingSongs);
+        const blocks = [];
+        let counter = 1;
+
+        groups.forEach(([segment, songs]) => {
+          blocks.push(`【 ${segment} (${songs.length}) 】`);
+          songs.forEach(s => {
+            blocks.push(`${counter++}. ${s.title} — ${s.artist} [${s.priority || "أساسية"}]`);
+          });
+          blocks.push("");
+        });
+
+        return blocks.join("\n").trim();
+      }
+
+      async function sendWeddingSongsToEmail() {
+        const statusEl = document.getElementById("songStatus");
+        const btn = document.getElementById("songSendBtn");
+        if (!weddingSongs.length) {
+          if (statusEl) statusEl.textContent = "ضيفي أغنية الأول قبل الإرسال.";
+          return;
+        }
+
+        const bodyText = formatWeddingSongsForEmail();
+        if (btn) btn.disabled = true;
+        if (statusEl) statusEl.textContent = "جاري الإرسال...";
+
+        try {
+          const ok = await postWeb3Forms(
+            `قائمة أغاني الفرح (${weddingSongs.length}) - بيتنا الصغير`,
+            bodyText,
+            "ركن أغاني الفرح"
+          );
+          if (statusEl) {
+            statusEl.textContent = ok
+              ? "وصلت القائمة مرتبة حسب الفقرات على الإيميل ✅"
+              : "حصلت مشكلة في الإرسال، جرّبي تاني.";
+          }
+        } catch (_) {
+          if (statusEl) statusEl.textContent = "مفيش اتصال بالنت دلوقتي.";
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      }
+
       function showToast(msg) {
         const t = document.getElementById("toast");
         t.textContent = msg;
@@ -1859,6 +2165,8 @@
         renderWallet();
         renderLetters();
         renderAgenda();
+        loadWeddingSongs();
+        renderWeddingSongs();
         setupTruceCorner();
         setupJealousRadar();
       }
@@ -1876,6 +2184,11 @@
         deleteAgendaItem,
         exportAgendaJson,
         importAgendaJson,
+        addWeddingSong,
+        deleteWeddingSong,
+        renderWeddingSongs,
+        exportWeddingSongsPdf,
+        sendWeddingSongsToEmail,
         drawCoupon,
         redeemCoupon,
         copyLast,
@@ -1887,6 +2200,7 @@
 
       document.addEventListener("DOMContentLoaded", () => {
         loadState();
+        loadWeddingSongs();
         document.getElementById("agreeBtn")?.addEventListener("click", () => {
           state.agreed = true;
           saveState();
