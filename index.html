@@ -817,13 +817,7 @@
               </div>
               <input type="time" id="agendaTimeInput" step="60" />
               <button type="button" id="agendaAddBtn" class="btn secondary" onclick="addAgendaItem()">إضافة للأجندة + فكّرني 🔔</button>
-              <div class="grid-2" style="margin-top:0;">
-                <button type="button" class="btn ghost" onclick="exportAgendaJson()">تصدير agenda.json ⬇️</button>
-                <label class="btn ghost" style="text-align:center; cursor:pointer; margin:0; display:flex; align-items:center; justify-content:center;">
-                  استيراد JSON ⬆️
-                  <input type="file" id="agendaImportInput" accept="application/json,.json" style="display:none;" onchange="importAgendaJson(event)" />
-                </label>
-              </div>
+            
               <div id="agendaStatus" class="secret-msg-status"></div>
             </div>
 
