@@ -1615,3 +1615,183 @@
   </script>
 </body>
 </html>
+<div class="agenda-row">
+                <select id="agendaTypeInput">
+                  <option value="موعد">📅 موعد / خروجة</option>
+                  <option value="طلب">🛒 طلب / تجهيز</option>
+                </select>
+                <input type="date" id="agendaDateInput" />
+              </div>
+              <input type="time" id="agendaTimeInput" step="60" />
+              <button type="button" id="agendaAddBtn" class="btn secondary" onclick="addAgendaItem()">إضافة للأجندة + فكّرني 🔔</button>
+              <div class="grid-2" style="margin-top:0;">
+                <button type="button" class="btn ghost" onclick="exportAgendaJson()">تصدير agenda.json ⬇️</button>
+                <label class="btn ghost" style="text-align:center; cursor:pointer; margin:0;">
+                  استيراد JSON ⬆️
+                  <input type="file" id="agendaImportInput" accept="application/json,.json" style="display:none;" onchange="importAgendaJson(event)" />
+                </label>
+              </div>
+              <div id="agendaStatus" class="secret-msg-status"></div>
+              const AGENDA_STORAGE_KEY = "little_home_agenda_v1";
+let agendaFilter = "all";
+
+function loadAgenda() {
+  try {
+    const raw = localStorage.getItem(AGENDA_STORAGE_KEY);
+    const parsed = JSON.parse(raw || "[]");
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveAgenda(items) {
+  localStorage.setItem(AGENDA_STORAGE_KEY, JSON.stringify(items));
+}
+
+function addAgendaItem() {
+  const titleEl = document.getElementById("agendaTitleInput");
+  const typeEl = document.getElementById("agendaTypeInput");
+  const dateEl = document.getElementById("agendaDateInput");
+  const timeEl = document.getElementById("agendaTimeInput");
+  const statusEl = document.getElementById("agendaStatus");
+
+  const title = (titleEl?.value || "").trim();
+  const type = typeEl?.value || "موعد";
+  const date = (dateEl?.value || "").trim();
+  const time = (timeEl?.value || "").trim();
+
+  if (!title) {
+    if (statusEl) statusEl.textContent = "اكتبي عنوان الموعد أو الطلب الأول.";
+    return;
+  }
+
+  const items = loadAgenda();
+  items.unshift({
+    id: String(Date.now()),
+    type,
+    title,
+    date,
+    time,
+    done: false
+  });
+
+  saveAgenda(items);
+  if (titleEl) titleEl.value = "";
+  if (timeEl) timeEl.value = "";
+  if (statusEl) statusEl.textContent = "اتضاف في الأجندة — دوسي تصدير agenda.json لتحديث التذكير.";
+  renderAgenda();
+}
+
+function toggleAgendaDone(id) {
+  const items = loadAgenda().map((item) =>
+    String(item.id) === String(id) ? { ...item, done: !item.done } : item
+  );
+  saveAgenda(items);
+  renderAgenda();
+}
+
+function deleteAgendaItem(id) {
+  const items = loadAgenda().filter((item) => String(item.id) !== String(id));
+  saveAgenda(items);
+  renderAgenda();
+}
+
+function setAgendaFilter(filter) {
+  agendaFilter = filter;
+  document.querySelectorAll("[data-afilter]").forEach((el) => {
+    el.classList.toggle("active", el.getAttribute("data-afilter") === filter);
+  });
+  renderAgenda();
+}
+
+function renderAgenda() {
+  const listEl = document.getElementById("agendaList");
+  if (!listEl) return;
+
+  const items = loadAgenda().filter((item) => {
+    if (agendaFilter === "pending") return !item.done;
+    if (agendaFilter === "done") return Boolean(item.done);
+    return true;
+  });
+
+  if (!items.length) {
+    listEl.innerHTML = `<div class="item"><small>مفيش عناصر هنا دلوقتي.</small></div>`;
+    return;
+  }
+
+  listEl.innerHTML = items.map((item) => {
+    const meta = [
+      item.type || "موعد",
+      item.date ? `📅 ${item.date}` : "",
+      item.time ? `⏰ ${item.time}` : ""
+    ].filter(Boolean).join(" • ");
+
+    return `
+      <div class="agenda-item ${item.done ? "done" : ""}">
+        <div>
+          <div class="agenda-title">${escapeHtml(item.title || "")}</div>
+          <div class="agenda-meta">${escapeHtml(meta)}</div>
+        </div>
+        <div class="agenda-actions">
+          <button type="button" class="agenda-icon-btn ok" onclick="toggleAgendaDone('${item.id}')">${item.done ? "↩️" : "✅"}</button>
+          <button type="button" class="agenda-icon-btn del" onclick="deleteAgendaItem('${item.id}')">🗑️</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function exportAgendaJson() {
+  const items = loadAgenda().map((item) => ({
+    id: String(item.id || Date.now()),
+    type: item.type || "موعد",
+    title: item.title || "",
+    date: item.date || "",
+    time: item.time || "",
+    done: Boolean(item.done)
+  }));
+
+  const blob = new Blob([JSON.stringify(items, null, 2)], { type: "application/json;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "agenda.json";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+
+  const statusEl = document.getElementById("agendaStatus");
+  if (statusEl) statusEl.textContent = "تم تحميل agenda.json — ارفعه على GitHub لتحديث التذكير.";
+}
+
+function importAgendaJson(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(String(reader.result || "[]"));
+      if (!Array.isArray(parsed)) throw new Error("Invalid format");
+      saveAgenda(parsed);
+      renderAgenda();
+      const statusEl = document.getElementById("agendaStatus");
+      if (statusEl) statusEl.textContent = "تم استيراد agenda.json بنجاح ✅";
+    } catch (e) {
+      const statusEl = document.getElementById("agendaStatus");
+      if (statusEl) statusEl.textContent = "ملف JSON غير صالح.";
+    }
+    event.target.value = "";
+  };
+  reader.readAsText(file, "utf-8");
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
