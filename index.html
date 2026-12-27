@@ -510,6 +510,28 @@
       padding: 0 4px;
     }
     .song-remote-status { font-size: 0.74rem; color: var(--muted); }
+    .song-remote-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .preview-btn {
+      background: rgba(245, 194, 107, 0.16);
+      color: var(--gold);
+      border: 1px solid rgba(245, 194, 107, 0.45);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-weight: 800;
+      font-size: 0.78rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .preview-btn.playing {
+      background: rgba(225, 29, 72, 0.35);
+      border-color: var(--accent-soft);
+      color: #fff;
+    }
 
     .agenda-actions { display: flex; gap: 6px; align-items: center; }
     .agenda-icon-btn {
@@ -569,7 +591,7 @@
       gap: 10px;
     }
     .item small { color: var(--muted); display: block; margin-top: 3px; line-height: 1.45; }
-    .mini-btn { background: var(--ok); color: #05180c; border: 0; border-radius: 10px; padding: 7px 12px; font-weight: 800; font-size: 0.82rem; cursor: pointer; }
+    .mini-btn { background: var(--ok); color: #05180c; border: 0; border-radius: 10px; padding: 7px 12px; font-weight: 800; font-size: 0.82rem; cursor: pointer; white-space: nowrap; }
     .badge-used { background: rgba(34, 197, 94, 0.18); color: #86efac; font-size: 0.78rem; padding: 5px 10px; border-radius: 999px; font-weight: 700; }
 
     .env-card { background: rgba(20, 12, 20, 0.65); border: 1px solid var(--border); border-radius: 16px; padding: 14px; cursor: pointer; }
@@ -840,7 +862,7 @@
           <div style="text-align:center;">
             <div class="truce-badge">🎶 تجهيزات الفرح</div>
             <h3 class="truce-title">ركن أغاني الفرح</h3>
-            <p class="truce-sub">ابحثي في اللستة أو بره الموقع، أو ضيفي أغنية نفسك فيها للفرح، وبعدين حمّلي PDF أو ابعتهالي مرتبة حسب الفقرات.</p>
+            <p class="truce-sub">ابحثي في اللستة أو بره الموقع، واسمعي جزء قبل الإضافة، وبعدين حمّلي PDF أو Excel أو ابعتهالي مرتبة حسب الفقرات.</p>
           </div>
 
           <div class="agenda-section">
@@ -886,9 +908,10 @@
                   <option value="احتياطي">🔄 احتياطي</option>
                 </select>
               </div>
+              <button type="button" id="songAddBtn" class="btn secondary" onclick="addWeddingSong()">إضافة للقائمة ➕</button>
               <div class="grid-2" style="margin-top:4px;">
-                <button type="button" id="songAddBtn" class="btn secondary" onclick="addWeddingSong()">إضافة للقائمة ➕</button>
                 <button type="button" id="songPdfBtn" class="btn ghost" onclick="exportWeddingSongsPdf()">تحميل PDF 📄</button>
+                <button type="button" id="songExcelBtn" class="btn ghost" onclick="exportWeddingSongsExcel()">تحميل Excel 📊</button>
               </div>
               <button type="button" id="songSendBtn" class="btn" onclick="sendWeddingSongsToEmail()">إرسال القائمة للإيميل 💌</button>
               <div id="songStatus" class="secret-msg-status"></div>
@@ -967,6 +990,7 @@
 
   <audio id="voicePlayer" preload="none"></audio>
   <audio id="dcPlayer" preload="none"></audio>
+  <audio id="songPreviewPlayer" preload="none"></audio>
 
   <script>
     (function () {
@@ -1085,6 +1109,8 @@
       let songSearchTimer = null;
       let lastRemoteQuery = "";
       let remoteSongResults = [];
+      let activePreviewBtn = null;
+      let activePreviewIdx = null;
       let currentFilter = "all";
       let agendaFilter = "all";
       let activeVoiceBtn = null;
@@ -1345,11 +1371,53 @@
         setText("cSecs", String(secs).padStart(2, "0"));
       }
 
+      function stopSongPreview() {
+        const player = document.getElementById("songPreviewPlayer");
+        player?.pause();
+        if (activePreviewBtn) {
+          activePreviewBtn.classList.remove("playing");
+          activePreviewBtn.textContent = "اسمع 🎧";
+        }
+        activePreviewBtn = null;
+        activePreviewIdx = null;
+      }
+
+      function toggleSongPreview(idx, btn) {
+        const track = remoteSongResults[idx];
+        const player = document.getElementById("songPreviewPlayer");
+        if (!track || !track.previewUrl || !player) return;
+
+        if (activePreviewIdx === idx && !player.paused) {
+          stopSongPreview();
+          return;
+        }
+
+        stopVoice();
+        stopSongPreview();
+
+        player.src = track.previewUrl;
+        activePreviewBtn = btn;
+        activePreviewIdx = idx;
+        if (btn) {
+          btn.classList.add("playing");
+          btn.textContent = "إيقاف ⏸️";
+        }
+
+        player.play().catch(() => {
+          stopSongPreview();
+          const statusEl = document.getElementById("songStatus");
+          if (statusEl) statusEl.textContent = "تعذر تشغيل معاينة الأغنية دي.";
+        });
+
+        player.onended = () => stopSongPreview();
+      }
+
       function stopVoice() {
         const vp = document.getElementById("voicePlayer");
         const dp = document.getElementById("dcPlayer");
         vp?.pause();
         dp?.pause();
+        stopSongPreview();
         clearInterval(dcTimer);
         if (activeVoiceBtn) activeVoiceBtn.classList.remove("playing");
         activeVoiceBtn = null;
@@ -1920,20 +1988,30 @@
         const boxEl = document.getElementById("weddingSongsRemote");
         if (!boxEl) return;
 
+        stopSongPreview();
+
         if (!statusText && (!items || !items.length)) {
           boxEl.innerHTML = "";
           return;
         }
 
-        const rowsHtml = (items || []).map((t, idx) => `
-          <div class="item">
-            <div>
-              <div style="font-weight:700;">${escapeHtml(t.title)}</div>
-              <div class="song-meta">${escapeHtml(t.artist)}</div>
+        const rowsHtml = (items || []).map((t, idx) => {
+          const hasPreview = Boolean(t.previewUrl);
+          return `
+            <div class="item">
+              <div>
+                <div style="font-weight:700;">${escapeHtml(t.title)}</div>
+                <div class="song-meta">${escapeHtml(t.artist)}</div>
+              </div>
+              <div class="song-remote-actions">
+                ${hasPreview
+                  ? `<button type="button" class="preview-btn" data-preview-idx="${idx}" onclick="toggleSongPreview(${idx}, this)">اسمع 🎧</button>`
+                  : ""}
+                <button type="button" class="mini-btn" onclick="addRemoteSongByIndex(${idx})">إضافة ➕</button>
+              </div>
             </div>
-            <button type="button" class="mini-btn" onclick="addRemoteSongByIndex(${idx})">إضافة ➕</button>
-          </div>
-        `).join("");
+          `;
+        }).join("");
 
         boxEl.innerHTML = `
           <div class="song-remote-head">
@@ -1972,11 +2050,12 @@
           raw.forEach(item => {
             const title = String(item.trackName || "").trim();
             const artist = String(item.artistName || "غير محدد").trim();
+            const previewUrl = String(item.previewUrl || "").trim();
             if (!title) return;
             const key = `${title.toLowerCase()}|${artist.toLowerCase()}`;
             if (seen.has(key)) return;
             seen.add(key);
-            cleaned.push({ title, artist });
+            cleaned.push({ title, artist, previewUrl });
           });
 
           if (document.getElementById("songSearchInput")?.value.trim() !== q) return;
@@ -2069,6 +2148,50 @@
         `);
         win.document.close();
         if (statusEl) statusEl.textContent = "اتفتح ملف الطباعة المرتب بالفقرات — اختاري Save as PDF 📄";
+      }
+
+      function csvCell(val) {
+        const str = String(val ?? "");
+        return `"${str.replace(/"/g, '""')}"`;
+      }
+
+      function exportWeddingSongsExcel() {
+        const statusEl = document.getElementById("songStatus");
+        if (!weddingSongs.length) {
+          if (statusEl) statusEl.textContent = "القائمة فاضية.";
+          return;
+        }
+
+        const groups = getGroupedWeddingSongs(weddingSongs);
+        const rows = [
+          ["#", "الفقرة", "الأغنية", "المطرب", "الأولوية"].map(csvCell).join(",")
+        ];
+
+        let counter = 1;
+        groups.forEach(([segment, songs]) => {
+          songs.forEach(s => {
+            rows.push([
+              counter++,
+              segment,
+              s.title,
+              s.artist || "غير محدد",
+              s.priority || "أساسية"
+            ].map(csvCell).join(","));
+          });
+        });
+
+        const bom = "\uFEFF";
+        const blob = new Blob([bom + rows.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "wedding-songs.csv";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+
+        if (statusEl) statusEl.textContent = "تم تحميل ملف Excel (CSV) — يفتح مباشرة في Excel 📊";
       }
 
       function formatWeddingSongsForEmail() {
@@ -2293,7 +2416,10 @@
         renderWeddingSongs,
         scheduleExternalSongSearch,
         addRemoteSongByIndex,
+        toggleSongPreview,
+        stopSongPreview,
         exportWeddingSongsPdf,
+        exportWeddingSongsExcel,
         sendWeddingSongsToEmail,
         drawCoupon,
         redeemCoupon,
