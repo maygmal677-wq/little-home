@@ -1807,7 +1807,8 @@
 </style>
 
 <script>
-  (function () {
+ (function () {
+  function initWidget() {
     const STORAGE_KEY = "fiancee_last_visit_ts";
     const MIN_HOURS = 2;
 
@@ -1819,32 +1820,24 @@
     const boxEl = document.getElementById("jw-widget");
     const closeEl = document.getElementById("jw-close");
 
+    if (!boxEl || !statusEl) return;
+
     const now = Date.now();
     const lastVisit = Number(localStorage.getItem(STORAGE_KEY) || 0);
-
-    // سجل الزيارة الحالية دايماً
     localStorage.setItem(STORAGE_KEY, String(now));
 
-    if (!lastVisit) {
-      boxEl.style.display = "none";
-      return;
-    }
-
-    const diffHours = (now - lastVisit) / (1000 * 60 * 60);
-
-    if (diffHours < MIN_HOURS) {
+    const diffHours = lastVisit ? (now - lastVisit) / (1000 * 60 * 60) : 0;
+    if (!lastVisit || diffHours < MIN_HOURS) {
       boxEl.style.display = "none";
       return;
     }
 
     const wholeHours = Math.floor(diffHours);
     const diffDays = Math.floor(wholeHours / 24);
-
-    if (diffDays >= 1) {
-      statusEl.textContent = `أهلاً يا هانم.. الموقع قعد ${diffDays} أيام مستنيك ومحدش لمس حاجة.`;
-    } else {
-      statusEl.textContent = `غبتي ${wholeHours} ساعات.. بدأت أقلق إنك نسيتي الباسورد.`;
-    }
+    statusEl.textContent =
+      diffDays >= 1
+        ? `أهلاً يا هانم.. الموقع قعد ${diffDays} أيام مستنيك ومحدش لمس حاجة.`
+        : `غبتي ${wholeHours} ساعات.. بدأت أقلق إنك نسيتي الباسورد.`;
 
     boxEl.style.display = "block";
 
@@ -1861,23 +1854,29 @@
       "الترجمة الحرفية: هات لها حاجة حلوة وهتتغير الترجمة."
     ];
 
-    presetEl.addEventListener("change", () => {
-      if (presetEl.value) inputEl.value = presetEl.value;
+    presetEl?.addEventListener("change", () => {
+      if (presetEl.value && inputEl) inputEl.value = presetEl.value;
     });
 
-    btnEl.addEventListener("click", () => {
-      const text = inputEl.value.trim();
-      if (!text) {
-        outputEl.textContent = "اكتبي حاجة الأول عشان أفضحك.";
-        return;
-      }
-      outputEl.textContent = dictionary[text] || fallbacks[text.length % fallbacks.length];
+    btnEl?.addEventListener("click", () => {
+      const text = (inputEl?.value || "").trim();
+      if (!outputEl) return;
+      outputEl.textContent = !text
+        ? "اكتبي حاجة الأول عشان أفضحك."
+        : dictionary[text] || fallbacks[text.length % fallbacks.length];
     });
 
-    closeEl.addEventListener("click", () => {
+    closeEl?.addEventListener("click", () => {
       boxEl.style.display = "none";
     });
-  })();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initWidget);
+  } else {
+    initWidget();
+  }
+})();
 </script>
 </body>
 </html>
