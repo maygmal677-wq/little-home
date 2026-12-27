@@ -575,6 +575,29 @@
       padding: 2px 8px;
       border-radius: 999px;
     }
+
+    .song-inline-wrap { position: relative; }
+    .song-ghost-preview {
+      display: none;
+      margin-top: 6px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: rgba(245, 194, 107, 0.1);
+      border: 1px dashed rgba(245, 194, 107, 0.45);
+      color: var(--muted);
+      font-size: 0.84rem;
+      cursor: pointer;
+      text-align: right;
+    }
+    .song-ghost-preview.show {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .song-ghost-title { color: var(--gold); font-weight: 800; }
+    .song-ghost-hint { font-size: 0.72rem; color: var(--accent-soft); white-space: nowrap; }
+
     .agenda-actions { display: flex; gap: 6px; align-items: center; }
     .agenda-icon-btn {
       background: var(--surface-2);
@@ -943,7 +966,23 @@
             <div class="agenda-form">
               <input type="text" id="songSearchInput" placeholder="🔍 ابحثي في القائمة (اسم الأغنية أو المطرب أو الفقرة)..." oninput="renderWeddingSongs()" />
               <div class="agenda-row">
-                <input type="text" id="songTitleInput" placeholder="اسم الأغنية" />
+                <div class="song-inline-wrap">
+                  <input
+                    type="text"
+                    id="songTitleInput"
+                    placeholder="اكتبي جزء من اسم الأغنية..."
+                    autocomplete="off"
+                    oninput="updateSongGhostMatch()"
+                    onkeydown="handleSongInputKey(event)"
+                  />
+                  <div
+                    id="songGhostPreview"
+                    class="song-ghost-preview"
+                    role="button"
+                    tabindex="0"
+                    onclick="acceptSongGhostMatch()"
+                  ></div>
+                </div>
                 <input type="text" id="songArtistInput" placeholder="المطرب (اختياري)" />
               </div>
               <div class="agenda-row">
@@ -1070,6 +1109,20 @@
         "تقطيع التورتة"
       ];
 
+      const WEDDING_SONG_CATALOG = [
+        { title: "أجمل حاجة", artist: "مقترح", moment: "الدخلة" },
+        { title: "سهرنا يا ليل", artist: "مقترح", moment: "الرقص" },
+        { title: "مفيش منها", artist: "تامر حسني", moment: "الدخلة" },
+        { title: "أحلى حاجة فيكي", artist: "محمد حماقي", moment: "السلو" },
+        { title: "حبيبي وأنت معايا", artist: "تامر حسني", moment: "السلو" },
+        { title: "بشرة خير", artist: "حسين الجسمي", moment: "الرقص" },
+        { title: "على رمش عيونها", artist: "وديعة الصافي", moment: "الزفة" },
+        { title: "مبروك يا عريس", artist: "شعبي", moment: "الزفة" },
+        { title: "قمر", artist: "عمرو دياب", moment: "صور السيشن" },
+        { title: "يا أغلى من حياتي", artist: "أغنية فرح", moment: "تقطيع التورتة" },
+        { title: "عقد الفل", artist: "أغنية فرح", moment: "كتب الكتاب" }
+      ];
+
       const DC_CUES = [
         { t: 0, text: "إيه بص مش عارف أقولك إيه والله بس أنا يعني أي فضفضة وكده يعني" },
         { t: 6, text: "المهم يا ستي فاكرة يوم لما كنت أعرف أصلاً إن إنتِ عايشة كان إمتى؟" },
@@ -1141,6 +1194,7 @@
         agenda: []
       };
       let weddingSongs = [];
+      let currentSongGhostMatch = null;
       let currentFilter = "all";
       let agendaFilter = "all";
       let activeVoiceBtn = null;
@@ -1814,7 +1868,76 @@
         reader.readAsText(file, "utf-8");
       }
 
-      /* ركن أغاني الفرح (مجمّع حسب الفقرات) */
+      /* ركن أغاني الفرح (مجمّع حسب الفقرات + إكمال تلقائي مباشر) */
+      function findBestSongMatch(query) {
+        const q = String(query || "").trim().toLowerCase();
+        if (!q) return null;
+
+        const savedAsCatalog = weddingSongs.map(s => ({
+          title: s.title,
+          artist: s.artist,
+          moment: s.moment
+        }));
+        const pool = [...savedAsCatalog, ...WEDDING_SONG_CATALOG];
+
+        return (
+          pool.find(s => s.title.toLowerCase().startsWith(q) && s.title.toLowerCase() !== q) ||
+          pool.find(s => s.title.toLowerCase().includes(q) && s.title.toLowerCase() !== q) ||
+          null
+        );
+      }
+
+      function updateSongGhostMatch() {
+        const inputEl = document.getElementById("songTitleInput");
+        const previewEl = document.getElementById("songGhostPreview");
+        if (!inputEl || !previewEl) return;
+
+        const match = findBestSongMatch(inputEl.value);
+        currentSongGhostMatch = match;
+
+        if (!match) {
+          previewEl.classList.remove("show");
+          previewEl.innerHTML = "";
+          return;
+        }
+
+        previewEl.innerHTML = `
+          <span>الاسم الكامل: <span class="song-ghost-title">${escapeHtml(match.title)}</span> <small style="color:var(--muted);">(${escapeHtml(match.artist)})</small></span>
+          <span class="song-ghost-hint">Tab / دوسي للإكمال</span>
+        `;
+        previewEl.classList.add("show");
+      }
+
+      function acceptSongGhostMatch() {
+        if (!currentSongGhostMatch) return;
+        const inputEl = document.getElementById("songTitleInput");
+        const artistEl = document.getElementById("songArtistInput");
+        const momentEl = document.getElementById("songMomentInput");
+        const previewEl = document.getElementById("songGhostPreview");
+
+        if (inputEl) inputEl.value = currentSongGhostMatch.title;
+        if (artistEl && currentSongGhostMatch.artist && currentSongGhostMatch.artist !== "غير محدد") {
+          artistEl.value = currentSongGhostMatch.artist;
+        }
+        if (momentEl && WEDDING_SEGMENTS.includes(currentSongGhostMatch.moment)) {
+          momentEl.value = currentSongGhostMatch.moment;
+        }
+
+        currentSongGhostMatch = null;
+        if (previewEl) {
+          previewEl.classList.remove("show");
+          previewEl.innerHTML = "";
+        }
+      }
+
+      function handleSongInputKey(event) {
+        if (!currentSongGhostMatch) return;
+        if (event.key === "Tab" || event.key === "ArrowLeft" || event.key === "ArrowRight") {
+          event.preventDefault();
+          acceptSongGhostMatch();
+        }
+      }
+
       function getGroupedWeddingSongs(filteredList) {
         const map = new Map();
         WEDDING_SEGMENTS.forEach(seg => map.set(seg, []));
@@ -1832,6 +1955,7 @@
         const artistEl = document.getElementById("songArtistInput");
         const momentEl = document.getElementById("songMomentInput");
         const priorityEl = document.getElementById("songPriorityInput");
+        const previewEl = document.getElementById("songGhostPreview");
         const statusEl = document.getElementById("songStatus");
 
         const title = (titleEl?.value || "").trim();
@@ -1854,6 +1978,11 @@
         saveWeddingSongs();
         renderWeddingSongs();
 
+        currentSongGhostMatch = null;
+        if (previewEl) {
+          previewEl.classList.remove("show");
+          previewEl.innerHTML = "";
+        }
         if (titleEl) titleEl.value = "";
         if (artistEl) artistEl.value = "";
         if (statusEl) statusEl.textContent = `اتضافت "${title}" في فقرة ${moment} ✅`;
@@ -2184,6 +2313,9 @@
         deleteAgendaItem,
         exportAgendaJson,
         importAgendaJson,
+        updateSongGhostMatch,
+        acceptSongGhostMatch,
+        handleSongInputKey,
         addWeddingSong,
         deleteWeddingSong,
         renderWeddingSongs,
