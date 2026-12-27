@@ -451,6 +451,7 @@
     .agenda-title { font-size: 0.95rem; font-weight: 700; color: var(--text); }
     .agenda-meta { font-size: 0.76rem; color: var(--gold); margin-top: 3px; }
     .song-meta { font-size: 0.76rem; color: var(--gold); margin-top: 3px; }
+    .song-comment { font-size: 0.78rem; color: var(--accent-soft); margin-top: 4px; }
     .song-group {
       background: rgba(20, 12, 20, 0.55);
       border: 1px solid rgba(245, 194, 107, 0.24);
@@ -500,6 +501,20 @@
     .song-ghost-title { color: var(--gold); font-weight: 800; }
     .song-ghost-hint { font-size: 0.72rem; color: var(--accent-soft); white-space: nowrap; }
 
+    .now-playing-banner {
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 14px;
+      background: rgba(225, 29, 72, 0.18);
+      border: 1px solid rgba(245, 194, 107, 0.45);
+      font-size: 0.82rem;
+      color: var(--text);
+    }
+    .now-playing-banner.show { display: flex; }
+
     .song-remote-head {
       display: flex;
       justify-content: space-between;
@@ -512,19 +527,22 @@
     .song-remote-status { font-size: 0.74rem; color: var(--muted); }
     .song-remote-actions {
       display: flex;
-      gap: 6px;
+      gap: 5px;
       align-items: center;
+      flex-wrap: wrap;
+      justify-content: flex-end;
       flex-shrink: 0;
     }
-    .preview-btn {
+    .preview-btn, .ext-link-btn {
       background: rgba(245, 194, 107, 0.16);
       color: var(--gold);
       border: 1px solid rgba(245, 194, 107, 0.45);
-      border-radius: 10px;
-      padding: 7px 10px;
+      border-radius: 9px;
+      padding: 6px 8px;
       font-weight: 800;
-      font-size: 0.78rem;
+      font-size: 0.73rem;
       cursor: pointer;
+      text-decoration: none;
       white-space: nowrap;
     }
     .preview-btn.playing {
@@ -532,16 +550,27 @@
       border-color: var(--accent-soft);
       color: #fff;
     }
+    .ext-link-btn.yt {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(248, 113, 113, 0.45);
+      color: #fecaca;
+    }
+    .ext-link-btn.sp {
+      background: rgba(34, 197, 94, 0.16);
+      border-color: rgba(74, 222, 128, 0.45);
+      color: #bbf7d0;
+    }
 
-    .agenda-actions { display: flex; gap: 6px; align-items: center; }
+    .agenda-actions { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
     .agenda-icon-btn {
       background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 6px 10px;
-      font-size: 0.82rem;
+      padding: 6px 9px;
+      font-size: 0.78rem;
       cursor: pointer;
+      text-decoration: none;
     }
     .agenda-icon-btn.ok { background: rgba(34, 197, 94, 0.2); color: #86efac; border-color: rgba(34, 197, 94, 0.4); }
     .agenda-icon-btn.del { background: rgba(225, 29, 72, 0.16); color: var(--accent-soft); border-color: rgba(253, 164, 175, 0.28); }
@@ -591,7 +620,7 @@
       gap: 10px;
     }
     .item small { color: var(--muted); display: block; margin-top: 3px; line-height: 1.45; }
-    .mini-btn { background: var(--ok); color: #05180c; border: 0; border-radius: 10px; padding: 7px 12px; font-weight: 800; font-size: 0.82rem; cursor: pointer; white-space: nowrap; }
+    .mini-btn { background: var(--ok); color: #05180c; border: 0; border-radius: 9px; padding: 6px 10px; font-weight: 800; font-size: 0.78rem; cursor: pointer; white-space: nowrap; }
     .badge-used { background: rgba(34, 197, 94, 0.18); color: #86efac; font-size: 0.78rem; padding: 5px 10px; border-radius: 999px; font-weight: 700; }
 
     .env-card { background: rgba(20, 12, 20, 0.65); border: 1px solid var(--border); border-radius: 16px; padding: 14px; cursor: pointer; }
@@ -862,7 +891,7 @@
           <div style="text-align:center;">
             <div class="truce-badge">🎶 تجهيزات الفرح</div>
             <h3 class="truce-title">ركن أغاني الفرح</h3>
-            <p class="truce-sub">ابحثي في اللستة أو بره الموقع، واسمعي جزء قبل الإضافة، وبعدين حمّلي PDF أو Excel أو ابعتهالي مرتبة حسب الفقرات.</p>
+            <p class="truce-sub">ابحثي في اللستة أو بره الموقع، اسمعي الكوبليه، افتحيها على YouTube أو Spotify، واكتبي كومنت قبل الإضافة.</p>
           </div>
 
           <div class="agenda-section">
@@ -870,7 +899,7 @@
               <input
                 type="text"
                 id="songSearchInput"
-                placeholder="🔍 ابحثي في القائمة أو بره الموقع (اسم الأغنية أو المطرب)..."
+                placeholder="🔍 ابحثي باسم مطرب أو حتة من أغنية..."
                 oninput="renderWeddingSongs(); scheduleExternalSongSearch();"
               />
               <div class="agenda-row">
@@ -908,13 +937,21 @@
                   <option value="احتياطي">🔄 احتياطي</option>
                 </select>
               </div>
-              <button type="button" id="songAddBtn" class="btn secondary" onclick="addWeddingSong()">إضافة للقائمة ➕</button>
+              <input
+                type="text"
+                id="songCommentInput"
+                placeholder="💬 كومنت قبل الإضافة (مثلاً: دخلة العروسة / هعمل كذا)..."
+              />
               <div class="grid-2" style="margin-top:4px;">
-                <button type="button" id="songPdfBtn" class="btn ghost" onclick="exportWeddingSongsPdf()">تحميل PDF 📄</button>
-                <button type="button" id="songExcelBtn" class="btn ghost" onclick="exportWeddingSongsExcel()">تحميل Excel 📊</button>
+                <button type="button" id="songAddBtn" class="btn secondary" onclick="addWeddingSong()">إضافة للقائمة ➕</button>
+                <button type="button" id="songPdfBtn" class="btn" onclick="exportWeddingSongsPdf()">تحميل PDF 📄</button>
               </div>
-              <button type="button" id="songSendBtn" class="btn" onclick="sendWeddingSongsToEmail()">إرسال القائمة للإيميل 💌</button>
               <div id="songStatus" class="secret-msg-status"></div>
+            </div>
+
+            <div id="nowPlayingBanner" class="now-playing-banner">
+              <span>🎧 شغال دلوقتي: <strong id="nowPlayingTitle"></strong></span>
+              <button type="button" class="mini-btn" onclick="jumpPreviewHook()">قفزة للكوبليه ⏭️</button>
             </div>
 
             <div id="weddingSongsList" class="list"></div>
@@ -996,7 +1033,7 @@
     (function () {
       const START_DATE = new Date(2021, 7, 28, 0, 0, 0);
       const STORAGE_KEY = "our_little_home_v9";
-      const WEDDING_SONGS_KEY = "our_little_home_wedding_songs_v1";
+      const WEDDING_SONGS_KEY = "our_little_home_wedding_songs_v2";
       const LAST_VISIT_KEY = "fiancee_last_visit_ts";
       const ABSENCE_ALERT_KEY = "fiancee_absence_alert_ts";
       const MIN_ABSENCE_MINUTES = 30;
@@ -1006,8 +1043,8 @@
       const AGENDA_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxm7fWqyg-6jk-v2FqCxLeQ4SrI-OV7JEcgXH4cxLNIvC_a7TnmR4gIpbSfrcEkzqqJ/exec";
 
       const DEFAULT_WEDDING_SONGS = [
-        { id: "s1", title: "أجمل حاجة", artist: "مقترح", moment: "الدخلة", priority: "أساسية" },
-        { id: "s2", title: "سهرنا يا ليل", artist: "مقترح", moment: "الرقص", priority: "أساسية" }
+        { id: "s1", title: "أجمل حاجة", artist: "مقترح", moment: "الدخلة", priority: "أساسية", comment: "" },
+        { id: "s2", title: "سهرنا يا ليل", artist: "مقترح", moment: "الرقص", priority: "أساسية", comment: "" }
       ];
 
       const WEDDING_SEGMENTS = [
@@ -1150,7 +1187,8 @@
                 title: String(s.title || ""),
                 artist: String(s.artist || "غير محدد"),
                 moment: WEDDING_SEGMENTS.includes(s.moment) ? s.moment : "الرقص",
-                priority: s.priority === "احتياطي" ? "احتياطي" : "أساسية"
+                priority: s.priority === "احتياطي" ? "احتياطي" : "أساسية",
+                comment: String(s.comment || "")
               }))
             : DEFAULT_WEDDING_SONGS.slice();
         } catch (_) {
@@ -1170,6 +1208,26 @@
           .replace(/</g, "&lt;")
           .replace(/>/g, "&gt;")
           .replace(/"/g, "&quot;");
+      }
+
+      function normalizeArabicForMatch(str) {
+        return String(str || "")
+          .toLowerCase()
+          .replace(/[إأآا]/g, "ا")
+          .replace(/ى/g, "ي")
+          .replace(/ة/g, "ه")
+          .replace(/[\u064B-\u065F]/g, "")
+          .trim();
+      }
+
+      function buildYouTubeSearchUrl(title, artist) {
+        const q = [title, artist && artist !== "غير محدد" && artist !== "مقترح" ? artist : ""].filter(Boolean).join(" ");
+        return `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`;
+      }
+
+      function buildSpotifySearchUrl(title, artist) {
+        const q = [title, artist && artist !== "غير محدد" && artist !== "مقترح" ? artist : ""].filter(Boolean).join(" ");
+        return `https://open.spotify.com/search/${encodeURIComponent(q)}`;
       }
 
       async function postWeb3Forms(subject, message, fromName) {
@@ -1371,6 +1429,21 @@
         setText("cSecs", String(secs).padStart(2, "0"));
       }
 
+      function updateNowPlayingBanner(track) {
+        const banner = document.getElementById("nowPlayingBanner");
+        const titleEl = document.getElementById("nowPlayingTitle");
+        if (!banner || !titleEl) return;
+
+        if (!track) {
+          banner.classList.remove("show");
+          titleEl.textContent = "";
+          return;
+        }
+
+        titleEl.textContent = `${track.title}${track.artist ? ` — ${track.artist}` : ""}`;
+        banner.classList.add("show");
+      }
+
       function stopSongPreview() {
         const player = document.getElementById("songPreviewPlayer");
         player?.pause();
@@ -1380,6 +1453,14 @@
         }
         activePreviewBtn = null;
         activePreviewIdx = null;
+        updateNowPlayingBanner(null);
+      }
+
+      function jumpPreviewHook() {
+        const player = document.getElementById("songPreviewPlayer");
+        if (!player || !player.src) return;
+        const dur = Number.isFinite(player.duration) ? player.duration : 30;
+        player.currentTime = Math.min(Math.max(0, dur - 5), (player.currentTime || 0) + 8);
       }
 
       function toggleSongPreview(idx, btn) {
@@ -1398,10 +1479,18 @@
         player.src = track.previewUrl;
         activePreviewBtn = btn;
         activePreviewIdx = idx;
+        updateNowPlayingBanner(track);
+
         if (btn) {
           btn.classList.add("playing");
           btn.textContent = "إيقاف ⏸️";
         }
+
+        const startHook = () => {
+          const dur = Number.isFinite(player.duration) ? player.duration : 0;
+          if (dur > 22) player.currentTime = 10;
+        };
+        player.addEventListener("loadedmetadata", startHook, { once: true });
 
         player.play().catch(() => {
           stopSongPreview();
@@ -1735,63 +1824,9 @@
         syncAgendaToSheets("delete", deletedItem);
       }
 
-      function exportAgendaJson() {
-        const items = (state.agenda || []).map(item => ({
-          id: String(item.id || Date.now()),
-          type: item.type || "موعد",
-          title: item.title || "",
-          date: item.date || "",
-          time: item.time || "",
-          done: Boolean(item.done)
-        }));
-
-        const blob = new Blob([JSON.stringify(items, null, 2)], { type: "application/json;charset=utf-8" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "agenda.json";
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
-
-        const statusEl = document.getElementById("agendaStatus");
-        if (statusEl) statusEl.textContent = "تم تحميل agenda.json — ارفعه على GitHub لتحديث التذكير.";
-      }
-
-      function importAgendaJson(event) {
-        const file = event.target.files && event.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          try {
-            const parsed = JSON.parse(String(reader.result || "[]"));
-            if (!Array.isArray(parsed)) throw new Error("Invalid JSON");
-            state.agenda = parsed.map((item, i) => ({
-              id: String(item.id || Date.now() + i),
-              type: item.type || "موعد",
-              title: item.title || "",
-              date: item.date || "",
-              time: item.time || "",
-              done: Boolean(item.done)
-            }));
-            saveState();
-            renderAgenda();
-            syncAgendaToSheets("import", null);
-            const statusEl = document.getElementById("agendaStatus");
-            if (statusEl) statusEl.textContent = "تم استيراد agenda.json بنجاح ✅";
-          } catch (_) {
-            const statusEl = document.getElementById("agendaStatus");
-            if (statusEl) statusEl.textContent = "ملف JSON غير صالح.";
-          }
-          event.target.value = "";
-        };
-        reader.readAsText(file, "utf-8");
-      }
-
       /* ركن أغاني الفرح */
       function findBestSongMatch(query) {
-        const q = String(query || "").trim().toLowerCase();
+        const q = normalizeArabicForMatch(query);
         if (!q) return null;
 
         const savedAsCatalog = weddingSongs.map(s => ({
@@ -1802,8 +1837,8 @@
         const pool = [...savedAsCatalog, ...WEDDING_SONG_CATALOG];
 
         return (
-          pool.find(s => s.title.toLowerCase().startsWith(q) && s.title.toLowerCase() !== q) ||
-          pool.find(s => s.title.toLowerCase().includes(q) && s.title.toLowerCase() !== q) ||
+          pool.find(s => normalizeArabicForMatch(s.title).startsWith(q) && normalizeArabicForMatch(s.title) !== q) ||
+          pool.find(s => normalizeArabicForMatch(s.title).includes(q) && normalizeArabicForMatch(s.title) !== q) ||
           null
         );
       }
@@ -1876,6 +1911,7 @@
         const artistEl = document.getElementById("songArtistInput");
         const momentEl = document.getElementById("songMomentInput");
         const priorityEl = document.getElementById("songPriorityInput");
+        const commentEl = document.getElementById("songCommentInput");
         const previewEl = document.getElementById("songGhostPreview");
         const statusEl = document.getElementById("songStatus");
 
@@ -1883,6 +1919,7 @@
         const artist = (artistEl?.value || "").trim() || "غير محدد";
         const moment = momentEl?.value || "الرقص";
         const priority = priorityEl?.value || "أساسية";
+        const comment = (commentEl?.value || "").trim();
 
         if (!title) {
           if (statusEl) statusEl.textContent = "اكتبي اسم الأغنية الأول.";
@@ -1894,7 +1931,8 @@
           title,
           artist,
           moment,
-          priority
+          priority,
+          comment
         });
         saveWeddingSongs();
         renderWeddingSongs();
@@ -1906,6 +1944,7 @@
         }
         if (titleEl) titleEl.value = "";
         if (artistEl) artistEl.value = "";
+        if (commentEl) commentEl.value = "";
         if (statusEl) statusEl.textContent = `اتضافت "${title}" في فقرة ${moment} ✅`;
       }
 
@@ -1917,15 +1956,15 @@
 
       function renderWeddingSongs() {
         const listEl = document.getElementById("weddingSongsList");
-        const q = (document.getElementById("songSearchInput")?.value || "").trim().toLowerCase();
+        const q = normalizeArabicForMatch(document.getElementById("songSearchInput")?.value || "");
         if (!listEl) return;
 
         const filtered = weddingSongs.filter(s =>
           !q ||
-          s.title.toLowerCase().includes(q) ||
-          s.artist.toLowerCase().includes(q) ||
-          (s.moment || "").toLowerCase().includes(q) ||
-          (s.priority || "").toLowerCase().includes(q)
+          normalizeArabicForMatch(s.title).includes(q) ||
+          normalizeArabicForMatch(s.artist).includes(q) ||
+          normalizeArabicForMatch(s.moment || "").includes(q) ||
+          normalizeArabicForMatch(s.comment || "").includes(q)
         );
 
         const groups = getGroupedWeddingSongs(filtered);
@@ -1942,8 +1981,13 @@
                     <div>
                       <div style="font-weight:700;">${escapeHtml(s.title)}</div>
                       <div class="song-meta">${escapeHtml(s.priority || "أساسية")} • ${escapeHtml(s.artist)}</div>
+                      ${s.comment ? `<div class="song-comment">💬 ${escapeHtml(s.comment)}</div>` : ""}
                     </div>
-                    <button type="button" class="agenda-icon-btn del" onclick="deleteWeddingSong('${s.id}')">حذف</button>
+                    <div class="agenda-actions">
+                      <a class="ext-link-btn yt" href="${buildYouTubeSearchUrl(s.title, s.artist)}" target="_blank" rel="noopener">YT</a>
+                      <a class="ext-link-btn sp" href="${buildSpotifySearchUrl(s.title, s.artist)}" target="_blank" rel="noopener">Spotify</a>
+                      <button type="button" class="agenda-icon-btn del" onclick="deleteWeddingSong('${s.id}')">حذف</button>
+                    </div>
                   </div>
                 `).join("")}
               </div>
@@ -1957,17 +2001,20 @@
 
         const momentEl = document.getElementById("songMomentInput");
         const priorityEl = document.getElementById("songPriorityInput");
+        const commentEl = document.getElementById("songCommentInput");
         const statusEl = document.getElementById("songStatus");
 
         const moment = momentEl?.value || "الرقص";
         const priority = priorityEl?.value || "أساسية";
+        const comment = (commentEl?.value || "").trim();
 
         const exists = weddingSongs.some(
-          s => s.title.toLowerCase() === track.title.toLowerCase() &&
-               s.artist.toLowerCase() === track.artist.toLowerCase()
+          s => normalizeArabicForMatch(s.title) === normalizeArabicForMatch(track.title) &&
+               normalizeArabicForMatch(s.artist) === normalizeArabicForMatch(track.artist) &&
+               s.moment === moment
         );
         if (exists) {
-          if (statusEl) statusEl.textContent = `"${track.title}" موجودة بالفعل في القائمة.`;
+          if (statusEl) statusEl.textContent = `"${track.title}" موجودة بالفعل في فقرة ${moment}.`;
           return;
         }
 
@@ -1976,11 +2023,13 @@
           title: track.title,
           artist: track.artist || "غير محدد",
           moment,
-          priority
+          priority,
+          comment
         });
         saveWeddingSongs();
         renderWeddingSongs();
 
+        if (commentEl) commentEl.value = "";
         if (statusEl) statusEl.textContent = `اتضافت "${track.title}" في فقرة ${moment} ✅`;
       }
 
@@ -1997,16 +2046,23 @@
 
         const rowsHtml = (items || []).map((t, idx) => {
           const hasPreview = Boolean(t.previewUrl);
+          const metaParts = [t.artist];
+          if (t.album) metaParts.push(t.album);
+          if (t.year) metaParts.push(t.year);
+          if (t.versionTag) metaParts.push(t.versionTag);
+
           return `
             <div class="item">
               <div>
                 <div style="font-weight:700;">${escapeHtml(t.title)}</div>
-                <div class="song-meta">${escapeHtml(t.artist)}</div>
+                <div class="song-meta">${escapeHtml(metaParts.join(" • "))}</div>
               </div>
               <div class="song-remote-actions">
                 ${hasPreview
                   ? `<button type="button" class="preview-btn" data-preview-idx="${idx}" onclick="toggleSongPreview(${idx}, this)">اسمع 🎧</button>`
                   : ""}
+                <a class="ext-link-btn yt" href="${buildYouTubeSearchUrl(t.title, t.artist)}" target="_blank" rel="noopener">YouTube</a>
+                <a class="ext-link-btn sp" href="${buildSpotifySearchUrl(t.title, t.artist)}" target="_blank" rel="noopener">Spotify</a>
                 <button type="button" class="mini-btn" onclick="addRemoteSongByIndex(${idx})">إضافة ➕</button>
               </div>
             </div>
@@ -2033,38 +2089,79 @@
 
         renderRemoteSongsBox("جاري البحث...", []);
 
-        const fetchFromItunes = async (country) => {
-          const url = `https://itunes.apple.com/search?term=${encodeURIComponent(q)}&media=music&entity=song&limit=12&country=${country}`;
+        const fetchItunes = async (paramsStr) => {
+          const url = `https://itunes.apple.com/search?${paramsStr}`;
           const res = await fetch(url);
           if (!res.ok) throw new Error("Network error");
           const data = await res.json();
           return Array.isArray(data.results) ? data.results : [];
         };
 
-        try {
-          let raw = await fetchFromItunes("EG");
-          if (!raw.length) raw = await fetchFromItunes("US");
+        const searchCountry = async (country) => {
+          const encoded = encodeURIComponent(q);
+          const [generalList, artistList] = await Promise.all([
+            fetchItunes(`term=${encoded}&media=music&entity=song&limit=50&country=${country}`).catch(() => []),
+            fetchItunes(`term=${encoded}&media=music&entity=song&attribute=artistTerm&limit=50&country=${country}`).catch(() => [])
+          ]);
+          return [...artistList, ...generalList];
+        };
 
-          const seen = new Set();
-          const cleaned = [];
+        try {
+          let raw = await searchCountry("EG");
+          if (raw.length < 8) {
+            const extra = await searchCountry("US");
+            raw = [...raw, ...extra];
+          }
+
+          const qNorm = normalizeArabicForMatch(q);
+          const byKey = new Map();
+
           raw.forEach(item => {
             const title = String(item.trackName || "").trim();
             const artist = String(item.artistName || "غير محدد").trim();
+            const album = String(item.collectionName || "").trim();
+            const year = item.releaseDate ? String(item.releaseDate).slice(0, 4) : "";
             const previewUrl = String(item.previewUrl || "").trim();
             if (!title) return;
-            const key = `${title.toLowerCase()}|${artist.toLowerCase()}`;
-            if (seen.has(key)) return;
-            seen.add(key);
-            cleaned.push({ title, artist, previewUrl });
+
+            const tNorm = normalizeArabicForMatch(title);
+            const aNorm = normalizeArabicForMatch(artist);
+            const isRemixOrCover = /remix|cover|live|karaoke|instrumental/i.test(`${title} ${album}`);
+            const versionTag = isRemixOrCover
+              ? (title.toLowerCase().includes("remix") ? "Remix"
+                : title.toLowerCase().includes("cover") ? "Cover"
+                : title.toLowerCase().includes("live") ? "Live" : "موسيقى")
+              : "";
+
+            const dedupeKey = `${tNorm}|${aNorm}|${versionTag}`;
+
+            let score = 0;
+            if (aNorm === qNorm) score += 120;
+            else if (aNorm.includes(qNorm)) score += 85;
+            if (tNorm === qNorm) score += 100;
+            else if (tNorm.startsWith(qNorm)) score += 70;
+            else if (tNorm.includes(qNorm)) score += 45;
+            if (previewUrl) score += 12;
+            if (versionTag) score -= 20;
+
+            const candidate = { title, artist, album, year, versionTag, previewUrl, score };
+            const prev = byKey.get(dedupeKey);
+            if (!prev || candidate.score > prev.score) {
+              byKey.set(dedupeKey, candidate);
+            }
           });
 
           if (document.getElementById("songSearchInput")?.value.trim() !== q) return;
 
+          const sorted = Array.from(byKey.values())
+            .sort((a, b) => b.score - a.score)
+            .slice(0, 25);
+
           lastRemoteQuery = q;
-          remoteSongResults = cleaned.slice(0, 8);
+          remoteSongResults = sorted;
           renderRemoteSongsBox(
-            remoteSongResults.length ? `${remoteSongResults.length} أغنية` : "0 نتائج",
-            remoteSongResults
+            sorted.length ? `${sorted.length} أغنية` : "0 نتائج",
+            sorted
           );
         } catch (_) {
           if (document.getElementById("songSearchInput")?.value.trim() !== q) return;
@@ -2086,6 +2183,21 @@
         }, 450);
       }
 
+      function getHallReadinessWarning(songs) {
+        const missingArtist = songs.filter(s => !s.artist || s.artist === "غير محدد").length;
+        const seen = new Set();
+        let duplicates = 0;
+        songs.forEach(s => {
+          const key = `${s.moment}|${normalizeArabicForMatch(s.title)}`;
+          if (seen.has(key)) duplicates++;
+          else seen.add(key);
+        });
+        const parts = [];
+        if (missingArtist) parts.push(`${missingArtist} بدون مطرب`);
+        if (duplicates) parts.push(`${duplicates} تكرار في نفس الفقرة`);
+        return parts.join(" • ");
+      }
+
       function exportWeddingSongsPdf() {
         const statusEl = document.getElementById("songStatus");
         if (!weddingSongs.length) {
@@ -2093,6 +2205,7 @@
           return;
         }
 
+        const warningText = getHallReadinessWarning(weddingSongs);
         const groups = getGroupedWeddingSongs(weddingSongs);
         const sectionsHtml = groups.map(([segment, songs]) => {
           const rows = songs.map((s, i) => `
@@ -2101,6 +2214,7 @@
               <td>${escapeHtml(s.title)}</td>
               <td>${escapeHtml(s.artist)}</td>
               <td>${escapeHtml(s.priority || "أساسية")}</td>
+              <td>${escapeHtml(s.comment || "—")}</td>
             </tr>
           `).join("");
 
@@ -2108,7 +2222,7 @@
             <section class="seg-block">
               <h2>${escapeHtml(segment)} (${songs.length})</h2>
               <table>
-                <thead><tr><th>#</th><th>الأغنية</th><th>المطرب</th><th>الأولوية</th></tr></thead>
+                <thead><tr><th>#</th><th>الأغنية</th><th>المطرب</th><th>الأولوية</th><th>الكومنت</th></tr></thead>
                 <tbody>${rows}</tbody>
               </table>
             </section>
@@ -2130,7 +2244,8 @@
             <style>
               body { font-family: system-ui, Tahoma, sans-serif; padding: 24px; color: #1b121b; }
               h1 { margin: 0 0 6px; font-size: 22px; }
-              p { color: #555; margin: 0 0 18px; }
+              p { color: #555; margin: 0 0 14px; }
+              .warn { background: #fff7ed; border: 1px solid #fdba74; color: #9a3412; padding: 8px 12px; border-radius: 8px; margin-bottom: 16px; font-size: 13px; }
               .seg-block { margin-bottom: 22px; page-break-inside: avoid; }
               h2 { margin: 0 0 8px; font-size: 16px; color: #881337; }
               table { width: 100%; border-collapse: collapse; }
@@ -2141,102 +2256,17 @@
           <body>
             <h1>🎶 قائمة أغاني الفرح (مرتبة حسب الفقرات) — بيتنا الصغير</h1>
             <p>التاريخ: ${new Date().toLocaleDateString("ar-EG")} • إجمالي الأغاني: ${weddingSongs.length}</p>
+            ${warningText ? `<div class="warn">تنبيه مراجعة: ${escapeHtml(warningText)}</div>` : ""}
             ${sectionsHtml}
             <script>window.onload = () => { window.print(); };<\/script>
           </body>
           </html>
         `);
         win.document.close();
-        if (statusEl) statusEl.textContent = "اتفتح ملف الطباعة المرتب بالفقرات — اختاري Save as PDF 📄";
-      }
-
-      function csvCell(val) {
-        const str = String(val ?? "");
-        return `"${str.replace(/"/g, '""')}"`;
-      }
-
-      function exportWeddingSongsExcel() {
-        const statusEl = document.getElementById("songStatus");
-        if (!weddingSongs.length) {
-          if (statusEl) statusEl.textContent = "القائمة فاضية.";
-          return;
-        }
-
-        const groups = getGroupedWeddingSongs(weddingSongs);
-        const rows = [
-          ["#", "الفقرة", "الأغنية", "المطرب", "الأولوية"].map(csvCell).join(",")
-        ];
-
-        let counter = 1;
-        groups.forEach(([segment, songs]) => {
-          songs.forEach(s => {
-            rows.push([
-              counter++,
-              segment,
-              s.title,
-              s.artist || "غير محدد",
-              s.priority || "أساسية"
-            ].map(csvCell).join(","));
-          });
-        });
-
-        const bom = "\uFEFF";
-        const blob = new Blob([bom + rows.join("\r\n")], { type: "text/csv;charset=utf-8;" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "wedding-songs.csv";
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
-
-        if (statusEl) statusEl.textContent = "تم تحميل ملف Excel (CSV) — يفتح مباشرة في Excel 📊";
-      }
-
-      function formatWeddingSongsForEmail() {
-        const groups = getGroupedWeddingSongs(weddingSongs);
-        const blocks = [];
-        let counter = 1;
-
-        groups.forEach(([segment, songs]) => {
-          blocks.push(`【 ${segment} (${songs.length}) 】`);
-          songs.forEach(s => {
-            blocks.push(`${counter++}. ${s.title} — ${s.artist} [${s.priority || "أساسية"}]`);
-          });
-          blocks.push("");
-        });
-
-        return blocks.join("\n").trim();
-      }
-
-      async function sendWeddingSongsToEmail() {
-        const statusEl = document.getElementById("songStatus");
-        const btn = document.getElementById("songSendBtn");
-        if (!weddingSongs.length) {
-          if (statusEl) statusEl.textContent = "ضيفي أغنية الأول قبل الإرسال.";
-          return;
-        }
-
-        const bodyText = formatWeddingSongsForEmail();
-        if (btn) btn.disabled = true;
-        if (statusEl) statusEl.textContent = "جاري الإرسال...";
-
-        try {
-          const ok = await postWeb3Forms(
-            `قائمة أغاني الفرح (${weddingSongs.length}) - بيتنا الصغير`,
-            bodyText,
-            "ركن أغاني الفرح"
-          );
-          if (statusEl) {
-            statusEl.textContent = ok
-              ? "وصلت القائمة مرتبة حسب الفقرات على الإيميل ✅"
-              : "حصلت مشكلة في الإرسال، جرّبي تاني.";
-          }
-        } catch (_) {
-          if (statusEl) statusEl.textContent = "مفيش اتصال بالنت دلوقتي.";
-        } finally {
-          if (btn) btn.disabled = false;
+        if (statusEl) {
+          statusEl.textContent = warningText
+            ? `اتفتح ملف الـ PDF (تنبيه: ${warningText})`
+            : "اتفتح ملف الطباعة المرتب بالفقرات — اختاري Save as PDF 📄";
         }
       }
 
@@ -2372,6 +2402,7 @@
       }
 
       function switchTab(tab) {
+        stopVoice();
         ["salon", "coupons", "letters"].forEach(t => {
           document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
         });
@@ -2406,8 +2437,6 @@
         addAgendaItem,
         toggleAgendaItem,
         deleteAgendaItem,
-        exportAgendaJson,
-        importAgendaJson,
         updateSongGhostMatch,
         acceptSongGhostMatch,
         handleSongInputKey,
@@ -2418,9 +2447,8 @@
         addRemoteSongByIndex,
         toggleSongPreview,
         stopSongPreview,
+        jumpPreviewHook,
         exportWeddingSongsPdf,
-        exportWeddingSongsExcel,
-        sendWeddingSongsToEmail,
         drawCoupon,
         redeemCoupon,
         copyLast,
