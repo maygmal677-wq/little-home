@@ -1705,5 +1705,179 @@
       });
     })();
   </script>
+  <div id="jealous-widget" class="jw-box" style="display: none;">
+  <div class="jw-header">
+    <span>👀 رادار الموقع</span>
+    <button id="jw-close" aria-label="إغلاق">×</button>
+  </div>
+  <p id="jw-status" class="jw-status"></p>
+
+  <div class="jw-translator">
+    <label for="jw-input">مترجم الكلام الحقيقي:</label>
+    <div class="jw-row">
+      <select id="jw-preset">
+        <option value="">اختاري جملة...</option>
+        <option value="مش زعلانة">مش زعلانة</option>
+        <option value="براحتك">براحتك</option>
+        <option value="عادي">عادي</option>
+        <option value="إنت حر">إنت حر</option>
+      </select>
+      <input id="jw-input" type="text" placeholder="أو اكتبي جملة" />
+    </div>
+    <button id="jw-translate-btn" type="button">ترجم بالصدق</button>
+    <div id="jw-output" class="jw-output"></div>
+  </div>
+</div>
+
+<style>
+  .jw-box {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    width: 300px;
+    background: #141418;
+    color: #f5f5f7;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 16px;
+    padding: 14px;
+    font-family: system-ui, sans-serif;
+    box-shadow: 0 14px 35px rgba(0, 0, 0, 0.35);
+    z-index: 99999;
+    direction: rtl;
+  }
+  .jw-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .jw-header button {
+    background: none;
+    border: none;
+    color: #aaa;
+    font-size: 20px;
+    cursor: pointer;
+  }
+  .jw-status {
+    font-size: 13px;
+    line-height: 1.5;
+    background: rgba(255, 255, 255, 0.06);
+    padding: 8px 10px;
+    border-radius: 10px;
+    margin: 0 0 12px;
+  }
+  .jw-translator label {
+    display: block;
+    font-size: 12px;
+    color: #bbb;
+    margin-bottom: 6px;
+  }
+  .jw-row {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .jw-row select,
+  .jw-row input {
+    width: 50%;
+    padding: 7px 8px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: #1f1f26;
+    color: #fff;
+    font-size: 12px;
+  }
+  #jw-translate-btn {
+    width: 100%;
+    padding: 8px;
+    border: none;
+    border-radius: 10px;
+    background: #ff4d6d;
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .jw-output {
+    margin-top: 10px;
+    font-size: 13px;
+    color: #ffd6de;
+    min-height: 20px;
+  }
+</style>
+
+<script>
+  (function () {
+    const STORAGE_KEY = "fiancee_last_visit_ts";
+    const MIN_HOURS = 2;
+
+    const statusEl = document.getElementById("jw-status");
+    const presetEl = document.getElementById("jw-preset");
+    const inputEl = document.getElementById("jw-input");
+    const outputEl = document.getElementById("jw-output");
+    const btnEl = document.getElementById("jw-translate-btn");
+    const boxEl = document.getElementById("jw-widget");
+    const closeEl = document.getElementById("jw-close");
+
+    const now = Date.now();
+    const lastVisit = Number(localStorage.getItem(STORAGE_KEY) || 0);
+
+    // سجل الزيارة الحالية دايماً
+    localStorage.setItem(STORAGE_KEY, String(now));
+
+    if (!lastVisit) {
+      boxEl.style.display = "none";
+      return;
+    }
+
+    const diffHours = (now - lastVisit) / (1000 * 60 * 60);
+
+    if (diffHours < MIN_HOURS) {
+      boxEl.style.display = "none";
+      return;
+    }
+
+    const wholeHours = Math.floor(diffHours);
+    const diffDays = Math.floor(wholeHours / 24);
+
+    if (diffDays >= 1) {
+      statusEl.textContent = `أهلاً يا هانم.. الموقع قعد ${diffDays} أيام مستنيك ومحدش لمس حاجة.`;
+    } else {
+      statusEl.textContent = `غبتي ${wholeHours} ساعات.. بدأت أقلق إنك نسيتي الباسورد.`;
+    }
+
+    boxEl.style.display = "block";
+
+    const dictionary = {
+      "مش زعلانة": "في خطر داهم.. راجع آخر 3 رسائل بعتّهم.",
+      "براحتك": "لو عملت اللي في دماغك هنفتح تحقيق.",
+      "عادي": "الموضوع مش عادي خالص بس أنا صابرة.",
+      "إنت حر": "اختبار شجاعة.. إياك تختار غلط."
+    };
+
+    const fallbacks = [
+      "الترجمة الحرفية: محتاجة قهوة + اعتذار سريع.",
+      "الترجمة الحرفية: الجملة دي فيها 90% عتاب و10% صبر.",
+      "الترجمة الحرفية: هات لها حاجة حلوة وهتتغير الترجمة."
+    ];
+
+    presetEl.addEventListener("change", () => {
+      if (presetEl.value) inputEl.value = presetEl.value;
+    });
+
+    btnEl.addEventListener("click", () => {
+      const text = inputEl.value.trim();
+      if (!text) {
+        outputEl.textContent = "اكتبي حاجة الأول عشان أفضحك.";
+        return;
+      }
+      outputEl.textContent = dictionary[text] || fallbacks[text.length % fallbacks.length];
+    });
+
+    closeEl.addEventListener("click", () => {
+      boxEl.style.display = "none";
+    });
+  })();
+</script>
 </body>
 </html>
