@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>mySpace ✨ | بيتنا الصغير</title>
+  <style>
+    :root {
+      --bg: #fdf6f0;
+      --card: #ffffff;
+      --accent: #d9777f;
+      --accent-soft: #fae6e8;
+      --text: #3b2f2f;
+      --muted: #8a7979;
+      --border: #eedad5;
+      --ok: #3a8b5c;
+      --warn: #c77d24;
+      --radius: 16px;
+      --shadow: 0 6px 20px rgba(90, 50, 50, 0.08);
+    }
+
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px 16px 90px;
+      line-height: 1.5;
+    }
+
+    .container { max-width: 720px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    header h1 { margin: 0; font-size: 1.35rem; }
+    .back-btn {
+      text-decoration: none;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      box-shadow: var(--shadow);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+      background: var(--card);
+      padding: 6px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 10px 6px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .card h2 { margin: 0 0 12px; font-size: 1.08rem; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 520px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #fffdfb;
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    textarea { resize: vertical; min-height: 70px; }
+
+    .btn {
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 10px;
+    }
+    .btn.secondary {
+      background: var(--accent-soft);
+      color: var(--text);
+      width: auto;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      margin-top: 0;
+    }
+    .btn.danger {
+      background: #fdecec;
+      color: #b43d3d;
+      width: auto;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      margin-top: 0;
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .item {
+      background: #fffdfb;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .item-title { font-weight: 700; font-size: 0.98rem; margin: 0; }
+    .badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+    .badge.ok { background: #e6f5ec; color: var(--ok); }
+    .badge.warn { background: #fdf2e3; color: var(--warn); }
+    .meta { color: var(--muted); font-size: 0.83rem; margin: 6px 0; }
+    .quote {
+      background: var(--bg);
+      border-right: 3px solid var(--accent);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      margin: 8px 0 4px;
+      color: #544242;
+    }
+    .actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; align-items: center; }
+    .empty { text-align: center; color: var(--muted); padding: 20px 10px; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>mySpace ✨</h1>
+      <a href="./index.html" class="back-btn">🏠 الرئيسية</a>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="openTab('books', this)">📚 الكتب</button>
+      <button class="tab-btn" onclick="openTab('care', this)">🧴 العناية</button>
+      <button class="tab-btn" onclick="openTab('space', this)">💗 مساحتي</button>
+    </div>
+
+    <!-- 1) الكتب والاقتباسات -->
+    <section id="panel-books" class="panel active">
+      <div class="card">
+        <h2>إضافة كتاب أو اقتباس</h2>
+        <div class="grid-2">
+          <input id="bookTitle" placeholder="اسم الكتاب" />
+          <input id="bookAuthor" placeholder="اسم الكاتب (اختياري)" />
+        </div>
+        <div class="grid-2" style="margin-top:10px;">
+          <select id="bookStatus">
+            <option value="reading">بقرأه حالياً 📖</option>
+            <option value="want">نفسي أقرأه 🔖</option>
+            <option value="done">خلصته ✅</option>
+          </select>
+          <select id="bookRating">
+            <option value="0">بدون تقييم</option>
+            <option value="5">⭐⭐⭐⭐⭐ (5/5)</option>
+            <option value="4">⭐⭐⭐⭐ (4/5)</option>
+            <option value="3">⭐⭐⭐ (3/5)</option>
+            <option value="2">⭐⭐ (2/5)</option>
+            <option value="1">⭐ (1/5)</option>
+          </select>
+        </div>
+        <textarea id="bookQuote" placeholder="رأي مختصر أو اقتباس عجبك..." style="margin-top:10px;"></textarea>
+        <button class="btn" onclick="addBook()">إضافة للرف</button>
+      </div>
+
+      <div class="filters">
+        <button class="chip active" onclick="filterBooks('all', this)">الكل</button>
+        <button class="chip" onclick="filterBooks('reading', this)">بقرأه حالياً</button>
+        <button class="chip" onclick="filterBooks('want', this)">نفسي أقرأه</button>
+        <button class="chip" onclick="filterBooks('done', this)">خلصته</button>
+      </div>
+      <div id="booksList"></div>
+    </section>
+
+    <!-- 2) دليل العناية والروتين -->
+    <section id="panel-care" class="panel">
+      <div class="card">
+        <h2>إضافة منتج عناية / روتين</h2>
+        <div class="grid-2">
+          <input id="careName" placeholder="اسم المنتج (مثلاً غسول، سيروم...)" />
+          <select id="careRoutine">
+            <option value="morning">روتين الصبح ☀️</option>
+            <option value="night">روتين الليل 🌙</option>
+            <option value="weekly">ماسك / أسبوعي ✨</option>
+          </select>
+        </div>
+        <div class="grid-2" style="margin-top:10px;">
+          <input id="careDate" type="date" title="تاريخ فتح المنتج" />
+          <select id="careVerdict">
+            <option value="try">لسه بجربه</option>
+            <option value="love">عجبني وهجيبه تاني ❤️</option>
+            <option value="skip">مش مناسبني / بلاش تاني</option>
+          </select>
+        </div>
+        <textarea id="careNote" placeholder="ملاحظة (بيناسب إيه، مدة الصلاحية بعد الفتح...)" style="margin-top:10px;"></textarea>
+        <button class="btn" onclick="addCare()">حفظ في الروتين</button>
+      </div>
+
+      <div class="filters">
+        <button class="chip active" onclick="filterCare('all', this)">الكل</button>
+        <button class="chip" onclick="filterCare('morning', this)">الصبح</button>
+        <button class="chip" onclick="filterCare('night', this)">الليل</button>
+        <button class="chip" onclick="filterCare('weekly', this)">الأسبوعي</button>
+      </div>
+      <div id="careList"></div>
+    </section>
+
+    <!-- 3) مساحتها الخاصة (Wishlist + Notes) -->
+    <section id="panel-space" class="panel">
+      <div class="card">
+        <h2>حاجات نفسي أشتريها (Wishlist)</h2>
+        <div class="grid-2">
+          <input id="wishTitle" placeholder="إيه اللي نفسك فيه؟" />
+          <input id="wishPrice" placeholder="السعر التقريبي (اختياري)" />
+        </div>
+        <input id="wishLink" placeholder="لينك المنتج (اختياري)" style="margin-top:10px;" />
+        <button class="btn" onclick="addWish()">إضافة للقائمة</button>
+        <div id="wishList" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="card">
+        <h2>ملاحظات سريعة / فضفضة</h2>
+        <textarea id="noteText" placeholder="اكتبي أي حاجة تخطر على بالك..."></textarea>
+        <button class="btn" onclick="addNote()">حفظ الملاحظة</button>
+        <div id="notesList" style="margin-top:12px;"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'beitna_mySpace_v1';
+
+    let data = { books: [], care: [], wishes: [], notes: [] };
+    let bookFilter = 'all';
+    let careFilter = 'all';
+
+    function loadData() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) data = { ...data, ...JSON.parse(saved) };
+      } catch (e) {}
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function esc(str = '') {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function openTab(name, btn) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('panel-' + name).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    // --- Books ---
+    const statusLabels = { reading: 'بقرأه حالياً 📖', want: 'نفسي أقرأه 🔖', done: 'خلصته ✅' };
+    function addBook() {
+      const title = document.getElementById('bookTitle').value.trim();
+      if (!title) return;
+      data.books.unshift({
+        id: Date.now(),
+        title,
+        author: document.getElementById('bookAuthor').value.trim(),
+        status: document.getElementById('bookStatus').value,
+        rating: Number(document.getElementById('bookRating').value),
+        quote: document.getElementById('bookQuote').value.trim()
+      });
+      document.getElementById('bookTitle').value = '';
+      document.getElementById('bookAuthor').value = '';
+      document.getElementById('bookQuote').value = '';
+      document.getElementById('bookRating').value = '0';
+      saveData();
+      renderBooks();
+    }
+    function filterBooks(f, btn) {
+      bookFilter = f;
+      btn.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      renderBooks();
+    }
+    function delItem(list, id, cb) {
+      data[list] = data[list].filter(x => x.id !== id);
+      saveData();
+      cb();
+    }
+    function renderBooks() {
+      const el = document.getElementById('booksList');
+      const items = bookFilter === 'all' ? data.books : data.books.filter(b => b.status === bookFilter);
+      if (!items.length) { el.innerHTML = '<div class="empty">مفيش كتب هنا لسه.. ضيفي أول كتاب 📚</div>'; return; }
+      el.innerHTML = items.map(b => `
+        <div class="item">
+          <div class="item-head">
+            <div>
+              <p class="item-title">${esc(b.title)}</p>
+              ${b.author ? `<div class="meta">للكاتب: ${esc(b.author)}</div>` : ''}
+              <span class="badge ${b.status === 'done' ? 'ok' : ''}">${statusLabels[b.status] || ''}</span>
+              ${b.rating ? `<span class="meta" style="margin-right:8px;">${'⭐'.repeat(b.rating)}</span>` : ''}
+            </div>
+            <button class="btn danger" onclick="delItem('books', ${b.id}, renderBooks)">حذف</button>
+          </div>
+          ${b.quote ? `<div class="quote">${esc(b.quote)}</div>` : ''}
+        </div>
+      `).join('');
+    }
+
+    // --- Care ---
+    const routineLabels = { morning: 'الصبح ☀️', night: 'الليل 🌙', weekly: 'أسبوعي ✨' };
+    const verdictLabels = { try: 'لسه بجربه', love: 'عجبني وهجيبه تاني ❤️', skip: 'مش مناسبني' };
+    function addCare() {
+      const name = document.getElementById('careName').value.trim();
+      if (!name) return;
+      data.care.unshift({
+        id: Date.now(),
+        name,
+        routine: document.getElementById('careRoutine').value,
+        date: document.getElementById('careDate').value,
+        verdict: document.getElementById('careVerdict').value,
+        note: document.getElementById('careNote').value.trim()
+      });
+      document.getElementById('careName').value = '';
+      document.getElementById('careDate').value = '';
+      document.getElementById('careNote').value = '';
+      saveData();
+      renderCare();
+    }
+    function filterCare(f, btn) {
+      careFilter = f;
+      btn.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      renderCare();
+    }
+    function renderCare() {
+      const el = document.getElementById('careList');
+      const items = careFilter === 'all' ? data.care : data.care.filter(c => c.routine === careFilter);
+      if (!items.length) { el.innerHTML = '<div class="empty">لسه مضفتيش منتجات في الروتين ده 🧴</div>'; return; }
+      el.innerHTML = items.map(c => `
+        <div class="item">
+          <div class="item-head">
+            <div>
+              <p class="item-title">${esc(c.name)}</p>
+              <span class="badge">${routineLabels[c.routine] || ''}</span>
+              <span class="badge ${c.verdict === 'love' ? 'ok' : (c.verdict === 'skip' ? 'warn' : '')}">${verdictLabels[c.verdict] || ''}</span>
+              ${c.date ? `<div class="meta">تاريخ الفتح: ${esc(c.date)}</div>` : ''}
+            </div>
+            <button class="btn danger" onclick="delItem('care', ${c.id}, renderCare)">حذف</button>
+          </div>
+          ${c.note ? `<div class="quote">${esc(c.note)}</div>` : ''}
+        </div>
+      `).join('');
+    }
+
+    // --- Wishes ---
+    function addWish() {
+      const title = document.getElementById('wishTitle').value.trim();
+      if (!title) return;
+      data.wishes.unshift({
+        id: Date.now(),
+        title,
+        price: document.getElementById('wishPrice').value.trim(),
+        link: document.getElementById('wishLink').value.trim(),
+        done: false
+      });
+      document.getElementById('wishTitle').value = '';
+      document.getElementById('wishPrice').value = '';
+      document.getElementById('wishLink').value = '';
+      saveData();
+      renderWishes();
+    }
+    function toggleWish(id) {
+      const w = data.wishes.find(x => x.id === id);
+      if (w) { w.done = !w.done; saveData(); renderWishes(); }
+    }
+    function renderWishes() {
+      const el = document.getElementById('wishList');
+      if (!data.wishes.length) { el.innerHTML = '<div class="empty">اكتبي أي حاجة نفسك تشتريها هنا 💗</div>'; return; }
+      el.innerHTML = data.wishes.map(w => `
+        <div class="item" style="${w.done ? 'opacity:0.6;' : ''}">
+          <div class="item-head">
+            <div>
+              <p class="item-title" style="${w.done ? 'text-decoration:line-through;' : ''}">${esc(w.title)}</p>
+              ${w.price ? `<div class="meta">السعر: ${esc(w.price)}</div>` : ''}
+            </div>
+            <div class="actions">
+              <button class="btn secondary" onclick="toggleWish(${w.id})">${w.done ? 'تراجع' : 'تم ✅'}</button>
+              <button class="btn danger" onclick="delItem('wishes', ${w.id}, renderWishes)">حذف</button>
+            </div>
+          </div>
+          ${w.link ? `<a href="${esc(w.link)}" target="_blank" rel="noopener" style="font-size:0.84rem; color:var(--accent);">فتح الرابط ↗</a>` : ''}
+        </div>
+      `).join('');
+    }
+
+    // --- Notes ---
+    function addNote() {
+      const text = document.getElementById('noteText').value.trim();
+      if (!text) return;
+      data.notes.unshift({
+        id: Date.now(),
+        text,
+        date: new Date().toLocaleDateString('ar-EG')
+      });
+      document.getElementById('noteText').value = '';
+      saveData();
+      renderNotes();
+    }
+    function renderNotes() {
+      const el = document.getElementById('notesList');
+      if (!data.notes.length) { el.innerHTML = '<div class="empty">مساحتك الحرة لأي فكرة أو فضفضة 📝</div>'; return; }
+      el.innerHTML = data.notes.map(n => `
+        <div class="item">
+          <div class="item-head">
+            <div class="meta" style="margin:0;">${esc(n.date)}</div>
+            <button class="btn danger" onclick="delItem('notes', ${n.id}, renderNotes)">حذف</button>
+          </div>
+          <div style="margin-top:6px; white-space:pre-wrap;">${esc(n.text)}</div>
+        </div>
+      `).join('');
+    }
+
+    loadData();
+    renderBooks();
+    renderCare();
+    renderWishes();
+    renderNotes();
+  </script>
+</body>
+</html>
