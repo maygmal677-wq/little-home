@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>لينكاتنا المهمة — بيتنا الصغير</title>
+  <style>
+    :root {
+      --bg: #f7f4f1;
+      --card: #fffdfb;
+      --ink: #2b2623;
+      --muted: #766b64;
+      --line: rgba(120, 90, 70, 0.16);
+      --accent: #2b2623;
+      --comment-bg: #faf7f4;
+      --comment-line: #c9a98d;
+      --danger: #a61b29;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+    }
+
+    .links-card {
+      max-width: 780px;
+      margin: 0 auto;
+      direction: rtl;
+      border-radius: 20px;
+      padding: 18px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      box-shadow: 0 10px 28px rgba(40, 25, 15, 0.05);
+    }
+
+    .links-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .links-head h3 {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+
+    .links-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .links-count {
+      font-size: 0.8rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(120, 90, 70, 0.12);
+      font-weight: 600;
+    }
+
+    .links-btn-soft {
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #faf6f2;
+      color: var(--ink);
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .links-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .links-grid .full {
+      grid-column: 1 / -1;
+    }
+
+    .links-card input,
+    .links-card select,
+    .links-card textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(0, 0, 0, 0.14);
+      background: #fff;
+      color: var(--ink);
+      font-size: 0.92rem;
+      font-family: inherit;
+    }
+
+    .links-card textarea {
+      min-height: 68px;
+      resize: vertical;
+    }
+
+    .img-picker-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1px dashed rgba(0, 0, 0, 0.2);
+      background: #fcfaf8;
+      margin-bottom: 10px;
+    }
+
+    .img-preview-thumb {
+      width: 58px;
+      height: 58px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid var(--line);
+      display: none;
+    }
+
+    .links-submit {
+      width: 100%;
+      padding: 12px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .links-filters {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 12px 0 6px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+
+    .links-chip {
+      flex: 0 0 auto;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      background: #fff;
+      color: var(--ink);
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .links-chip.is-active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .links-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .link-card {
+      display: grid;
+      grid-template-columns: 112px 1fr;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 16px;
+      background: #fff;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      break-inside: avoid;
+    }
+
+    .link-thumb {
+      width: 112px;
+      height: 112px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: #f3efeb;
+      border: 1px solid rgba(0, 0, 0, 0.06);
+    }
+
+    .link-thumb-placeholder {
+      width: 112px;
+      height: 112px;
+      border-radius: 12px;
+      background: #f3efeb;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .link-body {
+      min-width: 0;
+      display: grid;
+      gap: 7px;
+      align-content: start;
+    }
+
+    .link-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .link-title {
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+
+    .link-badges {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 0.73rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #f3efeb;
+      color: #4a403a;
+      white-space: nowrap;
+    }
+
+    .badge-platform {
+      background: #eef2ff;
+      color: #3730a3;
+      font-weight: 600;
+    }
+
+    .link-comment {
+      background: var(--comment-bg);
+      border-right: 3px solid var(--comment-line);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.87rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+
+    .link-url {
+      font-size: 0.76rem;
+      color: var(--muted);
+      direction: ltr;
+      text-align: right;
+      word-break: break-all;
+    }
+
+    .link-btns {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+
+    .link-btns a,
+    .link-btns button {
+      padding: 6px 11px;
+      border-radius: 10px;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      background: #faf8f6;
+      color: var(--ink);
+      font-size: 0.8rem;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .link-btns .open-btn {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .link-btns .del {
+      color: var(--danger);
+      margin-right: auto;
+    }
+
+    @media (max-width: 560px) {
+      .links-grid { grid-template-columns: 1fr; }
+      .link-card { grid-template-columns: 1fr; }
+      .link-thumb, .link-thumb-placeholder { width: 100%; height: 170px; }
+    }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .links-card { box-shadow: none; border: 0; max-width: 100%; }
+      #addLinkForm, .img-picker-row, .links-filters, .links-head-actions, .link-btns { display: none !important; }
+      .link-card { border: 1px solid #ddd; }
+    }
+  </style>
+</head>
+<body>
+  <section id="linksSection" class="links-card">
+    <div class="links-head">
+      <h3>🔗 لينكاتنا المهمة</h3>
+      <div class="links-head-actions">
+        <button type="button" id="printPdfBtn" class="links-btn-soft">حفظ PDF 🖨️</button>
+        <button type="button" id="exportHtmlBtn" class="links-btn-soft">تصدير ملف 📄</button>
+        <span id="linksCount" class="links-count">0</span>
+      </div>
+    </div>
+
+    <form id="addLinkForm">
+      <div class="links-grid">
+        <input id="linkTitle" type="text" placeholder="الاسم (مثلاً: ركنة كشمير 3×2)" required />
+        <select id="linkCategory">
+          <option value="عفش وديكور">🛋️ عفش وديكور</option>
+          <option value="فرح وتجهيز">💍 فرح وتجهيز</option>
+          <option value="أماكن وخروجات">📍 أماكن وخروجات</option>
+          <option value="أكل ووصفات">🍽️ أكل ووصفات</option>
+          <option value="عامة">📌 عامة</option>
+        </select>
+        <input id="linkUrl" class="full" type="text" inputmode="url" placeholder="الرابط (instagram.com/... أو https://...)" required />
+        <textarea id="linkNote" class="full" placeholder="كومنت واضح يوضح اللينك ده بتاع إيه (السعر، المقاس، رأيكم...)"></textarea>
+      </div>
+
+      <div class="img-picker-row">
+        <img id="linkImgPreview" class="img-preview-thumb" alt="معاينة الصورة" />
+        <div style="flex: 1; min-width: 180px;">
+          <label for="linkImageInput" style="display:block; font-size:0.84rem; font-weight:600; margin-bottom:4px;">
+            صورة للبوست/الفيديو (اختياري — بتنضغط تلقائياً)
+          </label>
+          <input id="linkImageInput" type="file" accept="image/*" />
+        </div>
+        <button type="button" id="clearImgBtn" class="links-btn-soft" style="display:none;">إزالة الصورة</button>
+      </div>
+
+      <button type="submit" class="links-submit">حفظ اللينك بالكومنت والصورة</button>
+    </form>
+
+    <div id="linksFilters" class="links-filters">
+      <button type="button" class="links-chip is-active" data-cat="الكل">الكل</button>
+      <button type="button" class="links-chip" data-cat="عفش وديكور">عفش وديكور</button>
+      <button type="button" class="links-chip" data-cat="فرح وتجهيز">فرح وتجهيز</button>
+      <button type="button" class="links-chip" data-cat="أماكن وخروجات">أماكن وخروجات</button>
+      <button type="button" class="links-chip" data-cat="أكل ووصفات">أكل ووصفات</button>
+      <button type="button" class="links-chip" data-cat="عامة">عامة</button>
+    </div>
+
+    <div id="linksList" class="links-list"></div>
+  </section>
+
+  <script>
+    (() => {
+      // مفتاح مستقل تماماً لحماية WEDDING_SONGS_KEY و STORAGE_KEY
+      const SAVED_LINKS_KEY = 'beitna_saved_links_v2';
+      const PROTECTED_KEYS = ['WEDDING_SONGS_KEY', 'STORAGE_KEY'];
+
+      const form = document.getElementById('addLinkForm');
+      const listEl = document.getElementById('linksList');
+      const countEl = document.getElementById('linksCount');
+      const filtersEl = document.getElementById('linksFilters');
+      const imgInput = document.getElementById('linkImageInput');
+      const imgPreview = document.getElementById('linkImgPreview');
+      const clearImgBtn = document.getElementById('clearImgBtn');
+      const exportBtn = document.getElementById('exportHtmlBtn');
+      const printBtn = document.getElementById('printPdfBtn');
+
+      let activeCat = 'الكل';
+      let currentImageDataUrl = '';
+
+      const esc = (s = '') =>
+        String(s).replace(/[&<>"']/g, (c) => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[c]));
+
+      const cleanUrl = (raw = '') => {
+        const t = raw.trim();
+        if (!t) return '';
+        return /^https?:\/\//i.test(t) ? t : `https://${t}`;
+      };
+
+      const detectPlatform = (urlStr) => {
+        try {
+          const host = new URL(urlStr).hostname.replace(/^www\./i, '').toLowerCase();
+          if (host.includes('instagram')) return { label: '📸 Instagram', host };
+          if (host.includes('tiktok')) return { label: '🎵 TikTok', host };
+          if (host.includes('youtube') || host.includes('youtu.be')) return { label: '▶️ YouTube', host };
+          if (host.includes('facebook') || host.includes('fb.watch')) return { label: '📘 Facebook', host };
+          if (host.includes('pinterest') || host.includes('pin.it')) return { label: '📌 Pinterest', host };
+          if (host.includes('maps.google') || host.includes('goo.gl') || host.includes('maps.app')) return { label: '🗺️ Maps', host };
+          return { label: '🌐 موقع', host };
+        } catch {
+          return { label: '🔗 رابط', host: urlStr };
+        }
+      };
+
+      const readLinks = () => {
+        try {
+          const raw = JSON.parse(localStorage.getItem(SAVED_LINKS_KEY) || '[]');
+          return Array.isArray(raw) ? raw : [];
+        } catch {
+          return [];
+        }
+      };
+
+      const writeLinks = (items) => {
+        try {
+          localStorage.setItem(SAVED_LINKS_KEY, JSON.stringify(items));
+          return true;
+        } catch {
+          alert('مساحة التخزين المحلية للصور اتمليت. احذف صورة قديمة أو صدّر ملف PDF.');
+          return false;
+        }
+      };
+
+      const verifyProtectedStorage = () => {
+        PROTECTED_KEYS.forEach((keyName) => {
+          const val = window[keyName];
+          if (typeof val === 'string' && localStorage.getItem(val) === null) {
+            localStorage.setItem(val, keyName === 'WEDDING_SONGS_KEY' ? '[]' : '{}');
+          }
+        });
+      };
+
+      const compressImageFile = (file, maxSide = 640, quality = 0.72) =>
+        new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+              let { width, height } = img;
+              if (width > height && width > maxSide) {
+                height = Math.round((height * maxSide) / width);
+                width = maxSide;
+              } else if (height >= width && height > maxSide) {
+                width = Math.round((width * maxSide) / height);
+                height = maxSide;
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = width;
+              canvas.height = height;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, width, height);
+              resolve(canvas.toDataURL('image/jpeg', quality));
+            };
+            img.onerror = reject;
+            img.src = reader.result;
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+
+      const resetImagePicker = () => {
+        currentImageDataUrl = '';
+        imgInput.value = '';
+        imgPreview.src = '';
+        imgPreview.style.display = 'none';
+        clearImgBtn.style.display = 'none';
+      };
+
+      const render = () => {
+        const all = readLinks();
+        countEl.textContent = `${all.length}`;
+
+        const items = activeCat === 'الكل' ? all : all.filter((x) => x.category === activeCat);
+        if (!items.length) {
+          listEl.innerHTML = `<div style="opacity:.65;font-size:.9rem;padding:10px 2px;">مفيش لينكات في التصنيف ده لسه.</div>`;
+          return;
+        }
+
+        listEl.innerHTML = items.map((item) => {
+          const info = detectPlatform(item.url);
+          const thumbHtml = item.image
+            ? `<img class="link-thumb" src="${item.image}" alt="${esc(item.title)}" />`
+            : `<div class="link-thumb-placeholder">${info.label}</div>`;
+
+          return `
+            <article class="link-card">
+              ${thumbHtml}
+              <div class="link-body">
+                <div class="link-top">
+                  <div class="link-title">${esc(item.title)}</div>
+                  <div class="link-badges">
+                    <span class="badge badge-platform">${info.label}</span>
+                    <span class="badge">${esc(item.category)}</span>
+                  </div>
+                </div>
+                ${item.note ? `<div class="link-comment">💬 ${esc(item.note)}</div>` : ''}
+                <div class="link-url">${esc(item.url)}</div>
+                <div class="link-btns">
+                  <a class="open-btn" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">فتح ↗</a>
+                  <button type="button" data-copy="${esc(item.url)}">نسخ</button>
+                  <button type="button" class="del" data-del="${item.id}">حذف</button>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      };
+
+      const exportHtmlArchive = () => {
+        const items = readLinks();
+        if (!items.length) return alert('مفيش لينكات لتصديرها.');
+
+        const cards = items.map((item) => {
+          const info = detectPlatform(item.url);
+          const imgTag = item.image
+            ? `<img src="${item.image}" style="width:120px;height:120px;object-fit:cover;border-radius:10px;" />`
+            : `<div style="width:120px;height:120px;background:#f3efeb;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:12px;">${info.label}</div>`;
+          return `
+            <div style="display:flex;gap:12px;border:1px solid #ddd;border-radius:12px;padding:12px;margin-bottom:10px;background:#fff;">
+              ${imgTag}
+              <div style="flex:1;min-width:0;">
+                <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                  <strong>${esc(item.title)}</strong>
+                  <span style="font-size:12px;color:#555;">${info.label} · ${esc(item.category)}</span>
+                </div>
+                ${item.note ? `<p style="background:#faf7f4;border-right:3px solid #c9a98d;padding:8px;border-radius:6px;margin:8px 0;">💬 ${esc(item.note)}</p>` : ''}
+                <a href="${esc(item.url)}" target="_blank" style="font-size:12px;word-break:break-all;">${esc(item.url)}</a>
+              </div>
+            </div>`;
+        }).join('');
+
+        const doc = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>أرشيف لينكات بيتنا الصغير</title></head><body style="font-family:system-ui,sans-serif;max-width:760px;margin:20px auto;padding:0 12px;background:#f7f4f1;"><h2>🔗 أرشيف لينكات بيتنا الصغير (${items.length})</h2>${cards}</body></html>`;
+        const blob = new Blob([doc], { type: 'text/html;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `beitna-links-${new Date().toISOString().slice(0, 10)}.html`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+      };
+
+      imgInput.addEventListener('change', async () => {
+        const file = imgInput.files && imgInput.files[0];
+        if (!file) return resetImagePicker();
+        try {
+          currentImageDataUrl = await compressImageFile(file);
+          imgPreview.src = currentImageDataUrl;
+          imgPreview.style.display = 'block';
+          clearImgBtn.style.display = 'inline-block';
+        } catch {
+          alert('تعذر قراءة الصورة، جرّب صورة تانية.');
+          resetImagePicker();
+        }
+      });
+
+      clearImgBtn.addEventListener('click', resetImagePicker);
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('linkTitle').value.trim();
+        const category = document.getElementById('linkCategory').value;
+        const url = cleanUrl(document.getElementById('linkUrl').value);
+        const note = document.getElementById('linkNote').value.trim();
+        if (!title || !url) return;
+
+        const next = [{
+          id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+          title,
+          category,
+          url,
+          note,
+          image: currentImageDataUrl
+        }, ...readLinks()];
+
+        if (writeLinks(next)) {
+          form.reset();
+          resetImagePicker();
+          render();
+        }
+      });
+
+      filtersEl.addEventListener('click', (e) => {
+        const chip = e.target.closest('.links-chip');
+        if (!chip) return;
+        activeCat = chip.dataset.cat;
+        filtersEl.querySelectorAll('.links-chip').forEach((b) => b.classList.toggle('is-active', b === chip));
+        render();
+      });
+
+      listEl.addEventListener('click', async (e) => {
+        const del = e.target.closest('[data-del]');
+        if (del) {
+          writeLinks(readLinks().filter((x) => x.id !== del.dataset.del));
+          render();
+          return;
+        }
+        const copy = e.target.closest('[data-copy]');
+        if (copy) {
+          const url = copy.dataset.copy;
+          try {
+            await navigator.clipboard.writeText(url);
+            const prev = copy.textContent;
+            copy.textContent = 'اتنسخ ✅';
+            setTimeout(() => (copy.textContent = prev), 1200);
+          } catch {
+            prompt('انسخ الرابط:', url);
+          }
+        }
+      });
+
+      exportBtn.addEventListener('click', exportHtmlArchive);
+      printBtn.addEventListener('click', () => window.print());
+
+      verifyProtectedStorage();
+      render();
+    })();
+  </script>
+</body>
+</html>
