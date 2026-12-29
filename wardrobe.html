@@ -3,483 +3,520 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ركن المقاسات - بيتنا الصغير</title>
+  <title>بيتنا الصغير — الدولاب والتجربة</title>
   <style>
     :root {
-      --bg: #160c10;
-      --card: #24131a;
-      --card-2: #2f1a23;
-      --border: #4a2835;
-      --text: #f8eff2;
-      --muted: #c2a7b1;
-      --gold: #e6b875;
-      --accent: #a63d5a;
-      --accent-soft: #6e283b;
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --accent: #111827;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+    * { box-sizing: border-box; }
     body {
       margin: 0;
-      background: radial-gradient(circle at top, #2c141d, var(--bg) 60%);
-      color: var(--text);
-      padding: 16px 14px 100px;
-      min-height: 100vh;
-    }
-    .app { max-width: 520px; margin: 0 auto; display: grid; gap: 14px; }
-    .header {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .header h1 { margin: 0; font-size: 1.15rem; color: var(--gold); }
-    .header p { margin: 2px 0 0; font-size: 0.78rem; color: var(--muted); }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-    }
-    .card h2 { margin: 0 0 10px; font-size: 1rem; color: var(--gold); display: flex; justify-content: space-between; align-items: center; }
-    .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
-    .tab {
-      background: var(--card-2);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 7px 12px;
-      font-size: 0.82rem;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-    .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .model-stage {
-      background: linear-gradient(180deg, #1d0e14, #2b161e);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-      text-align: center;
-      position: relative;
-      overflow: hidden;
-    }
-    .avatar-wrap {
-      width: 210px;
-      height: 290px;
-      margin: 0 auto 10px;
-      border-radius: 16px;
-      border: 1px dashed var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: rgba(255,255,255,0.03);
-      overflow: hidden;
-      perspective: 700px;
-    }
-    .avatar-img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transition: transform 0.15s ease;
-    }
-    .equipped-badges {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      justify-content: center;
-      margin: 10px 0 6px;
-    }
-    .badge {
-      background: var(--accent-soft);
-      border: 1px solid var(--border);
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-    }
-    .slider-row { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: var(--muted); }
-    .slider-row input { flex: 1; accent-color: var(--gold); }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    label { font-size: 0.78rem; color: var(--muted); display: block; margin-bottom: 4px; }
-    input, select {
-      width: 100%;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
       background: var(--bg);
       color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 0.88rem;
+      padding: 20px;
     }
-    .btn {
-      width: 100%;
-      background: var(--accent);
-      color: #fff;
-      border: 0;
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      cursor: pointer;
+    .app {
+      max-width: 1080px;
+      margin: auto;
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 20px;
     }
-    .btn.secondary { background: var(--card-2); border: 1px solid var(--border); color: var(--text); }
-    .btn.gold { background: var(--gold); color: #1b0e12; }
-    .items-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
-    .item-card {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 6px;
-      text-align: center;
-      cursor: pointer;
-      position: relative;
+    @media (max-width: 860px) {
+      .app { grid-template-columns: 1fr; }
     }
-    .item-card.selected { border: 2px solid var(--gold); }
-    .item-card img { width: 100%; height: 78px; object-fit: cover; border-radius: 8px; }
-    .item-card span { display: block; font-size: 0.72rem; margin-top: 4px; color: var(--muted); }
-    .del-btn {
-      position: absolute; top: 4px; left: 4px;
-      background: rgba(0,0,0,0.7); color: #fff; border: 0;
-      border-radius: 50%; width: 20px; height: 20px; font-size: 0.7rem; cursor: pointer;
-    }
-    .outfit-card {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      margin-top: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-    .bottom-nav {
-      position: fixed;
-      bottom: 12px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: calc(100% - 24px);
-      max-width: 520px;
-      background: rgba(36, 19, 26, 0.96);
+    .panel {
+      background: var(--card);
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 8px;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      backdrop-filter: blur(8px);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
-    .nav-btn {
-      background: transparent;
-      border: 0;
+    .stage {
+      position: relative;
+      width: 100%;
+      height: 470px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #eef0f5;
+      border: 1px solid var(--border);
+    }
+    .stage img {
+      position: absolute;
+      pointer-events: none;
+      object-fit: contain;
+      transform-origin: center center;
+      transition: transform 0.16s ease, opacity 0.16s ease;
+    }
+    #m-base { inset: 0; width: 100%; height: 100%; z-index: 1; }
+    #m-bottom { left: 50%; top: 56%; width: 58%; z-index: 2; }
+    #m-dress  { left: 50%; top: 27%; width: 66%; z-index: 3; }
+    #m-top    { left: 50%; top: 27%; width: 64%; z-index: 4; }
+    #m-shoes  { left: 50%; bottom: 4%; width: 44%; z-index: 5; }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      font-size: 13px;
+    }
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
       color: var(--muted);
-      font-size: 0.75rem;
-      padding: 8px 4px;
+    }
+    input[type="range"], select {
+      width: 100%;
+    }
+    .upload-box {
+      border: 2px dashed #9ca3af;
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+      cursor: pointer;
+      background: #fafafa;
+      font-size: 14px;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    button {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .closet-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+      gap: 10px;
+    }
+    .item-card {
+      border: 1px solid var(--border);
       border-radius: 12px;
+      padding: 8px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .item-card.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(17, 24, 39, 0.12);
+    }
+    .item-card img {
+      width: 100%;
+      height: 92px;
+      object-fit: contain;
+      background: #f8fafc;
+      border-radius: 8px;
       cursor: pointer;
     }
-    .nav-btn.active { background: var(--accent-soft); color: #fff; font-weight: 600; }
-    .hidden { display: none; }
+    .item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+    }
+    .item-row select {
+      font-size: 11px;
+      padding: 2px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+    .snapshots {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .snapshots img {
+      width: 72px;
+      height: 106px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .status {
+      font-size: 12px;
+      color: var(--muted);
+      min-height: 18px;
+    }
   </style>
 </head>
 <body>
   <div class="app">
-    <div class="header">
-      <div>
-        <h1>ركن المقاسات 👗</h1>
-        <p>دولابك وموديلك الخاص في بيتنا الصغير</p>
+    <!-- العمود الأيمن: الموديل + المقاسات والدوران -->
+    <div class="panel">
+      <div class="stage" id="stage">
+        <img id="m-base" src="assets/model-base.png" alt="الموديل" />
+        <img id="m-bottom" alt="سفلي" style="display:none;" />
+        <img id="m-dress"  alt="فستان" style="display:none;" />
+        <img id="m-top"    alt="علوي" style="display:none;" />
+        <img id="m-shoes"  alt="حذاء" style="display:none;" />
       </div>
-      <a href="index.html" class="tab" style="text-decoration:none;color:var(--gold)">↩ الصالون</a>
+
+      <div class="controls-grid">
+        <label>عرض الجسم (المقاس)
+          <input id="body-scale-x" type="range" min="0.8" max="1.25" step="0.02" value="1" />
+        </label>
+        <label>دوران الموديل
+          <input id="body-rotate" type="range" min="-25" max="25" step="1" value="0" />
+        </label>
+        <label>دمج الخلفية (multiply)
+          <select id="blend-mode">
+            <option value="normal">عادي (مفرغ)</option>
+            <option value="multiply">دمج (يشيل الأبيض)</option>
+          </select>
+        </label>
+        <label>إزاحة القطعة المختارة (Y)
+          <input id="slot-y" type="range" min="-50" max="50" step="2" value="0" />
+        </label>
+      </div>
+
+      <div class="actions">
+        <button class="primary" id="btn-snapshot" type="button">حفظ لقطة</button>
+        <button id="btn-download" type="button">تحميل PNG</button>
+        <button id="btn-clear" type="button">خلع الكل</button>
+        <button id="btn-ai-check" type="button">فحص Worker</button>
+      </div>
+      <div class="status" id="status-msg"></div>
+
+      <div>
+        <div style="font-size:13px;font-weight:600;margin-bottom:6px;">لقطات محفوظة</div>
+        <div class="snapshots" id="snapshots-bar"></div>
+      </div>
     </div>
 
-    <!-- قسم الموديل والمقاسات -->
-    <section id="sec-model" class="card">
-      <h2>الموديل الخاص بك <span id="sizePill" class="badge">المقاس: --</span></h2>
-      <div class="model-stage">
-        <div class="avatar-wrap">
-          <img id="avatarPreview" class="avatar-img" alt="الموديل" />
-        </div>
-        <div class="slider-row">
-          <span>يمين</span>
-          <input type="range" id="rotateSlider" min="-45" max="45" value="0" />
-          <span>شمال</span>
-        </div>
-        <div class="equipped-badges" id="equippedBadges"></div>
-      </div>
-
-      <div style="margin-top:12px" class="grid-3">
-        <div>
-          <label>الطول (سم)</label>
-          <input type="number" id="heightInput" placeholder="165" />
-        </div>
-        <div>
-          <label>الوزن (كجم)</label>
-          <input type="number" id="weightInput" placeholder="60" />
-        </div>
-        <div>
-          <label>شكل الجسم</label>
-          <select id="shapeInput">
-            <option value="ساعة رملية">ساعة رملية</option>
-            <option value="كمثرى">كمثرى</option>
-            <option value="مستقيم">مستقيم</option>
-            <option value="تفاحة">تفاحة</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="grid-2" style="margin-top:10px">
-        <label class="btn secondary" style="text-align:center;margin:0">
-          رفع صورتها للموديل
-          <input type="file" id="avatarUpload" accept="image/*" hidden />
-        </label>
-        <button class="btn gold" onclick="saveProfile()">حفظ المقاسات</button>
-      </div>
-    </section>
-
-    <!-- قسم الدولاب -->
-    <section id="sec-wardrobe" class="card">
-      <h2>دولابي وتنسيق الطقم</h2>
-      <div class="tabs" id="catTabs"></div>
-
-      <div class="grid-2" style="margin-top:10px">
-        <input type="text" id="itemName" placeholder="اسم القطعة (مثلاً: طرحة زيتوني)" />
-        <label class="btn secondary" style="text-align:center;margin:0">
-          إضافة صورة قطعة
-          <input type="file" id="itemUpload" accept="image/*" hidden />
-        </label>
-      </div>
-
-      <div class="items-grid" id="itemsGrid"></div>
-
-      <div class="grid-2" style="margin-top:12px">
-        <button class="btn" onclick="saveOutfit()">💖 حفظ في أطقم الخروج</button>
-        <button class="btn secondary" onclick="randomOutfit()">🎲 طقم عشوائي</button>
-      </div>
-    </section>
-
-    <!-- قسم أطقم الخروج المحفوظة -->
-    <section id="sec-outfits" class="card hidden">
-      <h2>أطقم الخروج المحفوظة</h2>
-      <div id="outfitsList"></div>
-    </section>
-
-    <!-- قسم شراء وقياس قطعة جديدة -->
-    <section id="sec-shop" class="card hidden">
-      <h2>تسوق وقياس قطعة جديدة 🛍️</h2>
-      <p style="font-size:0.82rem;color:var(--muted);margin:0 0 10px">
-        ارفعي صورة قطعة من بره أو من أونلاين وجربي تنسيقها مع القطع المختارة حالياً من دولابك.
-      </p>
-      <label class="btn secondary" style="text-align:center;display:block">
-        رفع صورة القطعة الجديدة
-        <input type="file" id="shopUpload" accept="image/*" hidden />
+    <!-- العمود الأيسر: رفع وتفريغ تلقائي + الدولاب -->
+    <div class="panel">
+      <label class="upload-box">
+        ارفع صور اللبس (جاكت، كوتش، بنطلون، فستان) — تتفرغ وتتحفظ تلقائياً
+        <input id="upload-items" type="file" accept="image/*" multiple hidden />
       </label>
-      <div id="shopPreview" style="margin-top:12px;text-align:center"></div>
-    </section>
+
+      <div class="closet-grid" id="closet-grid"></div>
+    </div>
   </div>
 
-  <!-- شريط تنقل سفلي -->
-  <nav class="bottom-nav">
-    <button class="nav-btn active" onclick="showTab('model', this)">👤 الموديل</button>
-    <button class="nav-btn" onclick="showTab('wardrobe', this)">👗 دولابي</button>
-    <button class="nav-btn" onclick="showTab('outfits', this)">💖 أطقمي</button>
-    <button class="nav-btn" onclick="showTab('shop', this)">🛍️ قياس جديد</button>
-  </nav>
-
   <script>
-    const categories = ['طرح', 'بلوزات', 'جاكيتات', 'بناطيل', 'كوتشي', 'إكسسوارات'];
-    let currentCat = 'طرح';
-    let state = JSON.parse(localStorage.getItem('little_home_wardrobe') || 'null') || {
-      profile: { height: 165, weight: 60, shape: 'ساعة رملية', avatar: '' },
-      items: [],
-      selected: {},
-      outfits: []
+    const TRYON_WORKER_URL = "https://little-home-tryon.maygmal677.workers.dev";
+    const CLOSET_KEY = "littleHome_closet_v2";
+    const SNAP_KEY = "littleHome_snapshots_v2";
+
+    const state = {
+      bodyScaleX: 1,
+      bodyRotate: 0,
+      blendMode: "normal",
+      activeSlot: "top",
+      outfit: { top: null, bottom: null, dress: null, shoes: null },
+      offsets: { top: 0, bottom: 0, dress: 0, shoes: 0 }
     };
 
-    const saveState = () => localStorage.setItem('little_home_wardrobe', JSON.stringify(state));
+    let closet = JSON.parse(localStorage.getItem(CLOSET_KEY) || "[]");
+    let snapshots = JSON.parse(localStorage.getItem(SNAP_KEY) || "[]");
 
-    function calcSize(h, w) {
-      if (!h || !w) return '--';
-      const bmi = w / ((h / 100) ** 2);
-      if (bmi < 19) return 'S';
-      if (bmi < 23) return 'M';
-      if (bmi < 27) return 'L';
-      return 'XL';
+    const setStatus = (msg) => {
+      document.getElementById("status-msg").textContent = msg;
+    };
+
+    function guessSlot(fileName = "", ratio = 1) {
+      const n = fileName.toLowerCase();
+      if (/shoe|sneaker|boot|heel|كوتش|حذاء|شوز/.test(n)) return "shoes";
+      if (/dress|abaya|gown|فستان|عباية/.test(n)) return "dress";
+      if (/pant|jean|trouser|skirt|short|بنطلون|جينز|جيبه/.test(n)) return "bottom";
+      return ratio > 1.25 ? "shoes" : "top";
     }
 
-    function renderProfile() {
-      document.getElementById('heightInput').value = state.profile.height || '';
-      document.getElementById('weightInput').value = state.profile.weight || '';
-      document.getElementById('shapeInput').value = state.profile.shape || 'ساعة رملية';
-      document.getElementById('sizePill').textContent = 'المقاس: ' + calcSize(state.profile.height, state.profile.weight);
-      const img = document.getElementById('avatarPreview');
-      img.src = state.profile.avatar || 'data:image/svg+xml;utf8,' + encodeURIComponent(
-        `<svg xmlns="http://www.w3.org/2000/svg" width="210" height="290" viewBox="0 0 210 290"><rect width="210" height="290" fill="#24131a"/><text x="50%" y="50%" fill="#c2a7b1" font-size="14" text-anchor="middle" font-family="sans-serif">ارفعي صورتها هنا</text></svg>`
-      );
-      renderEquipped();
-    }
+    async function autoCutoutToPng(file, tolerance = 28) {
+      const bitmap = await createImageBitmap(file);
+      const canvas = document.createElement("canvas");
+      canvas.width = bitmap.width;
+      canvas.height = bitmap.height;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(bitmap, 0, 0);
 
-    function saveProfile() {
-      state.profile.height = Number(document.getElementById('heightInput').value);
-      state.profile.weight = Number(document.getElementById('weightInput').value);
-      state.profile.shape = document.getElementById('shapeInput').value;
-      saveState();
-      renderProfile();
-      alert('تم حفظ المقاسات ✨');
-    }
+      const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const d = img.data;
+      const w = canvas.width, h = canvas.height;
+      const bgR = d[0], bgG = d[1], bgB = d[2];
 
-    document.getElementById('avatarUpload').addEventListener('change', e => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => { state.profile.avatar = reader.result; saveState(); renderProfile(); };
-      reader.readAsDataURL(file);
-    });
+      const isBg = (i) =>
+        Math.abs(d[i] - bgR) < tolerance &&
+        Math.abs(d[i + 1] - bgG) < tolerance &&
+        Math.abs(d[i + 2] - bgB) < tolerance;
 
-    document.getElementById('rotateSlider').addEventListener('input', e => {
-      document.getElementById('avatarPreview').style.transform = `rotateY(${e.target.value}deg)`;
-    });
+      const visited = new Uint8Array(w * h);
+      const queue = [];
+      for (let x = 0; x < w; x++) queue.push(x, (h - 1) * w + x);
+      for (let y = 0; y < h; y++) queue.push(y * w, y * w + (w - 1));
 
-    function renderTabs() {
-      const el = document.getElementById('catTabs');
-      el.innerHTML = categories.map(c =>
-        `<button class="tab ${c === currentCat ? 'active' : ''}" onclick="setCat('${c}')">${c}</button>`
-      ).join('');
-    }
-
-    function setCat(c) { currentCat = c; renderTabs(); renderItems(); }
-
-    document.getElementById('itemUpload').addEventListener('change', e => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const name = document.getElementById('itemName').value.trim() || `${currentCat} جديد`;
-      const reader = new FileReader();
-      reader.onload = () => {
-        state.items.push({ id: Date.now(), cat: currentCat, name, img: reader.result });
-        document.getElementById('itemName').value = '';
-        saveState();
-        renderItems();
-      };
-      reader.readAsDataURL(file);
-    });
-
-    function renderItems() {
-      const list = state.items.filter(i => i.cat === currentCat);
-      const grid = document.getElementById('itemsGrid');
-      if (!list.length) {
-        grid.innerHTML = `<p style="grid-column:1/-1;text-align:center;color:var(--muted);font-size:0.8rem">لا توجد قطع في قسم ${currentCat} بعد.</p>`;
-        return;
+      while (queue.length) {
+        const idx = queue.pop();
+        if (visited[idx]) continue;
+        visited[idx] = 1;
+        const p = idx * 4;
+        if (!isBg(p)) continue;
+        d[p + 3] = 0;
+        const x = idx % w, y = (idx / w) | 0;
+        if (x > 0) queue.push(idx - 1);
+        if (x < w - 1) queue.push(idx + 1);
+        if (y > 0) queue.push(idx - w);
+        if (y < h - 1) queue.push(idx + w);
       }
-      grid.innerHTML = list.map(i => `
-        <div class="item-card ${state.selected[i.cat] === i.id ? 'selected' : ''}" onclick="selectItem('${i.cat}', ${i.id})">
-          <button class="del-btn" onclick="event.stopPropagation();deleteItem(${i.id})">×</button>
-          <img src="${i.img}" alt="${i.name}" />
-          <span>${i.name}</span>
-        </div>
-      `).join('');
+
+      ctx.putImageData(img, 0, 0);
+      return { src: canvas.toDataURL("image/png"), ratio: w / h };
     }
 
-    function selectItem(cat, id) {
-      state.selected[cat] = state.selected[cat] === id ? null : id;
-      saveState();
-      renderItems();
-      renderEquipped();
+    function renderStage() {
+      const base = document.getElementById("m-base");
+      base.style.transform = `scale(${state.bodyScaleX}, 1) rotate(${state.bodyRotate}deg)`;
+
+      const map = {
+        bottom: { y: 56, baseTx: "translate(-50%,-45%)" },
+        dress:  { y: 27, baseTx: "translate(-50%,-22%)" },
+        top:    { y: 27, baseTx: "translate(-50%,-22%)" },
+        shoes:  { y: 0,  baseTx: "translateX(-50%)", bottom: true }
+      };
+
+      for (const [slot, cfg] of Object.entries(map)) {
+        const el = document.getElementById(`m-${slot}`);
+        const item = state.outfit[slot];
+        if (!item) {
+          el.style.display = "none";
+          continue;
+        }
+        el.src = item.src;
+        el.style.display = "block";
+        el.style.mixBlendMode = state.blendMode;
+        const dy = state.offsets[slot] || 0;
+        if (cfg.bottom) {
+          el.style.transform = `${cfg.baseTx} translateY(${dy}px) scale(${state.bodyScaleX}, 1) rotate(${state.bodyRotate}deg)`;
+        } else {
+          el.style.top = `${cfg.y}%`;
+          el.style.transform = `${cfg.baseTx} translateY(${dy}px) scale(${state.bodyScaleX}, 1) rotate(${state.bodyRotate}deg)`;
+        }
+      }
     }
 
-    function deleteItem(id) {
-      state.items = state.items.filter(i => i.id !== id);
-      saveState();
-      renderItems();
-      renderEquipped();
-    }
+    function renderCloset() {
+      const grid = document.getElementById("closet-grid");
+      grid.innerHTML = "";
+      closet.forEach((item) => {
+        const isWorn = state.outfit[item.slot]?.id === item.id;
+        const card = document.createElement("div");
+        card.className = `item-card ${isWorn ? "active" : ""}`;
 
-    function renderEquipped() {
-      const el = document.getElementById('equippedBadges');
-      const selectedItems = Object.values(state.selected)
-        .map(id => state.items.find(i => i.id === id))
-        .filter(Boolean);
-      el.innerHTML = selectedItems.length
-        ? selectedItems.map(i => `<span class="badge">${i.cat}: ${i.name}</span>`).join('')
-        : `<span style="font-size:0.76rem;color:var(--muted)">اختاري قطع من الدولاب لتجربة الطقم</span>`;
-    }
+        const img = document.createElement("img");
+        img.src = item.src;
+        img.alt = item.name;
+        img.onclick = () => {
+          if (item.slot === "dress") {
+            state.outfit.top = null;
+            state.outfit.bottom = null;
+          } else if (item.slot === "top" || item.slot === "bottom") {
+            state.outfit.dress = null;
+          }
+          state.outfit[item.slot] = isWorn ? null : item;
+          state.activeSlot = item.slot;
+          document.getElementById("slot-y").value = state.offsets[item.slot] || 0;
+          renderStage();
+          renderCloset();
+        };
 
-    function randomOutfit() {
-      state.selected = {};
-      categories.forEach(c => {
-        const list = state.items.filter(i => i.cat === c);
-        if (list.length) state.selected[c] = list[Math.floor(Math.random() * list.length)].id;
+        const row = document.createElement("div");
+        row.className = "item-row";
+
+        const select = document.createElement("select");
+        ["top", "bottom", "dress", "shoes"].forEach((s) => {
+          const opt = document.createElement("option");
+          opt.value = s;
+          opt.textContent = s;
+          if (item.slot === s) opt.selected = true;
+          select.appendChild(opt);
+        });
+        select.onchange = () => {
+          if (state.outfit[item.slot]?.id === item.id) state.outfit[item.slot] = null;
+          item.slot = select.value;
+          localStorage.setItem(CLOSET_KEY, JSON.stringify(closet));
+          renderStage();
+          renderCloset();
+        };
+
+        const del = document.createElement("button");
+        del.type = "button";
+        del.textContent = "×";
+        del.onclick = () => {
+          closet = closet.filter((x) => x.id !== item.id);
+          if (state.outfit[item.slot]?.id === item.id) state.outfit[item.slot] = null;
+          localStorage.setItem(CLOSET_KEY, JSON.stringify(closet));
+          renderStage();
+          renderCloset();
+        };
+
+        row.append(select, del);
+        card.append(img, row);
+        grid.appendChild(card);
       });
-      saveState();
-      renderItems();
-      renderEquipped();
     }
 
-    function saveOutfit() {
-      const chosen = Object.values(state.selected)
-        .map(id => state.items.find(i => i.id === id))
-        .filter(Boolean);
-      if (!chosen.length) return alert('اختاري قطعة واحدة على الأقل الأول!');
-      const name = prompt('اسم الطقم إيه؟ (مثلاً: خروجة بالليل)');
-      if (!name) return;
-      state.outfits.unshift({ id: Date.now(), name, items: chosen.map(i => `${i.cat}: ${i.name}`) });
-      saveState();
-      renderOutfits();
-      alert('تم حفظ الطقم في أطقمك 💖');
+    function renderSnapshots() {
+      const bar = document.getElementById("snapshots-bar");
+      bar.innerHTML = "";
+      snapshots.forEach((src) => {
+        const img = document.createElement("img");
+        img.src = src;
+        bar.appendChild(img);
+      });
     }
 
-    function renderOutfits() {
-      const el = document.getElementById('outfitsList');
-      if (!state.outfits.length) {
-        el.innerHTML = `<p style="color:var(--muted);font-size:0.82rem;text-align:center">لسه مفيش أطقم محفوظة.</p>`;
-        return;
+    async function buildCompositeCanvas() {
+      const canvas = document.createElement("canvas");
+      canvas.width = 640;
+      canvas.height = 900;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#eef0f5";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const load = (src) =>
+        new Promise((res) => {
+          const img = new Image();
+          img.crossOrigin = "anonymous";
+          img.onload = () => res(img);
+          img.onerror = () => res(null);
+          img.src = src;
+        });
+
+      const baseImg = await load(document.getElementById("m-base").src);
+      if (baseImg) {
+        ctx.save();
+        ctx.translate(canvas.width / 2, canvas.height / 2);
+        ctx.rotate((state.bodyRotate * Math.PI) / 180);
+        ctx.scale(state.bodyScaleX, 1);
+        ctx.drawImage(baseImg, -canvas.width / 2, -canvas.height / 2, canvas.width, canvas.height);
+        ctx.restore();
       }
-      el.innerHTML = state.outfits.map(o => `
-        <div class="outfit-card">
-          <div>
-            <strong>${o.name}</strong>
-            <div style="font-size:0.76rem;color:var(--muted);margin-top:4px">${o.items.join(' • ')}</div>
-          </div>
-          <button class="tab" onclick="deleteOutfit(${o.id})">حذف</button>
-        </div>
-      `).join('');
-    }
 
-    function deleteOutfit(id) {
-      state.outfits = state.outfits.filter(o => o.id !== id);
-      saveState();
-      renderOutfits();
-    }
-
-    document.getElementById('shopUpload').addEventListener('change', e => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const chosen = Object.values(state.selected)
-          .map(id => state.items.find(i => i.id === id))
-          .filter(Boolean)
-          .map(i => `<span class="badge">${i.cat}: ${i.name}</span>`).join('');
-        document.getElementById('shopPreview').innerHTML = `
-          <img src="${reader.result}" style="max-width:180px;border-radius:12px;border:1px solid var(--gold)" />
-          <div style="margin-top:8px;font-size:0.8rem;color:var(--muted)">مع القطع المختارة من الدولاب:</div>
-          <div class="equipped-badges">${chosen || '<span class="badge">لم تختاري قطع بعد</span>'}</div>
-        `;
+      const drawSlot = async (slot, yRatio, wRatio) => {
+        const item = state.outfit[slot];
+        if (!item) return;
+        const img = await load(item.src);
+        if (!img) return;
+        ctx.save();
+        ctx.globalCompositeOperation = state.blendMode === "multiply" ? "multiply" : "source-over";
+        const dy = (state.offsets[slot] || 0) * 2;
+        ctx.translate(canvas.width / 2, canvas.height * yRatio + dy);
+        ctx.rotate((state.bodyRotate * Math.PI) / 180);
+        const w = canvas.width * wRatio * state.bodyScaleX;
+        const h = (img.height / img.width) * w;
+        ctx.drawImage(img, -w / 2, -h / 2, w, h);
+        ctx.restore();
       };
-      reader.readAsDataURL(file);
+
+      await drawSlot("bottom", 0.62, 0.58);
+      await drawSlot("dress",  0.46, 0.64);
+      await drawSlot("top",    0.36, 0.62);
+      await drawSlot("shoes",  0.88, 0.44);
+
+      return canvas;
+    }
+
+    document.getElementById("upload-items").addEventListener("change", async (e) => {
+      const files = [...e.target.files];
+      if (!files.length) return;
+      setStatus("جاري تفريغ وحفظ الصور...");
+      for (const file of files) {
+        const { src, ratio } = await autoCutoutToPng(file);
+        const slot = guessSlot(file.name, ratio);
+        const item = { id: crypto.randomUUID(), name: file.name, slot, src };
+        closet.unshift(item);
+        if (slot === "dress") { state.outfit.top = null; state.outfit.bottom = null; }
+        if (slot === "top" || slot === "bottom") state.outfit.dress = null;
+        state.outfit[slot] = item;
+        state.activeSlot = slot;
+      }
+      closet = closet.slice(0, 35);
+      localStorage.setItem(CLOSET_KEY, JSON.stringify(closet));
+      renderCloset();
+      renderStage();
+      setStatus("تم التفريغ والتركيب تلقائياً.");
     });
 
-    function showTab(tab, btn) {
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      document.getElementById('sec-model').classList.toggle('hidden', tab !== 'model');
-      document.getElementById('sec-wardrobe').classList.toggle('hidden', tab !== 'wardrobe');
-      document.getElementById('sec-outfits').classList.toggle('hidden', tab !== 'outfits');
-      document.getElementById('sec-shop').classList.toggle('hidden', tab !== 'shop');
-    }
+    document.getElementById("body-scale-x").oninput = (e) => {
+      state.bodyScaleX = Number(e.target.value);
+      renderStage();
+    };
+    document.getElementById("body-rotate").oninput = (e) => {
+      state.bodyRotate = Number(e.target.value);
+      renderStage();
+    };
+    document.getElementById("blend-mode").onchange = (e) => {
+      state.blendMode = e.target.value;
+      renderStage();
+    };
+    document.getElementById("slot-y").oninput = (e) => {
+      state.offsets[state.activeSlot] = Number(e.target.value);
+      renderStage();
+    };
 
-    renderProfile();
-    renderTabs();
-    renderItems();
-    renderOutfits();
+    document.getElementById("btn-clear").onclick = () => {
+      state.outfit = { top: null, bottom: null, dress: null, shoes: null };
+      renderStage();
+      renderCloset();
+    };
+
+    document.getElementById("btn-snapshot").onclick = async () => {
+      const canvas = await buildCompositeCanvas();
+      snapshots.unshift(canvas.toDataURL("image/png"));
+      snapshots = snapshots.slice(0, 12);
+      localStorage.setItem(SNAP_KEY, JSON.stringify(snapshots));
+      renderSnapshots();
+      setStatus("تم حفظ لقطة الطقم.");
+    };
+
+    document.getElementById("btn-download").onclick = async () => {
+      const canvas = await buildCompositeCanvas();
+      const a = document.createElement("a");
+      a.href = canvas.toDataURL("image/png");
+      a.download = "little-home-outfit.png";
+      a.click();
+    };
+
+    document.getElementById("btn-ai-check").onclick = async () => {
+      setStatus("جاري فحص حالة Worker...");
+      try {
+        const res = await fetch(TRYON_WORKER_URL, { method: "POST", body: "{}" });
+        const data = await res.json().catch(() => ({}));
+        setStatus(`Worker (${res.status}): ${data.error || "متصل"}`);
+      } catch (err) {
+        setStatus("تعذر الوصول للـ Worker.");
+      }
+    };
+
+    renderCloset();
+    renderStage();
+    renderSnapshots();
   </script>
 </body>
 </html>
