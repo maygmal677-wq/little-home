@@ -210,9 +210,80 @@
       position: absolute; border: 2px solid #fff; box-shadow: 0 0 0 9999px rgba(0,0,0,0.45);
       cursor: move;
     }
+
+    /* قفل ركن المقاسات */
+    #fitting-lock {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: linear-gradient(135deg, #f6f7fb 0%, #eef2ff 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .lock-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 26px 22px;
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(17, 24, 39, 0.1);
+    }
+    .lock-badge {
+      display: inline-block;
+      background: #111827;
+      color: #fff;
+      font-size: 12px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .lock-title {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.5;
+      margin: 0 0 8px;
+    }
+    .lock-sub {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .lock-card input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 12px;
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+    .lock-msg {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #b91c1c;
+      min-height: 18px;
+    }
   </style>
 </head>
 <body>
+  <!-- شاشة قفل ركن المقاسات -->
+  <div id="fitting-lock">
+    <div class="lock-card">
+      <div class="lock-badge">ركن المقاسات</div>
+      <h1 class="lock-title">جاري الإنهاء يا بطتي.. الصبر لما أخلص امتحان الأربعاء ابعتي بوسة</h1>
+      <p class="lock-sub">الركن مقفول مؤقتاً لحين الانتهاء من التجهيز. اكتب الباسورد لو عايز تفتح.</p>
+      <input id="fitting-pass-input" type="password" placeholder="اكتب الباسورد" autocomplete="current-password" />
+      <button class="primary" id="fitting-unlock-btn" type="button" style="width:100%;padding:11px 14px;font-size:14px;">
+        دخول ركن المقاسات
+      </button>
+      <div class="lock-msg" id="fitting-lock-msg"></div>
+    </div>
+  </div>
+
   <div class="app">
     <div class="panel">
       <div class="stage" id="stage">
@@ -256,6 +327,7 @@
         <button class="primary" id="btn-snapshot" type="button">حفظ لقطة</button>
         <button id="btn-download" type="button">تحميل PNG</button>
         <button id="btn-clear" type="button">خلع الكل</button>
+        <button id="btn-lock-again" type="button">قفل الركن</button>
       </div>
       <div class="status" id="status-msg"></div>
 
@@ -385,7 +457,6 @@
       setStatus("تمت إضافة القطعة وتركيبها.");
     }
 
-    // سحب إطار القص
     const cropRect = document.getElementById("crop-rect");
     const cropBox = document.getElementById("crop-box");
     let dragStart = null;
@@ -648,6 +719,54 @@
       a.download = "little-home-outfit.png";
       a.click();
     };
+
+    // التحقق من باسورد ركن المقاسات (الافتراضي: mohamedrabie123456789@@#)
+    (function () {
+      const FITTING_PASS_HASH = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92";
+      const SESSION_KEY = "littleHome_fitting_unlocked_v1";
+
+      const lockEl = document.getElementById("fitting-lock");
+      const inputEl = document.getElementById("fitting-pass-input");
+      const btnEl = document.getElementById("fitting-unlock-btn");
+      const msgEl = document.getElementById("fitting-lock-msg");
+      const lockAgainBtn = document.getElementById("btn-lock-again");
+
+      async function sha256Hex(text) {
+        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+        return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+      }
+
+      if (sessionStorage.getItem(SESSION_KEY) === "1") {
+        lockEl.style.display = "none";
+      }
+
+      async function unlock() {
+        const val = (inputEl.value || "").trim();
+        if (!val) {
+          msgEl.textContent = "اكتب الباسورد الأول.";
+          return;
+        }
+        const hash = await sha256Hex(val);
+        if (hash === FITTING_PASS_HASH) {
+          sessionStorage.setItem(SESSION_KEY, "1");
+          lockEl.style.display = "none";
+          msgEl.textContent = "";
+        } else {
+          msgEl.textContent = "لسه جاري الإنهاء.. الباسورد غير صحيح.";
+        }
+      }
+
+      btnEl.addEventListener("click", unlock);
+      inputEl.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") unlock();
+      });
+      lockAgainBtn.addEventListener("click", () => {
+        sessionStorage.removeItem(SESSION_KEY);
+        inputEl.value = "";
+        msgEl.textContent = "";
+        lockEl.style.display = "flex";
+      });
+    })();
 
     syncControls();
     renderCloset();
