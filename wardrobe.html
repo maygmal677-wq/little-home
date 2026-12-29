@@ -6,68 +6,260 @@
   <title>بيتنا الصغير — الدولاب والتجربة</title>
   <style>
     :root {
-      --bg: #f6f7fb; --card: #ffffff; --text: #111827; --muted: #6b7280; --border: #e5e7eb; --accent: #111827;
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --accent: #111827;
     }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; background: var(--bg); color: var(--text); padding: 20px; }
-    .app { max-width: 1180px; margin: auto; display: grid; grid-template-columns: 380px 1fr; gap: 20px; }
-    @media (max-width: 900px) { .app { grid-template-columns: 1fr; } }
-    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
-    .stage {
-      position: relative; width: 100%; height: 520px; border-radius: 16px; overflow: hidden;
-      background: #eef0f5; border: 1px solid var(--border); touch-action: none;
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
     }
-    .stage img { position: absolute; object-fit: contain; transform-origin: center center; user-select: none; }
+    .app {
+      max-width: 1200px;
+      margin: auto;
+      display: grid;
+      grid-template-columns: 385px 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 900px) {
+      .app { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .stage {
+      position: relative;
+      width: 100%;
+      height: 520px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #eef0f5;
+      border: 1px solid var(--border);
+      touch-action: none;
+    }
+    .stage img {
+      position: absolute;
+      object-fit: contain;
+      transform-origin: center center;
+      user-select: none;
+    }
     #m-base     { left: 50%; top: 50%; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
     #m-socks    { z-index: 2; cursor: grab; }
     #m-bottom   { z-index: 3; cursor: grab; }
     #m-dress    { z-index: 4; cursor: grab; }
     #m-top      { z-index: 5; cursor: grab; }
     #m-jacket   { z-index: 6; cursor: grab; }
-    #m-necklace { z-index: 7; cursor: grab; }
-    #m-watch    { z-index: 8; cursor: grab; }
-    #m-shoes    { z-index: 9; cursor: grab; }
+    #m-arms     { left: 50%; top: 50%; width: 100%; height: 100%; z-index: 7; pointer-events: none; }
+    #m-necklace { z-index: 8; cursor: grab; }
+    #m-watch    { z-index: 9; cursor: grab; }
+    #m-shoes    { z-index: 10; cursor: grab; }
 
-    .controls-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; font-size: 13px; }
-    label { display: flex; flex-direction: column; gap: 4px; color: var(--muted); }
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      font-size: 13px;
+    }
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      color: var(--muted);
+    }
     input[type="range"], select, input[type="text"] { width: 100%; }
-    .upload-box { border: 2px dashed #9ca3af; border-radius: 14px; padding: 14px; text-align: center; cursor: pointer; background: #fafafa; font-size: 14px; }
+    .upload-box {
+      border: 2px dashed #9ca3af;
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+      cursor: pointer;
+      background: #fafafa;
+      font-size: 14px;
+    }
+    .quick-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .quick-links a {
+      color: var(--text);
+      background: #f3f4f6;
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+    }
     .actions { display: flex; flex-wrap: wrap; gap: 8px; }
-    button { border: 1px solid var(--border); background: #fff; color: var(--text); padding: 8px 12px; border-radius: 10px; cursor: pointer; font-size: 13px; }
-    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
-    button.active-tool { outline: 2px solid var(--accent); background: #eef2ff; }
+    button {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    button.active-tool {
+      outline: 2px solid var(--accent);
+      background: #eef2ff;
+    }
     .section-title { font-size: 14px; font-weight: 700; margin: 4px 0 0; }
-    .closet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 10px; }
-    .item-card { border: 1px solid var(--border); border-radius: 12px; padding: 8px; background: #fff; display: flex; flex-direction: column; gap: 6px; }
-    .item-card.active { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(17, 24, 39, 0.12); }
-    .item-card img { width: 100%; height: 92px; object-fit: contain; background: #f8fafc; border-radius: 8px; cursor: pointer; }
+    .closet-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+      gap: 10px;
+    }
+    .item-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .item-card.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(17, 24, 39, 0.12);
+    }
+    .item-card img {
+      width: 100%;
+      height: 92px;
+      object-fit: contain;
+      background: #f8fafc;
+      border-radius: 8px;
+      cursor: pointer;
+    }
     .item-row { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
     .item-row select { font-size: 11px; padding: 2px; border-radius: 6px; border: 1px solid var(--border); }
+    .saved-outfits {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+      gap: 10px;
+    }
+    .outfit-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+      background: #fafafa;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .outfit-card img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      border-radius: 8px;
+      background: #eef0f5;
+      border: 1px solid var(--border);
+    }
+    .outfit-name { font-size: 13px; font-weight: 600; word-break: break-word; }
+    .snapshots { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+    .snapshots img {
+      width: 72px; height: 106px; object-fit: cover;
+      border-radius: 8px; border: 1px solid var(--border); flex-shrink: 0;
+    }
     .status { font-size: 12px; color: var(--muted); min-height: 18px; }
+    .save-outfit-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .save-outfit-row input {
+      flex: 1; min-width: 180px; padding: 8px 10px;
+      border: 1px solid var(--border); border-radius: 10px; font-size: 13px;
+    }
 
-    .crop-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.65); display: none; align-items: center; justify-content: center; z-index: 999; padding: 16px; }
+    .crop-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.65);
+      display: none; align-items: center; justify-content: center; z-index: 999; padding: 16px;
+    }
     .crop-backdrop.open { display: flex; }
-    .crop-modal { background: #fff; border-radius: 16px; padding: 16px; max-width: 600px; width: 100%; display: flex; flex-direction: column; gap: 12px; }
+    .crop-modal {
+      background: #fff; border-radius: 16px; padding: 16px; max-width: 640px; width: 100%;
+      display: flex; flex-direction: column; gap: 12px;
+    }
     .edit-canvas-wrap {
-      position: relative; width: 100%; height: 340px; border-radius: 12px; overflow: hidden;
-      background: linear-gradient(45deg, #d1d5db 25%, transparent 25%), linear-gradient(-45deg, #d1d5db 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #d1d5db 75%), linear-gradient(-45deg, transparent 75%, #d1d5db 75%);
-      background-size: 18px 18px; background-position: 0 0, 0 9px, 9px -9px, -9px 0;
-      display: flex; align-items: center; justify-content: center; touch-action: none;
+      position: relative; width: 100%; height: 340px;
+      background:
+        linear-gradient(45deg, #d1d5db 25%, transparent 25%),
+        linear-gradient(-45deg, #d1d5db 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #d1d5db 75%),
+        linear-gradient(-45deg, transparent 75%, #d1d5db 75%);
+      background-size: 18px 18px;
+      background-position: 0 0, 0 9px, 9px -9px, -9px 0;
+      border-radius: 12px; overflow: hidden; user-select: none; touch-action: none;
+      display: flex; align-items: center; justify-content: center;
     }
     #edit-canvas { max-width: 100%; max-height: 100%; display: block; cursor: crosshair; }
+    .crop-rect {
+      position: absolute; border: 2px dashed #fff;
+      box-shadow: 0 0 0 9999px rgba(0,0,0,0.45);
+      cursor: move; display: none;
+    }
+    .crop-rect.active { display: block; }
     .tool-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 12px; }
+
+    #fitting-lock {
+      position: fixed; inset: 0; z-index: 9999;
+      background: linear-gradient(135deg, #f6f7fb 0%, #eef2ff 100%);
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .lock-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 22px;
+      padding: 26px 22px; max-width: 400px; width: 100%; text-align: center;
+      box-shadow: 0 18px 40px rgba(17, 24, 39, 0.1);
+    }
+    .lock-badge { display: inline-block; background: #111827; color: #fff; font-size: 12px; padding: 4px 12px; border-radius: 999px; margin-bottom: 12px; }
+    .lock-title { font-size: 20px; font-weight: 800; line-height: 1.5; margin: 0 0 8px; }
+    .lock-sub { margin: 0 0 16px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+    .lock-card input { width: 100%; padding: 11px 12px; border: 1px solid #d1d5db; border-radius: 12px; font-size: 14px; margin-bottom: 10px; }
+    .lock-msg { margin-top: 10px; font-size: 12px; color: #b91c1c; min-height: 18px; }
   </style>
 </head>
 <body>
+  <div id="fitting-lock">
+    <div class="lock-card">
+      <div class="lock-badge">ركن المقاسات</div>
+      <h1 class="lock-title">جاري الإنهاء يا بطتي.. الصبر لما أخلص امتحان الأربعاء ابعتي بوسة</h1>
+      <p class="lock-sub">الركن مقفول مؤقتاً لحين الانتهاء من التجهيز. اكتب الباسورد لو عايز تفتح.</p>
+      <input id="fitting-pass-input" type="password" placeholder="اكتب الباسورد" autocomplete="current-password" />
+      <button class="primary" id="fitting-unlock-btn" type="button" style="width:100%;padding:11px 14px;font-size:14px;">
+        دخول ركن المقاسات
+      </button>
+      <div class="lock-msg" id="fitting-lock-msg"></div>
+    </div>
+  </div>
+
   <div class="app">
     <div class="panel">
       <div class="stage" id="stage">
-        <img id="m-base"     src="avatar.png" alt="الموديل" />
+        <img id="m-base"     src="avatar.png" alt="الموديل" crossorigin="anonymous" />
         <img id="m-socks"    alt="شراب" style="display:none;" />
         <img id="m-bottom"   alt="سفلي" style="display:none;" />
         <img id="m-dress"    alt="فستان" style="display:none;" />
         <img id="m-top"      alt="علوي" style="display:none;" />
         <img id="m-jacket"   alt="جاكيت" style="display:none;" />
+        <img id="m-arms"     src="arms.png" alt="أذرع" style="display:none;" crossorigin="anonymous" />
         <img id="m-necklace" alt="سلسلة" style="display:none;" />
         <img id="m-watch"    alt="ساعة" style="display:none;" />
         <img id="m-shoes"    alt="حذاء" style="display:none;" />
@@ -77,11 +269,11 @@
         <label>نوع القطعة للتحكم
           <select id="control-slot">
             <option value="jacket">جاكيت</option>
-            <option value="top">علوي</option>
-            <option value="bottom">سفلي</option>
+            <option value="top">علوي (تيشيرت)</option>
+            <option value="bottom">سفلي (بنطلون)</option>
             <option value="dress">فستان</option>
             <option value="socks">شراب</option>
-            <option value="shoes">حذاء</option>
+            <option value="shoes">حذاء / كوتشي</option>
             <option value="watch">ساعة</option>
             <option value="necklace">سلسلة</option>
           </select>
@@ -95,10 +287,21 @@
         <label>إزاحة رأسية (Y)
           <input id="slot-y" type="range" min="-180" max="180" step="2" value="0" />
         </label>
-        <label>عرض الموديل
+        <label>عرض الجسم (المقاس)
           <input id="body-scale-x" type="range" min="0.8" max="1.25" step="0.02" value="1" />
         </label>
-        <label>حواف ناعمة
+        <label>دوران الموديل
+          <input id="body-rotate" type="range" min="-25" max="25" step="1" value="0" />
+        </label>
+        <label>مقاس سريع (S / M / L / XL)
+          <select id="size-preset">
+            <option value="S">S (صغير)</option>
+            <option value="M" selected>M (متوسط)</option>
+            <option value="L">L (كبير)</option>
+            <option value="XL">XL (أكبر)</option>
+          </select>
+        </label>
+        <label>حواف ناعمة للقطعة
           <select id="soft-edge">
             <option value="none" selected>بدون (موصى به للمفرغ)</option>
             <option value="soft">تدرج ناعم</option>
@@ -107,36 +310,76 @@
       </div>
 
       <div class="actions">
-        <button class="primary" id="btn-download" type="button">تحميل PNG</button>
+        <button class="primary" id="btn-snapshot" type="button">حفظ لقطة</button>
+        <button id="btn-download" type="button">تحميل PNG</button>
         <button id="btn-clear" type="button">خلع الكل</button>
+        <button id="btn-lock-again" type="button">قفل الركن</button>
       </div>
       <div class="status" id="status-msg">اسحب القطعة مباشرة على الموديل بالماوس أو اللمس.</div>
+
+      <div>
+        <div class="section-title" style="margin-bottom:6px;">لقطات محفوظة</div>
+        <div class="snapshots" id="snapshots-bar"></div>
+      </div>
     </div>
 
     <div class="panel">
       <label class="upload-box">
-        ارفع صورة قطعة — هيفتحلك تفريغ AI مجاني + ممحاة (لشيل الراس والشعر)
+        ارفع صورة قطعة — تفريغ AI مجاني + تنظيف حواف بيضا + قص شفافيات + ممحاة
         <input id="upload-items" type="file" accept="image/*" hidden />
       </label>
-      <div class="section-title">القطع في الدولاب</div>
+
+      <div class="quick-links">
+        <span>تفريغ خارجي سريع:</span>
+        <a href="https://www.remove.bg/" target="_blank" rel="noopener">Remove.bg</a>
+        <a href="https://www.photoroom.com/tools/background-remover" target="_blank" rel="noopener">PhotoRoom</a>
+        <a href="https://pixlr.com/remove-background/" target="_blank" rel="noopener">Pixlr</a>
+      </div>
+
+      <div class="save-outfit-row">
+        <input id="outfit-name" type="text" placeholder="اسم الطقم (مثلاً: خروجة الشتاء)" />
+        <button class="primary" id="btn-save-outfit" type="button">حفظ الطقم كامل في الدولاب</button>
+      </div>
+
+      <div class="section-title">الأطقم المحفوظة</div>
+      <div class="saved-outfits" id="saved-outfits-grid"></div>
+
+      <div class="section-title">القطع المفردة في الدولاب</div>
       <div class="closet-grid" id="closet-grid"></div>
     </div>
   </div>
 
   <div class="crop-backdrop" id="crop-backdrop">
     <div class="crop-modal">
-      <div style="font-weight:700;">تجهيز وتفريغ القطعة</div>
+      <div style="font-weight:700;">تجهيز وتنظيف القطعة قبل التركيب</div>
       <div class="tool-row">
-        <button class="primary" id="btn-ai-bg" type="button">تفريغ AI تلقائي (مجاني)</button>
+        <button class="primary" id="btn-ai-bg" type="button">تفريغ AI مجاني</button>
+        <button id="btn-clean-halo" type="button">تنظيف حواف بيضا</button>
+        <button id="btn-trim" type="button">قص الزوائد الشفافة</button>
         <button id="tool-erase" class="active-tool" type="button">ممحاة</button>
+        <button id="tool-crop" type="button">إطار قص</button>
         <button id="btn-paste-img" type="button">لصق مفرغ (Ctrl+V)</button>
         <label style="flex-direction:row;align-items:center;gap:6px;">
           سمك الممحاة
-          <input id="eraser-size" type="range" min="8" max="70" value="28" style="width:90px;" />
+          <input id="eraser-size" type="range" min="8" max="70" value="28" style="width:85px;" />
+        </label>
+        <label style="flex-direction:row;align-items:center;gap:6px;">
+          الفئة
+          <select id="edit-slot-select" style="width:auto;">
+            <option value="jacket">jacket</option>
+            <option value="top">top</option>
+            <option value="bottom">bottom</option>
+            <option value="dress">dress</option>
+            <option value="socks">socks</option>
+            <option value="shoes">shoes</option>
+            <option value="watch">watch</option>
+            <option value="necklace">necklace</option>
+          </select>
         </label>
       </div>
-      <div class="edit-canvas-wrap">
+      <div class="edit-canvas-wrap" id="edit-wrap">
         <canvas id="edit-canvas"></canvas>
+        <div class="crop-rect" id="crop-rect" style="left:15%;top:15%;width:70%;height:70%;"></div>
       </div>
       <div class="status" id="edit-status"></div>
       <div class="actions">
@@ -147,8 +390,12 @@
   </div>
 
   <script type="module">
+    const CLOSET_KEY = "littleHome_closet_v8";
+    const SNAP_KEY = "littleHome_snapshots_v8";
+    const OUTFITS_KEY = "littleHome_saved_outfits_v8";
+
     const SLOTS = ["socks", "bottom", "dress", "top", "jacket", "necklace", "watch", "shoes"];
-    const SLOT_DEFAULTS = {
+    const SLOT_CONFIG = {
       socks:    { left: 0.50, top: 0.81, width: 0.42 },
       bottom:   { left: 0.50, top: 0.63, width: 0.58 },
       dress:    { left: 0.50, top: 0.50, width: 0.66 },
@@ -158,41 +405,87 @@
       watch:    { left: 0.68, top: 0.52, width: 0.13 },
       shoes:    { left: 0.50, top: 0.89, width: 0.46 }
     };
+    const SIZE_PRESETS = { S: 0.9, M: 1, L: 1.1, XL: 1.2 };
+    const emptySlotMap = (val) => Object.fromEntries(SLOTS.map((s) => [s, val]));
 
     const state = {
-      bodyScaleX: 1, softEdge: "none", activeSlot: "jacket",
-      outfit: Object.fromEntries(SLOTS.map(s => [s, null])),
-      posX: Object.fromEntries(SLOTS.map(s => [s, 0])),
-      posY: Object.fromEntries(SLOTS.map(s => [s, 0])),
-      scales: Object.fromEntries(SLOTS.map(s => [s, 1]))
+      bodyScaleX: 1,
+      bodyRotate: 0,
+      softEdge: "none",
+      activeSlot: "jacket",
+      outfit: emptySlotMap(null),
+      posX: emptySlotMap(0),
+      posY: emptySlotMap(0),
+      scales: emptySlotMap(1)
     };
 
-    let closet = [];
+    let closet = JSON.parse(localStorage.getItem(CLOSET_KEY) || "[]");
+    let snapshots = JSON.parse(localStorage.getItem(SNAP_KEY) || "[]");
+    let savedOutfits = JSON.parse(localStorage.getItem(OUTFITS_KEY) || "[]");
+
     let pendingName = "item.png";
+    let activeTool = "erase";
     const editCanvas = document.getElementById("edit-canvas");
     const editCtx = editCanvas.getContext("2d");
+
     const setStatus = (t) => (document.getElementById("status-msg").textContent = t);
     const setEditStatus = (t) => (document.getElementById("edit-status").textContent = t);
 
+    function guessSlot(name = "") {
+      const n = name.toLowerCase();
+      if (/shoe|sneaker|boot|heel|كوتش|حذاء|شوز/.test(n)) return "shoes";
+      if (/sock|شراب|جورب/.test(n)) return "socks";
+      if (/jacket|coat|hoodie|جاكيت|جواكت|هودي/.test(n)) return "jacket";
+      if (/watch|ساعة/.test(n)) return "watch";
+      if (/necklace|chain|سلسلة|عقد/.test(n)) return "necklace";
+      if (/dress|abaya|gown|فستان|عباية/.test(n)) return "dress";
+      if (/pant|jean|trouser|skirt|short|بنطلون|جينز|جيبه/.test(n)) return "bottom";
+      return "top";
+    }
+
+    function closestSizePreset(scale) {
+      let best = "M", diff = Infinity;
+      for (const [k, v] of Object.entries(SIZE_PRESETS)) {
+        const d = Math.abs(v - scale);
+        if (d < diff) { diff = d; best = k; }
+      }
+      return best;
+    }
+
     function syncControls() {
       const s = state.activeSlot;
+      const sc = state.scales[s] ?? 1;
       document.getElementById("control-slot").value = s;
-      document.getElementById("slot-scale").value = state.scales[s] ?? 1;
+      document.getElementById("slot-scale").value = sc;
       document.getElementById("slot-x").value = state.posX[s] ?? 0;
       document.getElementById("slot-y").value = state.posY[s] ?? 0;
       document.getElementById("body-scale-x").value = state.bodyScaleX;
+      document.getElementById("body-rotate").value = state.bodyRotate;
       document.getElementById("soft-edge").value = state.softEdge;
+      document.getElementById("size-preset").value = closestSizePreset(sc);
+    }
+
+    function syncArmsLayer() {
+      const arms = document.getElementById("m-arms");
+      if (!arms || !arms.complete || !arms.naturalWidth) {
+        if (arms) arms.style.display = "none";
+        return;
+      }
+      const hasGarment = Boolean(state.outfit.jacket || state.outfit.top || state.outfit.dress);
+      arms.style.display = hasGarment ? "block" : "none";
+      arms.style.transform = `translate(-50%, -50%) scale(${state.bodyScaleX}, 1) rotate(${state.bodyRotate}deg)`;
     }
 
     function renderStage() {
       const base = document.getElementById("m-base");
-      base.style.transform = `translate(-50%, -50%) scale(${state.bodyScaleX}, 1)`;
+      base.style.transform = `translate(-50%, -50%) scale(${state.bodyScaleX}, 1) rotate(${state.bodyRotate}deg)`;
 
       for (const slot of SLOTS) {
+        const cfg = SLOT_CONFIG[slot];
         const el = document.getElementById(`m-${slot}`);
         const item = state.outfit[slot];
         if (!item) { el.style.display = "none"; continue; }
-        const cfg = SLOT_DEFAULTS[slot];
+
         const sc = state.scales[slot] ?? 1;
         const x = state.posX[slot] ?? 0;
         const y = state.posY[slot] ?? 0;
@@ -202,10 +495,27 @@
         el.style.left = `${cfg.left * 100}%`;
         el.style.top = `${cfg.top * 100}%`;
         el.style.width = `${cfg.width * 100}%`;
+        el.style.filter = "drop-shadow(0 8px 14px rgba(0, 0, 0, 0.22))";
         el.style.maskImage = state.softEdge === "soft" ? "radial-gradient(ellipse at center, #000 65%, transparent 98%)" : "none";
         el.style.webkitMaskImage = el.style.maskImage;
         el.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) scale(${sc})`;
       }
+      syncArmsLayer();
+    }
+
+    function applySlotConflictRules(slot) {
+      if (slot === "dress") { state.outfit.top = null; state.outfit.bottom = null; state.outfit.jacket = null; }
+      else if (slot === "top" || slot === "bottom" || slot === "jacket") { state.outfit.dress = null; }
+    }
+
+    function autoFitToGarment(slot, imgEl) {
+      if (!imgEl?.naturalWidth || !imgEl?.naturalHeight) return;
+      const ratio = imgEl.naturalWidth / imgEl.naturalHeight;
+      if (slot === "jacket" || slot === "top") {
+        state.bodyScaleX = Math.max(0.88, Math.min(1.18, Number((ratio * 0.95).toFixed(2))));
+        state.scales[slot] = 1.05;
+      }
+      syncControls();
     }
 
     function renderCloset() {
@@ -218,26 +528,46 @@
         const img = document.createElement("img");
         img.src = item.src;
         img.onclick = () => {
-          state.outfit[item.slot] = worn ? null : item;
-          state.activeSlot = item.slot;
+          if (worn) {
+            state.outfit[item.slot] = null;
+          } else {
+            applySlotConflictRules(item.slot);
+            state.outfit[item.slot] = item;
+            state.activeSlot = item.slot;
+            autoFitToGarment(item.slot, img);
+          }
           syncControls(); renderStage(); renderCloset();
         };
         const row = document.createElement("div");
         row.className = "item-row";
         const sel = document.createElement("select");
-        SLOTS.forEach(s => { const o = document.createElement("option"); o.value = s; o.textContent = s; if (item.slot === s) o.selected = true; sel.appendChild(o); });
+        SLOTS.forEach((s) => {
+          const o = document.createElement("option");
+          o.value = s; o.textContent = s;
+          if (item.slot === s) o.selected = true;
+          sel.appendChild(o);
+        });
         sel.onchange = () => {
           if (state.outfit[item.slot]?.id === item.id) state.outfit[item.slot] = null;
           item.slot = sel.value;
+          localStorage.setItem(CLOSET_KEY, JSON.stringify(closet));
           renderStage(); renderCloset();
         };
-        row.appendChild(sel);
+        const del = document.createElement("button");
+        del.type = "button"; del.textContent = "×";
+        del.onclick = () => {
+          closet = closet.filter((x) => x.id !== item.id);
+          if (state.outfit[item.slot]?.id === item.id) state.outfit[item.slot] = null;
+          localStorage.setItem(CLOSET_KEY, JSON.stringify(closet));
+          renderStage(); renderCloset();
+        };
+        row.append(sel, del);
         card.append(img, row);
         grid.appendChild(card);
       });
     }
 
-    // سحب القطعة مباشرة داخل المسرح
+    // سحب القطعة مباشرة على المسرح
     let dragSlot = null;
     SLOTS.forEach((slot) => {
       const el = document.getElementById(`m-${slot}`);
@@ -257,18 +587,79 @@
       el.addEventListener("pointerup", () => { dragSlot = null; });
     });
 
+    // أدوات التحرير والتفريغ
+    const cropRect = document.getElementById("crop-rect");
+    const editWrap = document.getElementById("edit-wrap");
+
+    function setTool(tool) {
+      activeTool = tool;
+      document.getElementById("tool-erase").classList.toggle("active-tool", tool === "erase");
+      document.getElementById("tool-crop").classList.toggle("active-tool", tool === "crop");
+      cropRect.classList.toggle("active", tool === "crop");
+    }
+    document.getElementById("tool-erase").onclick = () => setTool("erase");
+    document.getElementById("tool-crop").onclick = () => setTool("crop");
+
+    function trimTransparentCanvas() {
+      const w = editCanvas.width, h = editCanvas.height;
+      const data = editCtx.getImageData(0, 0, w, h).data;
+      let minX = w, minY = h, maxX = -1, maxY = -1;
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          if (data[(y * w + x) * 4 + 3] > 12) {
+            if (x < minX) minX = x;
+            if (y < minY) minY = y;
+            if (x > maxX) maxX = x;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+      if (maxX <= minX || maxY <= minY) return;
+      const pad = 8;
+      minX = Math.max(0, minX - pad); minY = Math.max(0, minY - pad);
+      maxX = Math.min(w - 1, maxX + pad); maxY = Math.min(h - 1, maxY + pad);
+      const out = document.createElement("canvas");
+      out.width = maxX - minX + 1; out.height = maxY - minY + 1;
+      out.getContext("2d").drawImage(editCanvas, minX, minY, out.width, out.height, 0, 0, out.width, out.height);
+      editCanvas.width = out.width; editCanvas.height = out.height;
+      editCtx.clearRect(0, 0, out.width, out.height);
+      editCtx.drawImage(out, 0, 0);
+    }
+
+    document.getElementById("btn-trim").onclick = () => {
+      trimTransparentCanvas();
+      setEditStatus("تم قص الزوائد الشفافة وتمركز القطعة.");
+    };
+
+    document.getElementById("btn-clean-halo").onclick = () => {
+      const w = editCanvas.width, h = editCanvas.height;
+      const imgData = editCtx.getImageData(0, 0, w, h);
+      const d = imgData.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const a = d[i + 3];
+        if (a === 0) continue;
+        const brightness = (d[i] + d[i + 1] + d[i + 2]) / 3;
+        if (brightness > 215 && a < 245) d[i + 3] = 0;
+        else if (brightness > 235 && a < 255) d[i + 3] = Math.round(a * 0.25);
+      }
+      editCtx.putImageData(imgData, 0, 0);
+      setEditStatus("تم تنظيف الحواف البيضا والهالة.");
+    };
+
     async function loadBlobToEditor(blob, name) {
       pendingName = name;
+      document.getElementById("edit-slot-select").value = guessSlot(name);
       const url = URL.createObjectURL(blob);
       const img = new Image();
       img.onload = () => {
         const maxSide = 640;
         const k = Math.min(1, maxSide / Math.max(img.width, img.height));
-        editCanvas.width = Math.round(img.width * k);
-        editCanvas.height = Math.round(img.height * k);
+        editCanvas.width = Math.max(120, Math.round(img.width * k));
+        editCanvas.height = Math.max(120, Math.round(img.height * k));
         editCtx.clearRect(0, 0, editCanvas.width, editCanvas.height);
         editCtx.drawImage(img, 0, 0, editCanvas.width, editCanvas.height);
         URL.revokeObjectURL(url);
+        setTool("erase");
         setEditStatus("");
         document.getElementById("crop-backdrop").classList.add("open");
       };
@@ -282,83 +673,214 @@
     });
 
     document.addEventListener("paste", (e) => {
-      const item = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith("image/"));
+      const item = [...(e.clipboardData?.items || [])].find((i) => i.type.startsWith("image/"));
       if (item) { e.preventDefault(); loadBlobToEditor(item.getAsFile(), "pasted.png"); }
     });
     document.getElementById("btn-paste-img").onclick = async () => {
       try {
         const items = await navigator.clipboard.read();
         for (const it of items) {
-          const t = it.types.find(x => x.startsWith("image/"));
+          const t = it.types.find((x) => x.startsWith("image/"));
           if (t) { await loadBlobToEditor(await it.getType(t), "clipboard.png"); return; }
         }
         setEditStatus("مفيش صورة في الحافظة.");
       } catch { setEditStatus("استخدم Ctrl+V للصق الصورة."); }
     };
 
-    // تفريغ AI مجاني في المتصفح
     document.getElementById("btn-ai-bg").onclick = async () => {
       try {
-        setEditStatus("جاري تحميل نموذج التفريغ المجاني لأول مرة...");
+        setEditStatus("جاري تحميل نموذج التفريغ المجاني...");
         const { removeBackground } = await import("https://esm.sh/@imgly/background-removal@1.5.5");
-        setEditStatus("جاري فصل الجاكيت عن الخلفية...");
+        setEditStatus("جاري فصل القطعة...");
         const blob = await new Promise((res) => editCanvas.toBlob(res, "image/png"));
         const outBlob = await removeBackground(blob);
         await loadBlobToEditor(outBlob, pendingName.replace(/\.\w+$/, "") + "-cut.png");
-        setEditStatus("تم التفريغ! امسح أي بقايا شعر/رقبة بالممحاة لو محتاج.");
+        trimTransparentCanvas();
+        setEditStatus("تم التفريغ والقص! امسح أي بقايا بالممحاة ثم اضغط تركيب.");
       } catch {
-        setEditStatus("تعذر تشغيل التفريغ التلقائي هنا؛ استخدم الممحاة أو Ctrl+V لصورة مفرغة.");
+        setEditStatus("تعذر تشغيل التفريغ التلقائي هنا؛ استخدم الممحاة أو لصق صورة مفرغة.");
       }
     };
 
-    // ممحاة
     let erasing = false;
     const pt = (e) => {
       const r = editCanvas.getBoundingClientRect();
       return { x: ((e.clientX - r.left) / r.width) * editCanvas.width, y: ((e.clientY - r.top) / r.height) * editCanvas.height };
     };
-    editCanvas.addEventListener("pointerdown", (e) => { erasing = true; editCanvas.setPointerCapture(e.pointerId); const p = pt(e); editCtx.save(); editCtx.globalCompositeOperation = "destination-out"; editCtx.beginPath(); editCtx.arc(p.x, p.y, Number(document.getElementById("eraser-size").value) / 2, 0, Math.PI * 2); editCtx.fill(); editCtx.restore(); });
-    editCanvas.addEventListener("pointermove", (e) => { if (!erasing) return; const p = pt(e); editCtx.save(); editCtx.globalCompositeOperation = "destination-out"; editCtx.beginPath(); editCtx.arc(p.x, p.y, Number(document.getElementById("eraser-size").value) / 2, 0, Math.PI * 2); editCtx.fill(); editCtx.restore(); });
+    function eraseAt(e) {
+      const p = pt(e);
+      editCtx.save();
+      editCtx.globalCompositeOperation = "destination-out";
+      editCtx.beginPath();
+      editCtx.arc(p.x, p.y, Number(document.getElementById("eraser-size").value) / 2, 0, Math.PI * 2);
+      editCtx.fill();
+      editCtx.restore();
+    }
+    editCanvas.addEventListener("pointerdown", (e) => { if (activeTool !== "erase") return; erasing = true; editCanvas.setPointerCapture(e.pointerId); eraseAt(e); });
+    editCanvas.addEventListener("pointermove", (e) => { if (!erasing || activeTool !== "erase") return; eraseAt(e); });
     editCanvas.addEventListener("pointerup", () => { erasing = false; });
 
+    let dragRect = null;
+    cropRect.addEventListener("pointerdown", (e) => {
+      cropRect.setPointerCapture(e.pointerId);
+      dragRect = { x: e.clientX - cropRect.offsetLeft, y: e.clientY - cropRect.offsetTop };
+    });
+    cropRect.addEventListener("pointermove", (e) => {
+      if (!dragRect) return;
+      const maxX = editWrap.clientWidth - cropRect.offsetWidth;
+      const maxY = editWrap.clientHeight - cropRect.offsetHeight;
+      cropRect.style.left = `${Math.max(0, Math.min(maxX, e.clientX - dragRect.x))}px`;
+      cropRect.style.top = `${Math.max(0, Math.min(maxY, e.clientY - dragRect.y))}px`;
+    });
+    cropRect.addEventListener("pointerup", () => (dragRect = null));
+
     document.getElementById("crop-confirm").onclick = () => {
-      const item = { id: crypto.randomUUID(), name: pendingName, slot: "jacket", src: editCanvas.toDataURL("image/png") };
+      let outCanvas = editCanvas;
+      if (activeTool === "crop") {
+        const rect = editCanvas.getBoundingClientRect();
+        const cRect = cropRect.getBoundingClientRect();
+        const sx = Math.max(0, ((cRect.left - rect.left) / rect.width) * editCanvas.width);
+        const sy = Math.max(0, ((cRect.top - rect.top) / rect.height) * editCanvas.height);
+        const sw = Math.max(40, (cRect.width / rect.width) * editCanvas.width);
+        const sh = Math.max(40, (cRect.height / rect.height) * editCanvas.height);
+        outCanvas = document.createElement("canvas");
+        outCanvas.width = Math.round(sw); outCanvas.height = Math.round(sh);
+        outCanvas.getContext("2d").drawImage(editCanvas, sx, sy, sw, sh, 0, 0, outCanvas.width, outCanvas.height);
+      }
+
+      const slot = document.getElementById("edit-slot-select").value;
+      const src = outCanvas.toDataURL("image/png");
+      const item = { id: crypto.randomUUID(), name: pendingName, slot, src };
       closet.unshift(item);
-      state.outfit.jacket = item;
-      state.activeSlot = "jacket";
+      closet = closet.slice(0, 40);
+      localStorage.setItem(CLOSET_KEY, JSON.stringify(closet));
+
+      applySlotConflictRules(slot);
+      state.outfit[slot] = item;
+      state.activeSlot = slot;
+      const tempImg = new Image();
+      tempImg.onload = () => { autoFitToGarment(slot, tempImg); renderStage(); };
+      tempImg.src = src;
+
       document.getElementById("crop-backdrop").classList.remove("open");
       syncControls(); renderCloset(); renderStage();
-      setStatus("تم تركيب القطعة.");
+      setStatus("تم تنظيف القطعة وتركيبها.");
     };
     document.getElementById("crop-cancel").onclick = () => document.getElementById("crop-backdrop").classList.remove("open");
 
-    document.getElementById("control-slot").onchange = (e) => { state.activeSlot = e.target.value; syncControls(); };
-    document.getElementById("slot-scale").oninput = (e) => { state.scales[state.activeSlot] = Number(e.target.value); renderStage(); };
-    document.getElementById("slot-x").oninput = (e) => { state.posX[state.activeSlot] = Number(e.target.value); renderStage(); };
-    document.getElementById("slot-y").oninput = (e) => { state.posY[state.activeSlot] = Number(e.target.value); renderStage(); };
-    document.getElementById("body-scale-x").oninput = (e) => { state.bodyScaleX = Number(e.target.value); renderStage(); };
-    document.getElementById("soft-edge").onchange = (e) => { state.softEdge = e.target.value; renderStage(); };
-    document.getElementById("btn-clear").onclick = () => { state.outfit = Object.fromEntries(SLOTS.map(s => [s, null])); renderStage(); renderCloset(); };
-
-    document.getElementById("btn-download").onclick = async () => {
+    async function buildCompositeCanvas() {
       const c = document.createElement("canvas"); c.width = 640; c.height = 900;
       const ctx = c.getContext("2d"); ctx.fillStyle = "#eef0f5"; ctx.fillRect(0, 0, c.width, c.height);
-      const load = (src) => new Promise(r => { const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
+      const load = (src) => new Promise((r) => { const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
+
       const base = await load(document.getElementById("m-base").src);
-      if (base) { ctx.save(); ctx.translate(c.width / 2, c.height / 2); ctx.scale(state.bodyScaleX, 1); ctx.drawImage(base, -c.width / 2, -c.height / 2, c.width, c.height); ctx.restore(); }
+      if (base) {
+        ctx.save(); ctx.translate(c.width / 2, c.height / 2);
+        ctx.rotate((state.bodyRotate * Math.PI) / 180); ctx.scale(state.bodyScaleX, 1);
+        ctx.drawImage(base, -c.width / 2, -c.height / 2, c.width, c.height); ctx.restore();
+      }
+
       for (const slot of SLOTS) {
         const it = state.outfit[slot]; if (!it) continue;
         const img = await load(it.src); if (!img) continue;
-        const cfg = SLOT_DEFAULTS[slot]; const sc = state.scales[slot] ?? 1;
+        const cfg = SLOT_CONFIG[slot]; const sc = state.scales[slot] ?? 1;
         ctx.save();
+        ctx.shadowColor = "rgba(0,0,0,0.22)"; ctx.shadowBlur = 14; ctx.shadowOffsetY = 8;
         ctx.translate(c.width * cfg.left + (state.posX[slot] || 0) * 1.75, c.height * cfg.top + (state.posY[slot] || 0) * 1.75);
         const w = c.width * cfg.width * sc; const h = (img.height / img.width) * w;
         ctx.drawImage(img, -w / 2, -h / 2, w, h); ctx.restore();
       }
-      const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.download = "outfit.png"; a.click();
+
+      const arms = document.getElementById("m-arms");
+      if (arms && arms.style.display !== "none") {
+        const armsImg = await load(arms.src);
+        if (armsImg) {
+          ctx.save(); ctx.translate(c.width / 2, c.height / 2);
+          ctx.rotate((state.bodyRotate * Math.PI) / 180); ctx.scale(state.bodyScaleX, 1);
+          ctx.drawImage(armsImg, -c.width / 2, -c.height / 2, c.width, c.height); ctx.restore();
+        }
+      }
+      return c;
+    }
+
+    function renderSavedOutfits() {
+      const grid = document.getElementById("saved-outfits-grid"); grid.innerHTML = "";
+      if (!savedOutfits.length) { grid.innerHTML = `<div class="status">لا توجد أطقم محفوظة بعد.</div>`; return; }
+      savedOutfits.forEach((entry) => {
+        const card = document.createElement("div"); card.className = "outfit-card";
+        const img = document.createElement("img"); img.src = entry.preview;
+        const title = document.createElement("div"); title.className = "outfit-name"; title.textContent = entry.name;
+        const actions = document.createElement("div"); actions.className = "actions";
+        const wearBtn = document.createElement("button"); wearBtn.className = "primary"; wearBtn.type = "button"; wearBtn.textContent = "ارتداء";
+        wearBtn.onclick = () => {
+          state.outfit = emptySlotMap(null);
+          SLOTS.forEach((s) => { state.outfit[s] = entry.outfit?.[s] ? { ...entry.outfit[s] } : null; });
+          state.bodyScaleX = entry.bodyScaleX ?? 1; state.bodyRotate = entry.bodyRotate ?? 0; state.softEdge = entry.softEdge || "none";
+          state.posX = { ...emptySlotMap(0), ...(entry.posX || {}) };
+          state.posY = { ...emptySlotMap(0), ...(entry.posY || {}) };
+          state.scales = { ...emptySlotMap(1), ...(entry.scales || {}) };
+          syncControls(); renderStage(); renderCloset(); setStatus(`تم تركيب الطقم: ${entry.name}`);
+        };
+        const delBtn = document.createElement("button"); delBtn.type = "button"; delBtn.textContent = "حذف";
+        delBtn.onclick = () => { savedOutfits = savedOutfits.filter((o) => o.id !== entry.id); localStorage.setItem(OUTFITS_KEY, JSON.stringify(savedOutfits)); renderSavedOutfits(); };
+        actions.append(wearBtn, delBtn); card.append(img, title, actions); grid.appendChild(card);
+      });
+    }
+
+    function renderSnapshots() {
+      const bar = document.getElementById("snapshots-bar"); bar.innerHTML = "";
+      snapshots.forEach((src) => { const img = document.createElement("img"); img.src = src; bar.appendChild(img); });
+    }
+
+    document.getElementById("btn-save-outfit").onclick = async () => {
+      if (!Object.values(state.outfit).some(Boolean)) { setStatus("اختر قطعة واحدة على الأقل."); return; }
+      const input = document.getElementById("outfit-name");
+      const name = (input.value || "").trim() || `طقم ${savedOutfits.length + 1}`;
+      const canvas = await buildCompositeCanvas();
+      const outfitCopy = {};
+      SLOTS.forEach((s) => { outfitCopy[s] = state.outfit[s] ? { ...state.outfit[s] } : null; });
+      savedOutfits.unshift({
+        id: crypto.randomUUID(), name, preview: canvas.toDataURL("image/jpeg", 0.72),
+        bodyScaleX: state.bodyScaleX, bodyRotate: state.bodyRotate, softEdge: state.softEdge,
+        posX: { ...state.posX }, posY: { ...state.posY }, scales: { ...state.scales }, outfit: outfitCopy
+      });
+      savedOutfits = savedOutfits.slice(0, 15);
+      localStorage.setItem(OUTFITS_KEY, JSON.stringify(savedOutfits));
+      input.value = ""; renderSavedOutfits(); setStatus(`تم حفظ الطقم «${name}».`);
     };
 
-    syncControls(); renderStage();
+    document.getElementById("control-slot").onchange = (e) => { state.activeSlot = e.target.value; syncControls(); };
+    document.getElementById("slot-scale").oninput = (e) => { state.scales[state.activeSlot] = Number(e.target.value); document.getElementById("size-preset").value = closestSizePreset(state.scales[state.activeSlot]); renderStage(); };
+    document.getElementById("size-preset").onchange = (e) => { const sc = SIZE_PRESETS[e.target.value] ?? 1; state.scales[state.activeSlot] = sc; document.getElementById("slot-scale").value = sc; renderStage(); };
+    document.getElementById("slot-x").oninput = (e) => { state.posX[state.activeSlot] = Number(e.target.value); renderStage(); };
+    document.getElementById("slot-y").oninput = (e) => { state.posY[state.activeSlot] = Number(e.target.value); renderStage(); };
+    document.getElementById("body-scale-x").oninput = (e) => { state.bodyScaleX = Number(e.target.value); renderStage(); };
+    document.getElementById("body-rotate").oninput = (e) => { state.bodyRotate = Number(e.target.value); renderStage(); };
+    document.getElementById("soft-edge").onchange = (e) => { state.softEdge = e.target.value; renderStage(); };
+    document.getElementById("btn-clear").onclick = () => { state.outfit = emptySlotMap(null); renderStage(); renderCloset(); };
+    document.getElementById("btn-snapshot").onclick = async () => { const c = await buildCompositeCanvas(); snapshots.unshift(c.toDataURL("image/png")); snapshots = snapshots.slice(0, 12); localStorage.setItem(SNAP_KEY, JSON.stringify(snapshots)); renderSnapshots(); setStatus("تم حفظ لقطة الطقم."); };
+    document.getElementById("btn-download").onclick = async () => { const c = await buildCompositeCanvas(); const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.download = "little-home-outfit.png"; a.click(); };
+
+    (function () {
+      const FITTING_PASS_HASH = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92";
+      const SESSION_KEY = "littleHome_fitting_unlocked_v1";
+      const lockEl = document.getElementById("fitting-lock"), inputEl = document.getElementById("fitting-pass-input"),
+            btnEl = document.getElementById("fitting-unlock-btn"), msgEl = document.getElementById("fitting-lock-msg"),
+            lockAgainBtn = document.getElementById("btn-lock-again");
+      async function sha256Hex(text) { const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)); return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join(""); }
+      if (sessionStorage.getItem(SESSION_KEY) === "1") lockEl.style.display = "none";
+      async function unlock() {
+        const val = (inputEl.value || "").trim();
+        if (!val) { msgEl.textContent = "اكتب الباسورد الأول."; return; }
+        if ((await sha256Hex(val)) === FITTING_PASS_HASH) { sessionStorage.setItem(SESSION_KEY, "1"); lockEl.style.display = "none"; msgEl.textContent = ""; }
+        else { msgEl.textContent = "لسه جاري الإنهاء.. الباسورد غير صحيح."; }
+      }
+      btnEl.addEventListener("click", unlock);
+      inputEl.addEventListener("keydown", (e) => { if (e.key === "Enter") unlock(); });
+      lockAgainBtn.addEventListener("click", () => { sessionStorage.removeItem(SESSION_KEY); inputEl.value = ""; msgEl.textContent = ""; lockEl.style.display = "flex"; });
+    })();
+
+    syncControls(); renderCloset(); renderSavedOutfits(); renderStage(); renderSnapshots();
   </script>
 </body>
 </html>
