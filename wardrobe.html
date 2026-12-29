@@ -282,10 +282,10 @@
           <input id="slot-scale" type="range" min="0.4" max="1.8" step="0.02" value="1" />
         </label>
         <label>إزاحة أفقية (X)
-          <input id="slot-x" type="range" min="-160" max="160" step="2" value="0" />
+          <input id="slot-x" type="range" min="-240" max="240" step="2" value="0" />
         </label>
         <label>إزاحة رأسية (Y)
-          <input id="slot-y" type="range" min="-180" max="180" step="2" value="0" />
+          <input id="slot-y" type="range" min="-240" max="240" step="2" value="0" />
         </label>
         <label>عرض الجسم (المقاس)
           <input id="body-scale-x" type="range" min="0.8" max="1.25" step="0.02" value="1" />
@@ -390,21 +390,22 @@
   </div>
 
   <script type="module">
-    const CLOSET_KEY = "littleHome_closet_v8";
-    const SNAP_KEY = "littleHome_snapshots_v8";
-    const OUTFITS_KEY = "littleHome_saved_outfits_v8";
+    const CLOSET_KEY = "littleHome_closet_v9";
+    const SNAP_KEY = "littleHome_snapshots_v9";
+    const OUTFITS_KEY = "littleHome_saved_outfits_v9";
 
     const SLOTS = ["socks", "bottom", "dress", "top", "jacket", "necklace", "watch", "shoes"];
     const SLOT_CONFIG = {
       socks:    { left: 0.50, top: 0.81, width: 0.42 },
       bottom:   { left: 0.50, top: 0.63, width: 0.58 },
       dress:    { left: 0.50, top: 0.50, width: 0.66 },
-      top:      { left: 0.50, top: 0.36, width: 0.64 },
-      jacket:   { left: 0.50, top: 0.44, width: 0.66 },
+      top:      { left: 0.50, top: 0.37, width: 0.58 },
+      jacket:   { left: 0.50, top: 0.53, width: 0.54 },
       necklace: { left: 0.50, top: 0.27, width: 0.26 },
       watch:    { left: 0.68, top: 0.52, width: 0.13 },
       shoes:    { left: 0.50, top: 0.89, width: 0.46 }
     };
+    const BODY_LINKED_SLOTS = new Set(["jacket", "top", "bottom", "dress"]);
     const SIZE_PRESETS = { S: 0.9, M: 1, L: 1.1, XL: 1.2 };
     const emptySlotMap = (val) => Object.fromEntries(SLOTS.map((s) => [s, val]));
 
@@ -431,6 +432,16 @@
     const setStatus = (t) => (document.getElementById("status-msg").textContent = t);
     const setEditStatus = (t) => (document.getElementById("edit-status").textContent = t);
 
+    function safeStorageSet(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+        return true;
+      } catch {
+        setStatus("تنبيه: مساحة التخزين المحلية امتلأت؛ احذف بعض اللقطات أو الأطقم.");
+        return false;
+      }
+    }
+
     function guessSlot(name = "") {
       const n = name.toLowerCase();
       if (/shoe|sneaker|boot|heel|كوتش|حذاء|شوز/.test(n)) return "shoes";
@@ -450,6 +461,33 @@
         if (d < diff) { diff = d; best = k; }
       }
       return best;
+    }
+
+    function getFittedSlotTransform(slot, imgRatio = 1) {
+      const cfg = SLOT_CONFIG[slot];
+      const bodyFactor = BODY_LINKED_SLOTS.has(slot)
+        ? 0.35 + 0.65 * state.bodyScaleX
+        : 1;
+      const manualScale = state.scales[slot] ?? 1;
+      const widthRatio = Math.max(0.1, Math.min(1.15, cfg.width * bodyFactor * manualScale));
+
+      const autoOffsetX = slot === "watch" ? (state.bodyScaleX - 1) * 95 : 0;
+      const autoOffsetY =
+        slot === "jacket"
+          ? (state.bodyScaleX - 1) * 35 + (manualScale - 1) * 25
+          : slot === "top"
+            ? (state.bodyScaleX - 1) * 18
+            : 0;
+
+      return {
+        leftPct: cfg.left * 100,
+        topPct: cfg.top * 100,
+        widthPct: widthRatio * 100,
+        x: (state.posX[slot] || 0) + autoOffsetX,
+        y: (state.posY[slot] || 0) + autoOffsetY,
+        widthRatio,
+        heightRatio: widthRatio / Math.max(0.2, imgRatio)
+      };
     }
 
     function syncControls() {
@@ -481,24 +519,20 @@
       base.style.transform = `translate(-50%, -50%) scale(${state.bodyScaleX}, 1) rotate(${state.bodyRotate}deg)`;
 
       for (const slot of SLOTS) {
-        const cfg = SLOT_CONFIG[slot];
         const el = document.getElementById(`m-${slot}`);
         const item = state.outfit[slot];
         if (!item) { el.style.display = "none"; continue; }
 
-        const sc = state.scales[slot] ?? 1;
-        const x = state.posX[slot] ?? 0;
-        const y = state.posY[slot] ?? 0;
-
+        const t = getFittedSlotTransform(slot);
         el.src = item.src;
         el.style.display = "block";
-        el.style.left = `${cfg.left * 100}%`;
-        el.style.top = `${cfg.top * 100}%`;
-        el.style.width = `${cfg.width * 100}%`;
+        el.style.left = `${t.leftPct}%`;
+        el.style.top = `${t.topPct}%`;
+        el.style.width = `${t.widthPct}%`;
         el.style.filter = "drop-shadow(0 8px 14px rgba(0, 0, 0, 0.22))";
         el.style.maskImage = state.softEdge === "soft" ? "radial-gradient(ellipse at center, #000 65%, transparent 98%)" : "none";
         el.style.webkitMaskImage = el.style.maskImage;
-        el.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) scale(${sc})`;
+        el.style.transform = `translate(calc(-50% + ${t.x}px), calc(-50% + ${t.y}px))`;
       }
       syncArmsLayer();
     }
@@ -510,10 +544,11 @@
 
     function autoFitToGarment(slot, imgEl) {
       if (!imgEl?.naturalWidth || !imgEl?.naturalHeight) return;
-      const ratio = imgEl.naturalWidth / imgEl.naturalHeight;
-      if (slot === "jacket" || slot === "top") {
-        state.bodyScaleX = Math.max(0.88, Math.min(1.18, Number((ratio * 0.95).toFixed(2))));
-        state.scales[slot] = 1.05;
+      if (slot === "jacket") {
+        state.scales[slot] = 0.90;
+        state.posY[slot] = Math.max(state.posY[slot] || 0, 14);
+      } else if (slot === "top") {
+        state.scales[slot] = 0.96;
       }
       syncControls();
     }
@@ -550,7 +585,7 @@
         sel.onchange = () => {
           if (state.outfit[item.slot]?.id === item.id) state.outfit[item.slot] = null;
           item.slot = sel.value;
-          localStorage.setItem(CLOSET_KEY, JSON.stringify(closet));
+          safeStorageSet(CLOSET_KEY, closet);
           renderStage(); renderCloset();
         };
         const del = document.createElement("button");
@@ -558,7 +593,7 @@
         del.onclick = () => {
           closet = closet.filter((x) => x.id !== item.id);
           if (state.outfit[item.slot]?.id === item.id) state.outfit[item.slot] = null;
-          localStorage.setItem(CLOSET_KEY, JSON.stringify(closet));
+          safeStorageSet(CLOSET_KEY, closet);
           renderStage(); renderCloset();
         };
         row.append(sel, del);
@@ -580,8 +615,8 @@
       });
       el.addEventListener("pointermove", (e) => {
         if (!dragSlot || dragSlot.slot !== slot) return;
-        state.posX[slot] = Math.max(-160, Math.min(160, Math.round(dragSlot.ox + (e.clientX - dragSlot.sx))));
-        state.posY[slot] = Math.max(-180, Math.min(180, Math.round(dragSlot.oy + (e.clientY - dragSlot.sy))));
+        state.posX[slot] = Math.max(-240, Math.min(240, Math.round(dragSlot.ox + (e.clientX - dragSlot.sx))));
+        state.posY[slot] = Math.max(-240, Math.min(240, Math.round(dragSlot.oy + (e.clientY - dragSlot.sy))));
         syncControls(); renderStage();
       });
       el.addEventListener("pointerup", () => { dragSlot = null; });
@@ -753,7 +788,7 @@
       const item = { id: crypto.randomUUID(), name: pendingName, slot, src };
       closet.unshift(item);
       closet = closet.slice(0, 40);
-      localStorage.setItem(CLOSET_KEY, JSON.stringify(closet));
+      safeStorageSet(CLOSET_KEY, closet);
 
       applySlotConflictRules(slot);
       state.outfit[slot] = item;
@@ -783,11 +818,16 @@
       for (const slot of SLOTS) {
         const it = state.outfit[slot]; if (!it) continue;
         const img = await load(it.src); if (!img) continue;
-        const cfg = SLOT_CONFIG[slot]; const sc = state.scales[slot] ?? 1;
+        const ratio = img.naturalWidth && img.naturalHeight ? img.naturalWidth / img.naturalHeight : 1;
+        const t = getFittedSlotTransform(slot, ratio);
         ctx.save();
         ctx.shadowColor = "rgba(0,0,0,0.22)"; ctx.shadowBlur = 14; ctx.shadowOffsetY = 8;
-        ctx.translate(c.width * cfg.left + (state.posX[slot] || 0) * 1.75, c.height * cfg.top + (state.posY[slot] || 0) * 1.75);
-        const w = c.width * cfg.width * sc; const h = (img.height / img.width) * w;
+        ctx.translate(
+          c.width * (t.leftPct / 100) + t.x * 1.75,
+          c.height * (t.topPct / 100) + t.y * 1.75
+        );
+        const w = c.width * t.widthRatio;
+        const h = (img.height / img.width) * w;
         ctx.drawImage(img, -w / 2, -h / 2, w, h); ctx.restore();
       }
 
@@ -801,6 +841,15 @@
         }
       }
       return c;
+    }
+
+    function safeCanvasExport(canvas, type = "image/png", quality) {
+      try {
+        return canvas.toDataURL(type, quality);
+      } catch {
+        setStatus("تعذر تصدير الصورة بسبب قيود CORS على صورة الموديل.");
+        return null;
+      }
     }
 
     function renderSavedOutfits() {
@@ -822,7 +871,7 @@
           syncControls(); renderStage(); renderCloset(); setStatus(`تم تركيب الطقم: ${entry.name}`);
         };
         const delBtn = document.createElement("button"); delBtn.type = "button"; delBtn.textContent = "حذف";
-        delBtn.onclick = () => { savedOutfits = savedOutfits.filter((o) => o.id !== entry.id); localStorage.setItem(OUTFITS_KEY, JSON.stringify(savedOutfits)); renderSavedOutfits(); };
+        delBtn.onclick = () => { savedOutfits = savedOutfits.filter((o) => o.id !== entry.id); safeStorageSet(OUTFITS_KEY, savedOutfits); renderSavedOutfits(); };
         actions.append(wearBtn, delBtn); card.append(img, title, actions); grid.appendChild(card);
       });
     }
@@ -837,15 +886,17 @@
       const input = document.getElementById("outfit-name");
       const name = (input.value || "").trim() || `طقم ${savedOutfits.length + 1}`;
       const canvas = await buildCompositeCanvas();
+      const preview = safeCanvasExport(canvas, "image/jpeg", 0.72);
+      if (!preview) return;
       const outfitCopy = {};
       SLOTS.forEach((s) => { outfitCopy[s] = state.outfit[s] ? { ...state.outfit[s] } : null; });
       savedOutfits.unshift({
-        id: crypto.randomUUID(), name, preview: canvas.toDataURL("image/jpeg", 0.72),
+        id: crypto.randomUUID(), name, preview,
         bodyScaleX: state.bodyScaleX, bodyRotate: state.bodyRotate, softEdge: state.softEdge,
         posX: { ...state.posX }, posY: { ...state.posY }, scales: { ...state.scales }, outfit: outfitCopy
       });
       savedOutfits = savedOutfits.slice(0, 15);
-      localStorage.setItem(OUTFITS_KEY, JSON.stringify(savedOutfits));
+      safeStorageSet(OUTFITS_KEY, savedOutfits);
       input.value = ""; renderSavedOutfits(); setStatus(`تم حفظ الطقم «${name}».`);
     };
 
@@ -858,8 +909,19 @@
     document.getElementById("body-rotate").oninput = (e) => { state.bodyRotate = Number(e.target.value); renderStage(); };
     document.getElementById("soft-edge").onchange = (e) => { state.softEdge = e.target.value; renderStage(); };
     document.getElementById("btn-clear").onclick = () => { state.outfit = emptySlotMap(null); renderStage(); renderCloset(); };
-    document.getElementById("btn-snapshot").onclick = async () => { const c = await buildCompositeCanvas(); snapshots.unshift(c.toDataURL("image/png")); snapshots = snapshots.slice(0, 12); localStorage.setItem(SNAP_KEY, JSON.stringify(snapshots)); renderSnapshots(); setStatus("تم حفظ لقطة الطقم."); };
-    document.getElementById("btn-download").onclick = async () => { const c = await buildCompositeCanvas(); const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.download = "little-home-outfit.png"; a.click(); };
+    document.getElementById("btn-snapshot").onclick = async () => {
+      const c = await buildCompositeCanvas();
+      const url = safeCanvasExport(c, "image/png");
+      if (!url) return;
+      snapshots.unshift(url); snapshots = snapshots.slice(0, 12);
+      safeStorageSet(SNAP_KEY, snapshots); renderSnapshots(); setStatus("تم حفظ لقطة الطقم.");
+    };
+    document.getElementById("btn-download").onclick = async () => {
+      const c = await buildCompositeCanvas();
+      const url = safeCanvasExport(c, "image/png");
+      if (!url) return;
+      const a = document.createElement("a"); a.href = url; a.download = "little-home-outfit.png"; a.click();
+    };
 
     (function () {
       const FITTING_PASS_HASH = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92";
