@@ -22,13 +22,13 @@
       padding: 20px;
     }
     .app {
-      max-width: 1120px;
+      max-width: 1140px;
       margin: auto;
       display: grid;
-      grid-template-columns: 340px 1fr;
+      grid-template-columns: 350px 1fr;
       gap: 20px;
     }
-    @media (max-width: 860px) {
+    @media (max-width: 900px) {
       .app { grid-template-columns: 1fr; }
     }
     .panel {
@@ -43,7 +43,7 @@
     .stage {
       position: relative;
       width: 100%;
-      height: 470px;
+      height: 480px;
       border-radius: 16px;
       overflow: hidden;
       background: #eef0f5;
@@ -54,10 +54,9 @@
       pointer-events: none;
       object-fit: contain;
       transform-origin: center center;
-      transition: transform 0.16s ease, opacity 0.16s ease;
     }
-    #m-base { left: 50%; top: 50%; width: 100%; height: 100%; z-index: 1; }
-    #m-bottom { left: 50%; top: 62%; width: 58%; z-index: 2; }
+    #m-base   { left: 50%; top: 50%; width: 100%; height: 100%; z-index: 1; }
+    #m-bottom { left: 50%; top: 63%; width: 58%; z-index: 2; }
     #m-dress  { left: 50%; top: 50%; width: 66%; z-index: 3; }
     #m-top    { left: 50%; top: 36%; width: 64%; z-index: 4; }
     #m-shoes  { left: 50%; top: 88%; width: 44%; z-index: 5; }
@@ -112,7 +111,7 @@
     }
     .closet-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
       gap: 10px;
     }
     .item-card {
@@ -170,11 +169,7 @@
       background: #eef0f5;
       border: 1px solid var(--border);
     }
-    .outfit-name {
-      font-size: 13px;
-      font-weight: 600;
-      word-break: break-word;
-    }
+    .outfit-name { font-size: 13px; font-weight: 600; word-break: break-word; }
     .snapshots {
       display: flex;
       gap: 8px;
@@ -189,29 +184,36 @@
       border: 1px solid var(--border);
       flex-shrink: 0;
     }
-    .status {
-      font-size: 12px;
-      color: var(--muted);
-      min-height: 18px;
-    }
-    .save-outfit-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .status { font-size: 12px; color: var(--muted); min-height: 18px; }
+    .save-outfit-row { display: flex; gap: 8px; flex-wrap: wrap; }
     .save-outfit-row input {
-      flex: 1;
-      min-width: 180px;
-      padding: 8px 10px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      font-size: 13px;
+      flex: 1; min-width: 180px; padding: 8px 10px;
+      border: 1px solid var(--border); border-radius: 10px; font-size: 13px;
+    }
+
+    /* نافذة القص السريع */
+    .crop-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.65);
+      display: none; align-items: center; justify-content: center; z-index: 999; padding: 16px;
+    }
+    .crop-backdrop.open { display: flex; }
+    .crop-modal {
+      background: #fff; border-radius: 16px; padding: 16px; max-width: 520px; width: 100%;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .crop-box {
+      position: relative; width: 100%; height: 340px; background: #111827;
+      border-radius: 12px; overflow: hidden; user-select: none; touch-action: none;
+    }
+    .crop-box img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+    .crop-rect {
+      position: absolute; border: 2px solid #fff; box-shadow: 0 0 0 9999px rgba(0,0,0,0.45);
+      cursor: move;
     }
   </style>
 </head>
 <body>
   <div class="app">
-    <!-- العمود الأيمن: الموديل + المقاسات والدوران -->
     <div class="panel">
       <div class="stage" id="stage">
         <img id="m-base" src="avatar.png" alt="الموديل" />
@@ -228,14 +230,25 @@
         <label>دوران الموديل
           <input id="body-rotate" type="range" min="-25" max="25" step="1" value="0" />
         </label>
-        <label>دمج الخلفية
-          <select id="blend-mode">
-            <option value="normal" selected>عادي (مفرغ / آمن)</option>
-            <option value="multiply">دمج (للخلفية البيضاء فقط)</option>
+        <label>حجم القطعة المختارة
+          <input id="slot-scale" type="range" min="0.6" max="1.4" step="0.05" value="1" />
+        </label>
+        <label>إزاحة القطعة (Y)
+          <input id="slot-y" type="range" min="-70" max="70" step="2" value="0" />
+        </label>
+        <label>حواف ناعمة للقطعة
+          <select id="soft-edge">
+            <option value="none" selected>بدون</option>
+            <option value="soft">تدرج ناعم</option>
           </select>
         </label>
-        <label>إزاحة القطعة المختارة (Y)
-          <input id="slot-y" type="range" min="-50" max="50" step="2" value="0" />
+        <label>نوع القطعة للتحكم
+          <select id="control-slot">
+            <option value="top">علوي</option>
+            <option value="bottom">سفلي</option>
+            <option value="dress">فستان</option>
+            <option value="shoes">حذاء</option>
+          </select>
         </label>
       </div>
 
@@ -243,7 +256,6 @@
         <button class="primary" id="btn-snapshot" type="button">حفظ لقطة</button>
         <button id="btn-download" type="button">تحميل PNG</button>
         <button id="btn-clear" type="button">خلع الكل</button>
-        <button id="btn-ai-check" type="button">فحص Worker</button>
       </div>
       <div class="status" id="status-msg"></div>
 
@@ -253,11 +265,10 @@
       </div>
     </div>
 
-    <!-- العمود الأيسر: رفع وتفريغ تلقائي + الأطقم المحفوظة + الدولاب -->
     <div class="panel">
       <label class="upload-box">
-        ارفع صور قطع ملابس مفرغة أو بخلفية بيضاء (جاكت، كوتش، بنطلون، فستان)
-        <input id="upload-items" type="file" accept="image/*" multiple hidden />
+        ارفع صورة قطعة — هيفتحلك قص سريع تشيل بيه الكلام والباقي وتدخل الدولاب
+        <input id="upload-items" type="file" accept="image/*" hidden />
       </label>
 
       <div class="save-outfit-row">
@@ -265,7 +276,7 @@
         <button class="primary" id="btn-save-outfit" type="button">حفظ الطقم كامل في الدولاب</button>
       </div>
 
-      <div class="section-title">الأطقم المحفوظة (دوس «ارتداء» يركب فوراً)</div>
+      <div class="section-title">الأطقم المحفوظة</div>
       <div class="saved-outfits" id="saved-outfits-grid"></div>
 
       <div class="section-title">القطع المفردة في الدولاب</div>
@@ -273,100 +284,69 @@
     </div>
   </div>
 
+  <!-- نافذة القص السريع -->
+  <div class="crop-backdrop" id="crop-backdrop">
+    <div class="crop-modal">
+      <div style="font-weight:700;">قص القطعة (اسحب الإطار على اللبس فقط)</div>
+      <div class="crop-box" id="crop-box">
+        <img id="crop-img" alt="قص" />
+        <div class="crop-rect" id="crop-rect" style="left:20%;top:18%;width:60%;height:60%;"></div>
+      </div>
+      <div class="actions">
+        <button class="primary" id="crop-confirm" type="button">تأكيد وإضافة للدولاب</button>
+        <button id="crop-skip" type="button">إضافة بدون قص</button>
+        <button id="crop-cancel" type="button">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    const TRYON_WORKER_URL = "https://little-home-tryon.maygmal677.workers.dev";
-    const CLOSET_KEY = "littleHome_closet_v4";
-    const SNAP_KEY = "littleHome_snapshots_v4";
-    const OUTFITS_KEY = "littleHome_saved_outfits_v4";
+    const CLOSET_KEY = "littleHome_closet_v5";
+    const SNAP_KEY = "littleHome_snapshots_v5";
+    const OUTFITS_KEY = "littleHome_saved_outfits_v5";
 
     const state = {
       bodyScaleX: 1,
       bodyRotate: 0,
-      blendMode: "normal",
+      softEdge: "none",
       activeSlot: "top",
       outfit: { top: null, bottom: null, dress: null, shoes: null },
-      offsets: { top: 0, bottom: 0, dress: 0, shoes: 0 }
+      offsets: { top: 0, bottom: 0, dress: 0, shoes: 0 },
+      scales:  { top: 1, bottom: 1, dress: 1, shoes: 1 }
     };
 
     let closet = JSON.parse(localStorage.getItem(CLOSET_KEY) || "[]");
     let snapshots = JSON.parse(localStorage.getItem(SNAP_KEY) || "[]");
     let savedOutfits = JSON.parse(localStorage.getItem(OUTFITS_KEY) || "[]");
 
-    const setStatus = (msg) => {
-      document.getElementById("status-msg").textContent = msg;
-    };
+    let pendingFile = null;
+    let pendingImgEl = null;
 
-    function guessSlot(fileName = "", ratio = 1) {
-      const n = fileName.toLowerCase();
+    const setStatus = (m) => (document.getElementById("status-msg").textContent = m);
+
+    function guessSlot(name = "") {
+      const n = name.toLowerCase();
       if (/shoe|sneaker|boot|heel|كوتش|حذاء|شوز/.test(n)) return "shoes";
       if (/dress|abaya|gown|فستان|عباية/.test(n)) return "dress";
       if (/pant|jean|trouser|skirt|short|بنطلون|جينز|جيبه/.test(n)) return "bottom";
-      return ratio > 1.25 ? "shoes" : "top";
+      return "top";
     }
 
-    async function autoCutoutToPng(file) {
-      const bitmap = await createImageBitmap(file);
-      const maxDim = 900;
-      const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
-      const w = Math.round(bitmap.width * scale);
-      const h = Math.round(bitmap.height * scale);
-
-      const canvas = document.createElement("canvas");
-      canvas.width = w;
-      canvas.height = h;
-      const ctx = canvas.getContext("2d");
-      ctx.drawImage(bitmap, 0, 0, w, h);
-
-      const img = ctx.getImageData(0, 0, w, h);
-      const d = img.data;
-
-      const corners = [0, (w - 1) * 4, (h - 1) * w * 4, ((h - 1) * w + (w - 1)) * 4];
-      const whiteCorners = corners.filter((i) => d[i] > 235 && d[i + 1] > 235 && d[i + 2] > 235).length;
-      if (whiteCorners < 3) {
-        return { src: canvas.toDataURL("image/png"), ratio: w / h };
-      }
-
-      const visited = new Uint8Array(w * h);
-      const queue = [];
-      for (let x = 0; x < w; x++) queue.push(x, (h - 1) * w + x);
-      for (let y = 0; y < h; y++) queue.push(y * w, y * w + (w - 1));
-
-      const isNearWhite = (i) => d[i] > 232 && d[i + 1] > 232 && d[i + 2] > 232;
-
-      while (queue.length) {
-        const idx = queue.pop();
-        if (visited[idx]) continue;
-        visited[idx] = 1;
-        const p = idx * 4;
-        if (!isNearWhite(p)) continue;
-        d[p + 3] = 0;
-
-        const x = idx % w, y = (idx / w) | 0;
-        if (x > 0) queue.push(idx - 1);
-        if (x < w - 1) queue.push(idx + 1);
-        if (y > 0) queue.push(idx - w);
-        if (y < h - 1) queue.push(idx + w);
-      }
-
-      ctx.putImageData(img, 0, 0);
-      return { src: canvas.toDataURL("image/png"), ratio: w / h };
-    }
-
-    function syncControlsFromState() {
+    function syncControls() {
       document.getElementById("body-scale-x").value = state.bodyScaleX;
       document.getElementById("body-rotate").value = state.bodyRotate;
-      document.getElementById("blend-mode").value = state.blendMode;
+      document.getElementById("soft-edge").value = state.softEdge;
+      document.getElementById("control-slot").value = state.activeSlot;
       document.getElementById("slot-y").value = state.offsets[state.activeSlot] || 0;
+      document.getElementById("slot-scale").value = state.scales[state.activeSlot] || 1;
     }
 
     function renderStage() {
       const base = document.getElementById("m-base");
-      base.style.left = "50%";
-      base.style.top = "50%";
       base.style.transform = `translate(-50%, -50%) scale(${state.bodyScaleX}, 1) rotate(${state.bodyRotate}deg)`;
 
       const slots = {
-        bottom: { top: "62%", width: "58%" },
+        bottom: { top: "63%", width: "58%" },
         dress:  { top: "50%", width: "66%" },
         top:    { top: "36%", width: "64%" },
         shoes:  { top: "88%", width: "44%" }
@@ -375,21 +355,110 @@
       for (const [slot, cfg] of Object.entries(slots)) {
         const el = document.getElementById(`m-${slot}`);
         const item = state.outfit[slot];
-        if (!item) {
-          el.style.display = "none";
-          continue;
-        }
+        if (!item) { el.style.display = "none"; continue; }
         const dy = state.offsets[slot] || 0;
+        const sc = (state.scales[slot] || 1) * state.bodyScaleX;
         el.src = item.src;
         el.style.display = "block";
-        el.style.left = "50%";
         el.style.top = cfg.top;
-        el.style.bottom = "auto";
         el.style.width = cfg.width;
-        el.style.mixBlendMode = state.blendMode === "multiply" ? "multiply" : "normal";
-        el.style.transform = `translate(-50%, -50%) translateY(${dy}px) scale(${state.bodyScaleX}, 1)`;
+        el.style.maskImage = state.softEdge === "soft" ? "radial-gradient(ellipse at center, #000 62%, transparent 98%)" : "none";
+        el.style.webkitMaskImage = el.style.maskImage;
+        el.style.transform = `translate(-50%, -50%) translateY(${dy}px) scale(${sc}, ${state.scales[slot] || 1})`;
       }
     }
+
+    function addItemToCloset(src, name) {
+      const slot = guessSlot(name);
+      const item = { id: crypto.randomUUID(), name, slot, src };
+      closet.unshift(item);
+      closet = closet.slice(0, 35);
+      localStorage.setItem(CLOSET_KEY, JSON.stringify(closet));
+
+      if (slot === "dress") { state.outfit.top = null; state.outfit.bottom = null; }
+      if (slot === "top" || slot === "bottom") state.outfit.dress = null;
+      state.outfit[slot] = item;
+      state.activeSlot = slot;
+      syncControls();
+      renderCloset();
+      renderStage();
+      setStatus("تمت إضافة القطعة وتركيبها.");
+    }
+
+    // سحب إطار القص
+    const cropRect = document.getElementById("crop-rect");
+    const cropBox = document.getElementById("crop-box");
+    let dragStart = null;
+    cropRect.addEventListener("pointerdown", (e) => {
+      cropRect.setPointerCapture(e.pointerId);
+      dragStart = { x: e.clientX - cropRect.offsetLeft, y: e.clientY - cropRect.offsetTop };
+    });
+    cropRect.addEventListener("pointermove", (e) => {
+      if (!dragStart) return;
+      const maxX = cropBox.clientWidth - cropRect.offsetWidth;
+      const maxY = cropBox.clientHeight - cropRect.offsetHeight;
+      const nx = Math.max(0, Math.min(maxX, e.clientX - dragStart.x));
+      const ny = Math.max(0, Math.min(maxY, e.clientY - dragStart.y));
+      cropRect.style.left = `${nx}px`;
+      cropRect.style.top = `${ny}px`;
+    });
+    cropRect.addEventListener("pointerup", () => (dragStart = null));
+
+    document.getElementById("upload-items").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      pendingFile = file;
+      const url = URL.createObjectURL(file);
+      const img = document.getElementById("crop-img");
+      img.onload = () => {
+        pendingImgEl = img;
+        document.getElementById("crop-backdrop").classList.add("open");
+      };
+      img.src = url;
+      e.target.value = "";
+    });
+
+    document.getElementById("crop-confirm").onclick = () => {
+      if (!pendingImgEl || !pendingFile) return;
+      const boxW = cropBox.clientWidth, boxH = cropBox.clientHeight;
+      const natRatio = pendingImgEl.naturalWidth / pendingImgEl.naturalHeight;
+      const boxRatio = boxW / boxH;
+      let drawW = boxW, drawH = boxH, offX = 0, offY = 0;
+      if (natRatio > boxRatio) {
+        drawH = boxW / natRatio; offY = (boxH - drawH) / 2;
+      } else {
+        drawW = boxH * natRatio; offX = (boxW - drawW) / 2;
+      }
+
+      const rx = cropRect.offsetLeft, ry = cropRect.offsetTop;
+      const rw = cropRect.offsetWidth, rh = cropRect.offsetHeight;
+      const sx = Math.max(0, (rx - offX) / drawW) * pendingImgEl.naturalWidth;
+      const sy = Math.max(0, (ry - offY) / drawH) * pendingImgEl.naturalHeight;
+      const sw = Math.min(pendingImgEl.naturalWidth - sx, (rw / drawW) * pendingImgEl.naturalWidth);
+      const sh = Math.min(pendingImgEl.naturalHeight - sy, (rh / drawH) * pendingImgEl.naturalHeight);
+
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(120, Math.round(sw));
+      canvas.height = Math.max(120, Math.round(sh));
+      canvas.getContext("2d").drawImage(pendingImgEl, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+
+      document.getElementById("crop-backdrop").classList.remove("open");
+      addItemToCloset(canvas.toDataURL("image/jpeg", 0.85), pendingFile.name);
+    };
+
+    document.getElementById("crop-skip").onclick = async () => {
+      if (!pendingFile) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById("crop-backdrop").classList.remove("open");
+        addItemToCloset(reader.result, pendingFile.name);
+      };
+      reader.readAsDataURL(pendingFile);
+    };
+
+    document.getElementById("crop-cancel").onclick = () => {
+      document.getElementById("crop-backdrop").classList.remove("open");
+    };
 
     function renderCloset() {
       const grid = document.getElementById("closet-grid");
@@ -398,32 +467,23 @@
         const isWorn = state.outfit[item.slot]?.id === item.id;
         const card = document.createElement("div");
         card.className = `item-card ${isWorn ? "active" : ""}`;
-
         const img = document.createElement("img");
         img.src = item.src;
-        img.alt = item.name;
         img.onclick = () => {
-          if (item.slot === "dress") {
-            state.outfit.top = null;
-            state.outfit.bottom = null;
-          } else if (item.slot === "top" || item.slot === "bottom") {
-            state.outfit.dress = null;
-          }
+          if (item.slot === "dress") { state.outfit.top = null; state.outfit.bottom = null; }
+          if (item.slot === "top" || item.slot === "bottom") state.outfit.dress = null;
           state.outfit[item.slot] = isWorn ? null : item;
           state.activeSlot = item.slot;
-          syncControlsFromState();
+          syncControls();
           renderStage();
           renderCloset();
         };
-
         const row = document.createElement("div");
         row.className = "item-row";
-
         const select = document.createElement("select");
         ["top", "bottom", "dress", "shoes"].forEach((s) => {
           const opt = document.createElement("option");
-          opt.value = s;
-          opt.textContent = s;
+          opt.value = s; opt.textContent = s;
           if (item.slot === s) opt.selected = true;
           select.appendChild(opt);
         });
@@ -431,117 +491,33 @@
           if (state.outfit[item.slot]?.id === item.id) state.outfit[item.slot] = null;
           item.slot = select.value;
           localStorage.setItem(CLOSET_KEY, JSON.stringify(closet));
-          renderStage();
-          renderCloset();
+          renderStage(); renderCloset();
         };
-
         const del = document.createElement("button");
-        del.type = "button";
-        del.textContent = "×";
+        del.type = "button"; del.textContent = "×";
         del.onclick = () => {
           closet = closet.filter((x) => x.id !== item.id);
           if (state.outfit[item.slot]?.id === item.id) state.outfit[item.slot] = null;
           localStorage.setItem(CLOSET_KEY, JSON.stringify(closet));
-          renderStage();
-          renderCloset();
+          renderStage(); renderCloset();
         };
-
         row.append(select, del);
         card.append(img, row);
         grid.appendChild(card);
       });
     }
 
-    function renderSavedOutfits() {
-      const grid = document.getElementById("saved-outfits-grid");
-      grid.innerHTML = "";
-      if (!savedOutfits.length) {
-        grid.innerHTML = `<div class="status">لا توجد أطقم محفوظة بعد. نسّق طقماً واضغط «حفظ الطقم كامل في الدولاب».</div>`;
-        return;
-      }
-
-      savedOutfits.forEach((entry) => {
-        const card = document.createElement("div");
-        card.className = "outfit-card";
-
-        const img = document.createElement("img");
-        img.src = entry.preview;
-        img.alt = entry.name;
-
-        const title = document.createElement("div");
-        title.className = "outfit-name";
-        title.textContent = entry.name;
-
-        const actions = document.createElement("div");
-        actions.className = "actions";
-
-        const wearBtn = document.createElement("button");
-        wearBtn.className = "primary";
-        wearBtn.type = "button";
-        wearBtn.textContent = "ارتداء";
-        wearBtn.onclick = () => {
-          state.outfit = {
-            top: entry.outfit.top ? { ...entry.outfit.top } : null,
-            bottom: entry.outfit.bottom ? { ...entry.outfit.bottom } : null,
-            dress: entry.outfit.dress ? { ...entry.outfit.dress } : null,
-            shoes: entry.outfit.shoes ? { ...entry.outfit.shoes } : null
-          };
-          state.bodyScaleX = entry.bodyScaleX ?? 1;
-          state.bodyRotate = entry.bodyRotate ?? 0;
-          state.blendMode = entry.blendMode || "normal";
-          state.offsets = {
-            top: entry.offsets?.top ?? 0,
-            bottom: entry.offsets?.bottom ?? 0,
-            dress: entry.offsets?.dress ?? 0,
-            shoes: entry.offsets?.shoes ?? 0
-          };
-          syncControlsFromState();
-          renderStage();
-          renderCloset();
-          setStatus(`تم تركيب الطقم: ${entry.name}`);
-        };
-
-        const delBtn = document.createElement("button");
-        delBtn.type = "button";
-        delBtn.textContent = "حذف";
-        delBtn.onclick = () => {
-          savedOutfits = savedOutfits.filter((o) => o.id !== entry.id);
-          localStorage.setItem(OUTFITS_KEY, JSON.stringify(savedOutfits));
-          renderSavedOutfits();
-        };
-
-        actions.append(wearBtn, delBtn);
-        card.append(img, title, actions);
-        grid.appendChild(card);
-      });
-    }
-
-    function renderSnapshots() {
-      const bar = document.getElementById("snapshots-bar");
-      bar.innerHTML = "";
-      snapshots.forEach((src) => {
-        const img = document.createElement("img");
-        img.src = src;
-        bar.appendChild(img);
-      });
-    }
-
     async function buildCompositeCanvas() {
       const canvas = document.createElement("canvas");
-      canvas.width = 640;
-      canvas.height = 900;
+      canvas.width = 640; canvas.height = 900;
       const ctx = canvas.getContext("2d");
       ctx.fillStyle = "#eef0f5";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      const load = (src) =>
-        new Promise((res) => {
-          const img = new Image();
-          img.crossOrigin = "anonymous";
-          img.onload = () => res(img);
-          img.onerror = () => res(null);
-          img.src = src;
-        });
+      const load = (src) => new Promise((res) => {
+        const img = new Image(); img.crossOrigin = "anonymous";
+        img.onload = () => res(img); img.onerror = () => res(null); img.src = src;
+      });
 
       const baseImg = await load(document.getElementById("m-base").src);
       if (baseImg) {
@@ -559,108 +535,104 @@
         const img = await load(item.src);
         if (!img) return;
         ctx.save();
-        ctx.globalCompositeOperation = state.blendMode === "multiply" ? "multiply" : "source-over";
         const dy = (state.offsets[slot] || 0) * 2;
         ctx.translate(canvas.width / 2, canvas.height * yRatio + dy);
-        const w = canvas.width * wRatio * state.bodyScaleX;
+        const w = canvas.width * wRatio * (state.scales[slot] || 1) * state.bodyScaleX;
         const h = (img.height / img.width) * w;
         ctx.drawImage(img, -w / 2, -h / 2, w, h);
         ctx.restore();
       };
 
-      await drawSlot("bottom", 0.62, 0.58);
+      await drawSlot("bottom", 0.63, 0.58);
       await drawSlot("dress",  0.50, 0.66);
       await drawSlot("top",    0.36, 0.64);
       await drawSlot("shoes",  0.88, 0.44);
-
       return canvas;
     }
 
-    document.getElementById("upload-items").addEventListener("change", async (e) => {
-      const files = [...e.target.files];
-      if (!files.length) return;
-      setStatus("جاري تفريغ وحفظ الصور...");
-      for (const file of files) {
-        const { src, ratio } = await autoCutoutToPng(file);
-        const slot = guessSlot(file.name, ratio);
-        const item = { id: crypto.randomUUID(), name: file.name, slot, src };
-        closet.unshift(item);
-        if (slot === "dress") { state.outfit.top = null; state.outfit.bottom = null; }
-        if (slot === "top" || slot === "bottom") state.outfit.dress = null;
-        state.outfit[slot] = item;
-        state.activeSlot = slot;
-      }
-      closet = closet.slice(0, 35);
-      localStorage.setItem(CLOSET_KEY, JSON.stringify(closet));
-      syncControlsFromState();
-      renderCloset();
-      renderStage();
-      setStatus("تم التفريغ والتركيب تلقائياً.");
-    });
-
-    document.getElementById("btn-save-outfit").onclick = async () => {
-      const hasAny = Object.values(state.outfit).some(Boolean);
-      if (!hasAny) {
-        setStatus("اختر قطعة واحدة على الأقل قبل حفظ الطقم.");
+    function renderSavedOutfits() {
+      const grid = document.getElementById("saved-outfits-grid");
+      grid.innerHTML = "";
+      if (!savedOutfits.length) {
+        grid.innerHTML = `<div class="status">لا توجد أطقم محفوظة بعد.</div>`;
         return;
       }
-      const nameInput = document.getElementById("outfit-name");
-      const name = (nameInput.value || "").trim() || `طقم ${savedOutfits.length + 1}`;
-      const canvas = await buildCompositeCanvas();
-      const preview = canvas.toDataURL("image/jpeg", 0.72);
+      savedOutfits.forEach((entry) => {
+        const card = document.createElement("div");
+        card.className = "outfit-card";
+        const img = document.createElement("img"); img.src = entry.preview;
+        const title = document.createElement("div"); title.className = "outfit-name"; title.textContent = entry.name;
+        const actions = document.createElement("div"); actions.className = "actions";
+        const wearBtn = document.createElement("button"); wearBtn.className = "primary"; wearBtn.type = "button"; wearBtn.textContent = "ارتداء";
+        wearBtn.onclick = () => {
+          state.outfit = {
+            top: entry.outfit.top ? { ...entry.outfit.top } : null,
+            bottom: entry.outfit.bottom ? { ...entry.outfit.bottom } : null,
+            dress: entry.outfit.dress ? { ...entry.outfit.dress } : null,
+            shoes: entry.outfit.shoes ? { ...entry.outfit.shoes } : null
+          };
+          state.bodyScaleX = entry.bodyScaleX ?? 1;
+          state.bodyRotate = entry.bodyRotate ?? 0;
+          state.softEdge = entry.softEdge || "none";
+          state.offsets = { ...(entry.offsets || { top: 0, bottom: 0, dress: 0, shoes: 0 }) };
+          state.scales  = { ...(entry.scales  || { top: 1, bottom: 1, dress: 1, shoes: 1 }) };
+          syncControls(); renderStage(); renderCloset();
+          setStatus(`تم تركيب الطقم: ${entry.name}`);
+        };
+        const delBtn = document.createElement("button"); delBtn.type = "button"; delBtn.textContent = "حذف";
+        delBtn.onclick = () => {
+          savedOutfits = savedOutfits.filter((o) => o.id !== entry.id);
+          localStorage.setItem(OUTFITS_KEY, JSON.stringify(savedOutfits));
+          renderSavedOutfits();
+        };
+        actions.append(wearBtn, delBtn);
+        card.append(img, title, actions);
+        grid.appendChild(card);
+      });
+    }
 
-      const entry = {
-        id: crypto.randomUUID(),
-        name,
-        preview,
-        bodyScaleX: state.bodyScaleX,
-        bodyRotate: state.bodyRotate,
-        blendMode: state.blendMode,
-        offsets: { ...state.offsets },
+    function renderSnapshots() {
+      const bar = document.getElementById("snapshots-bar");
+      bar.innerHTML = "";
+      snapshots.forEach((src) => {
+        const img = document.createElement("img"); img.src = src; bar.appendChild(img);
+      });
+    }
+
+    document.getElementById("btn-save-outfit").onclick = async () => {
+      if (!Object.values(state.outfit).some(Boolean)) { setStatus("اختر قطعة واحدة على الأقل."); return; }
+      const input = document.getElementById("outfit-name");
+      const name = (input.value || "").trim() || `طقم ${savedOutfits.length + 1}`;
+      const canvas = await buildCompositeCanvas();
+      savedOutfits.unshift({
+        id: crypto.randomUUID(), name, preview: canvas.toDataURL("image/jpeg", 0.72),
+        bodyScaleX: state.bodyScaleX, bodyRotate: state.bodyRotate, softEdge: state.softEdge,
+        offsets: { ...state.offsets }, scales: { ...state.scales },
         outfit: {
           top: state.outfit.top ? { ...state.outfit.top } : null,
           bottom: state.outfit.bottom ? { ...state.outfit.bottom } : null,
           dress: state.outfit.dress ? { ...state.outfit.dress } : null,
           shoes: state.outfit.shoes ? { ...state.outfit.shoes } : null
         }
-      };
-
-      savedOutfits.unshift(entry);
+      });
       savedOutfits = savedOutfits.slice(0, 15);
-      try {
-        localStorage.setItem(OUTFITS_KEY, JSON.stringify(savedOutfits));
-        nameInput.value = "";
-        renderSavedOutfits();
-        setStatus(`تم حفظ الطقم «${name}» في الدولاب.`);
-      } catch {
-        savedOutfits.pop();
-        setStatus("مساحة التخزين امتلأت؛ احذف طقماً قديماً ثم أعد المحاولة.");
-      }
+      localStorage.setItem(OUTFITS_KEY, JSON.stringify(savedOutfits));
+      input.value = "";
+      renderSavedOutfits();
+      setStatus(`تم حفظ الطقم «${name}».`);
     };
 
-    document.getElementById("body-scale-x").oninput = (e) => {
-      state.bodyScaleX = Number(e.target.value);
-      renderStage();
-    };
-    document.getElementById("body-rotate").oninput = (e) => {
-      state.bodyRotate = Number(e.target.value);
-      renderStage();
-    };
-    document.getElementById("blend-mode").onchange = (e) => {
-      state.blendMode = e.target.value;
-      renderStage();
-    };
-    document.getElementById("slot-y").oninput = (e) => {
-      state.offsets[state.activeSlot] = Number(e.target.value);
-      renderStage();
-    };
+    document.getElementById("body-scale-x").oninput = (e) => { state.bodyScaleX = Number(e.target.value); renderStage(); };
+    document.getElementById("body-rotate").oninput  = (e) => { state.bodyRotate = Number(e.target.value); renderStage(); };
+    document.getElementById("soft-edge").onchange   = (e) => { state.softEdge = e.target.value; renderStage(); };
+    document.getElementById("control-slot").onchange = (e) => { state.activeSlot = e.target.value; syncControls(); };
+    document.getElementById("slot-y").oninput       = (e) => { state.offsets[state.activeSlot] = Number(e.target.value); renderStage(); };
+    document.getElementById("slot-scale").oninput    = (e) => { state.scales[state.activeSlot] = Number(e.target.value); renderStage(); };
 
     document.getElementById("btn-clear").onclick = () => {
       state.outfit = { top: null, bottom: null, dress: null, shoes: null };
-      renderStage();
-      renderCloset();
+      renderStage(); renderCloset();
     };
-
     document.getElementById("btn-snapshot").onclick = async () => {
       const canvas = await buildCompositeCanvas();
       snapshots.unshift(canvas.toDataURL("image/png"));
@@ -669,7 +641,6 @@
       renderSnapshots();
       setStatus("تم حفظ لقطة الطقم.");
     };
-
     document.getElementById("btn-download").onclick = async () => {
       const canvas = await buildCompositeCanvas();
       const a = document.createElement("a");
@@ -678,18 +649,7 @@
       a.click();
     };
 
-    document.getElementById("btn-ai-check").onclick = async () => {
-      setStatus("جاري فحص حالة Worker...");
-      try {
-        const res = await fetch(TRYON_WORKER_URL, { method: "POST", body: "{}" });
-        const data = await res.json().catch(() => ({}));
-        setStatus(`Worker (${res.status}): ${data.error || "متصل"}`);
-      } catch {
-        setStatus("تعذر الوصول للـ Worker.");
-      }
-    };
-
-    syncControlsFromState();
+    syncControls();
     renderCloset();
     renderSavedOutfits();
     renderStage();
