@@ -22,10 +22,10 @@
       padding: 20px;
     }
     .app {
-      max-width: 1140px;
+      max-width: 1180px;
       margin: auto;
       display: grid;
-      grid-template-columns: 350px 1fr;
+      grid-template-columns: 370px 1fr;
       gap: 20px;
     }
     @media (max-width: 900px) {
@@ -43,7 +43,7 @@
     .stage {
       position: relative;
       width: 100%;
-      height: 480px;
+      height: 520px;
       border-radius: 16px;
       overflow: hidden;
       background: #eef0f5;
@@ -55,11 +55,15 @@
       object-fit: contain;
       transform-origin: center center;
     }
-    #m-base   { left: 50%; top: 50%; width: 100%; height: 100%; z-index: 1; }
-    #m-bottom { left: 50%; top: 63%; width: 58%; z-index: 2; }
-    #m-dress  { left: 50%; top: 50%; width: 66%; z-index: 3; }
-    #m-top    { left: 50%; top: 36%; width: 64%; z-index: 4; }
-    #m-shoes  { left: 50%; top: 88%; width: 44%; z-index: 5; }
+    #m-base     { left: 50%; top: 50%; width: 100%; height: 100%; z-index: 1; }
+    #m-socks    { left: 50%; top: 81%; width: 42%; z-index: 2; }
+    #m-bottom   { left: 50%; top: 63%; width: 58%; z-index: 3; }
+    #m-dress    { left: 50%; top: 50%; width: 66%; z-index: 4; }
+    #m-top      { left: 50%; top: 36%; width: 64%; z-index: 5; }
+    #m-jacket   { left: 50%; top: 37%; width: 70%; z-index: 6; }
+    #m-necklace { left: 50%; top: 27%; width: 26%; z-index: 7; }
+    #m-watch    { left: 68%; top: 52%; width: 13%; z-index: 8; }
+    #m-shoes    { left: 50%; top: 89%; width: 46%; z-index: 9; }
 
     .controls-grid {
       display: grid;
@@ -111,7 +115,7 @@
     }
     .closet-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
       gap: 10px;
     }
     .item-card {
@@ -191,7 +195,6 @@
       border: 1px solid var(--border); border-radius: 10px; font-size: 13px;
     }
 
-    /* نافذة القص السريع */
     .crop-backdrop {
       position: fixed; inset: 0; background: rgba(0,0,0,0.65);
       display: none; align-items: center; justify-content: center; z-index: 999; padding: 16px;
@@ -211,7 +214,6 @@
       cursor: move;
     }
 
-    /* قفل ركن المقاسات */
     #fitting-lock {
       position: fixed;
       inset: 0;
@@ -270,7 +272,6 @@
   </style>
 </head>
 <body>
-  <!-- شاشة قفل ركن المقاسات -->
   <div id="fitting-lock">
     <div class="lock-card">
       <div class="lock-badge">ركن المقاسات</div>
@@ -287,11 +288,15 @@
   <div class="app">
     <div class="panel">
       <div class="stage" id="stage">
-        <img id="m-base" src="avatar.png" alt="الموديل" />
-        <img id="m-bottom" alt="سفلي" style="display:none;" />
-        <img id="m-dress"  alt="فستان" style="display:none;" />
-        <img id="m-top"    alt="علوي" style="display:none;" />
-        <img id="m-shoes"  alt="حذاء" style="display:none;" />
+        <img id="m-base"     src="avatar.png" alt="الموديل" />
+        <img id="m-socks"    alt="شراب" style="display:none;" />
+        <img id="m-bottom"   alt="سفلي" style="display:none;" />
+        <img id="m-dress"    alt="فستان" style="display:none;" />
+        <img id="m-top"      alt="علوي" style="display:none;" />
+        <img id="m-jacket"   alt="جاكيت" style="display:none;" />
+        <img id="m-necklace" alt="سلسلة" style="display:none;" />
+        <img id="m-watch"    alt="ساعة" style="display:none;" />
+        <img id="m-shoes"    alt="حذاء" style="display:none;" />
       </div>
 
       <div class="controls-grid">
@@ -302,23 +307,35 @@
           <input id="body-rotate" type="range" min="-25" max="25" step="1" value="0" />
         </label>
         <label>حجم القطعة المختارة
-          <input id="slot-scale" type="range" min="0.6" max="1.4" step="0.05" value="1" />
+          <input id="slot-scale" type="range" min="0.6" max="1.45" step="0.05" value="1" />
         </label>
         <label>إزاحة القطعة (Y)
           <input id="slot-y" type="range" min="-70" max="70" step="2" value="0" />
         </label>
-        <label>حواف ناعمة للقطعة
-          <select id="soft-edge">
-            <option value="none" selected>بدون</option>
-            <option value="soft">تدرج ناعم</option>
+        <label>مقاس سريع (S / M / L / XL)
+          <select id="size-preset">
+            <option value="S">S (صغير)</option>
+            <option value="M" selected>M (متوسط)</option>
+            <option value="L">L (كبير)</option>
+            <option value="XL">XL (أكبر)</option>
           </select>
         </label>
         <label>نوع القطعة للتحكم
           <select id="control-slot">
-            <option value="top">علوي</option>
-            <option value="bottom">سفلي</option>
+            <option value="top">علوي (تيشيرت)</option>
+            <option value="jacket">جاكيت</option>
+            <option value="bottom">سفلي (بنطلون)</option>
             <option value="dress">فستان</option>
-            <option value="shoes">حذاء</option>
+            <option value="socks">شراب</option>
+            <option value="shoes">حذاء / كوتشي</option>
+            <option value="watch">ساعة</option>
+            <option value="necklace">سلسلة</option>
+          </select>
+        </label>
+        <label style="grid-column: span 2;">حواف ناعمة للقطعة
+          <select id="soft-edge">
+            <option value="none" selected>بدون</option>
+            <option value="soft">تدرج ناعم</option>
           </select>
         </label>
       </div>
@@ -356,7 +373,6 @@
     </div>
   </div>
 
-  <!-- نافذة القص السريع -->
   <div class="crop-backdrop" id="crop-backdrop">
     <div class="crop-modal">
       <div style="font-weight:700;">قص القطعة (اسحب الإطار على اللبس فقط)</div>
@@ -373,18 +389,33 @@
   </div>
 
   <script>
-    const CLOSET_KEY = "littleHome_closet_v5";
-    const SNAP_KEY = "littleHome_snapshots_v5";
-    const OUTFITS_KEY = "littleHome_saved_outfits_v5";
+    const CLOSET_KEY = "littleHome_closet_v6";
+    const SNAP_KEY = "littleHome_snapshots_v6";
+    const OUTFITS_KEY = "littleHome_saved_outfits_v6";
+
+    const SLOTS = ["socks", "bottom", "dress", "top", "jacket", "necklace", "watch", "shoes"];
+    const SLOT_CONFIG = {
+      socks:    { left: 0.50, top: 0.81, width: 0.42 },
+      bottom:   { left: 0.50, top: 0.63, width: 0.58 },
+      dress:    { left: 0.50, top: 0.50, width: 0.66 },
+      top:      { left: 0.50, top: 0.36, width: 0.64 },
+      jacket:   { left: 0.50, top: 0.37, width: 0.70 },
+      necklace: { left: 0.50, top: 0.27, width: 0.26 },
+      watch:    { left: 0.68, top: 0.52, width: 0.13 },
+      shoes:    { left: 0.50, top: 0.89, width: 0.46 }
+    };
+    const SIZE_PRESETS = { S: 0.9, M: 1, L: 1.1, XL: 1.2 };
+
+    const emptySlotMap = (val) => Object.fromEntries(SLOTS.map((s) => [s, val]));
 
     const state = {
       bodyScaleX: 1,
       bodyRotate: 0,
       softEdge: "none",
       activeSlot: "top",
-      outfit: { top: null, bottom: null, dress: null, shoes: null },
-      offsets: { top: 0, bottom: 0, dress: 0, shoes: 0 },
-      scales:  { top: 1, bottom: 1, dress: 1, shoes: 1 }
+      outfit: emptySlotMap(null),
+      offsets: emptySlotMap(0),
+      scales: emptySlotMap(1)
     };
 
     let closet = JSON.parse(localStorage.getItem(CLOSET_KEY) || "[]");
@@ -399,44 +430,68 @@
     function guessSlot(name = "") {
       const n = name.toLowerCase();
       if (/shoe|sneaker|boot|heel|كوتش|حذاء|شوز/.test(n)) return "shoes";
+      if (/sock|شراب|جورب/.test(n)) return "socks";
+      if (/jacket|coat|hoodie|جاكيت|جواكت|هودي/.test(n)) return "jacket";
+      if (/watch|ساعة/.test(n)) return "watch";
+      if (/necklace|chain|سلسلة|عقد/.test(n)) return "necklace";
       if (/dress|abaya|gown|فستان|عباية/.test(n)) return "dress";
       if (/pant|jean|trouser|skirt|short|بنطلون|جينز|جيبه/.test(n)) return "bottom";
       return "top";
     }
 
+    function closestSizePreset(scale) {
+      let best = "M", diff = Infinity;
+      for (const [k, v] of Object.entries(SIZE_PRESETS)) {
+        const d = Math.abs(v - scale);
+        if (d < diff) { diff = d; best = k; }
+      }
+      return best;
+    }
+
     function syncControls() {
+      const sc = state.scales[state.activeSlot] || 1;
       document.getElementById("body-scale-x").value = state.bodyScaleX;
       document.getElementById("body-rotate").value = state.bodyRotate;
       document.getElementById("soft-edge").value = state.softEdge;
       document.getElementById("control-slot").value = state.activeSlot;
       document.getElementById("slot-y").value = state.offsets[state.activeSlot] || 0;
-      document.getElementById("slot-scale").value = state.scales[state.activeSlot] || 1;
+      document.getElementById("slot-scale").value = sc;
+      document.getElementById("size-preset").value = closestSizePreset(sc);
     }
 
     function renderStage() {
       const base = document.getElementById("m-base");
       base.style.transform = `translate(-50%, -50%) scale(${state.bodyScaleX}, 1) rotate(${state.bodyRotate}deg)`;
 
-      const slots = {
-        bottom: { top: "63%", width: "58%" },
-        dress:  { top: "50%", width: "66%" },
-        top:    { top: "36%", width: "64%" },
-        shoes:  { top: "88%", width: "44%" }
-      };
-
-      for (const [slot, cfg] of Object.entries(slots)) {
+      for (const slot of SLOTS) {
+        const cfg = SLOT_CONFIG[slot];
         const el = document.getElementById(`m-${slot}`);
         const item = state.outfit[slot];
         if (!item) { el.style.display = "none"; continue; }
+
         const dy = state.offsets[slot] || 0;
-        const sc = (state.scales[slot] || 1) * state.bodyScaleX;
+        const scY = state.scales[slot] || 1;
+        const scX = scY * (slot === "watch" ? 1 : state.bodyScaleX);
+        const shiftX = slot === "watch" ? (state.bodyScaleX - 1) * 45 : 0;
+
         el.src = item.src;
         el.style.display = "block";
-        el.style.top = cfg.top;
-        el.style.width = cfg.width;
+        el.style.left = `${cfg.left * 100}%`;
+        el.style.top = `${cfg.top * 100}%`;
+        el.style.width = `${cfg.width * 100}%`;
         el.style.maskImage = state.softEdge === "soft" ? "radial-gradient(ellipse at center, #000 62%, transparent 98%)" : "none";
         el.style.webkitMaskImage = el.style.maskImage;
-        el.style.transform = `translate(-50%, -50%) translateY(${dy}px) scale(${sc}, ${state.scales[slot] || 1})`;
+        el.style.transform = `translate(calc(-50% + ${shiftX}px), calc(-50% + ${dy}px)) scale(${scX}, ${scY})`;
+      }
+    }
+
+    function applySlotConflictRules(slot) {
+      if (slot === "dress") {
+        state.outfit.top = null;
+        state.outfit.bottom = null;
+        state.outfit.jacket = null;
+      } else if (slot === "top" || slot === "bottom" || slot === "jacket") {
+        state.outfit.dress = null;
       }
     }
 
@@ -444,11 +499,10 @@
       const slot = guessSlot(name);
       const item = { id: crypto.randomUUID(), name, slot, src };
       closet.unshift(item);
-      closet = closet.slice(0, 35);
+      closet = closet.slice(0, 40);
       localStorage.setItem(CLOSET_KEY, JSON.stringify(closet));
 
-      if (slot === "dress") { state.outfit.top = null; state.outfit.bottom = null; }
-      if (slot === "top" || slot === "bottom") state.outfit.dress = null;
+      applySlotConflictRules(slot);
       state.outfit[slot] = item;
       state.activeSlot = slot;
       syncControls();
@@ -468,10 +522,8 @@
       if (!dragStart) return;
       const maxX = cropBox.clientWidth - cropRect.offsetWidth;
       const maxY = cropBox.clientHeight - cropRect.offsetHeight;
-      const nx = Math.max(0, Math.min(maxX, e.clientX - dragStart.x));
-      const ny = Math.max(0, Math.min(maxY, e.clientY - dragStart.y));
-      cropRect.style.left = `${nx}px`;
-      cropRect.style.top = `${ny}px`;
+      cropRect.style.left = `${Math.max(0, Math.min(maxX, e.clientX - dragStart.x))}px`;
+      cropRect.style.top = `${Math.max(0, Math.min(maxY, e.clientY - dragStart.y))}px`;
     });
     cropRect.addEventListener("pointerup", () => (dragStart = null));
 
@@ -501,12 +553,10 @@
         drawW = boxH * natRatio; offX = (boxW - drawW) / 2;
       }
 
-      const rx = cropRect.offsetLeft, ry = cropRect.offsetTop;
-      const rw = cropRect.offsetWidth, rh = cropRect.offsetHeight;
-      const sx = Math.max(0, (rx - offX) / drawW) * pendingImgEl.naturalWidth;
-      const sy = Math.max(0, (ry - offY) / drawH) * pendingImgEl.naturalHeight;
-      const sw = Math.min(pendingImgEl.naturalWidth - sx, (rw / drawW) * pendingImgEl.naturalWidth);
-      const sh = Math.min(pendingImgEl.naturalHeight - sy, (rh / drawH) * pendingImgEl.naturalHeight);
+      const sx = Math.max(0, (cropRect.offsetLeft - offX) / drawW) * pendingImgEl.naturalWidth;
+      const sy = Math.max(0, (cropRect.offsetTop - offY) / drawH) * pendingImgEl.naturalHeight;
+      const sw = Math.min(pendingImgEl.naturalWidth - sx, (cropRect.offsetWidth / drawW) * pendingImgEl.naturalWidth);
+      const sh = Math.min(pendingImgEl.naturalHeight - sy, (cropRect.offsetHeight / drawH) * pendingImgEl.naturalHeight);
 
       const canvas = document.createElement("canvas");
       canvas.width = Math.max(120, Math.round(sw));
@@ -514,10 +564,10 @@
       canvas.getContext("2d").drawImage(pendingImgEl, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
 
       document.getElementById("crop-backdrop").classList.remove("open");
-      addItemToCloset(canvas.toDataURL("image/jpeg", 0.85), pendingFile.name);
+      addItemToCloset(canvas.toDataURL("image/png"), pendingFile.name);
     };
 
-    document.getElementById("crop-skip").onclick = async () => {
+    document.getElementById("crop-skip").onclick = () => {
       if (!pendingFile) return;
       const reader = new FileReader();
       reader.onload = () => {
@@ -541,10 +591,13 @@
         const img = document.createElement("img");
         img.src = item.src;
         img.onclick = () => {
-          if (item.slot === "dress") { state.outfit.top = null; state.outfit.bottom = null; }
-          if (item.slot === "top" || item.slot === "bottom") state.outfit.dress = null;
-          state.outfit[item.slot] = isWorn ? null : item;
-          state.activeSlot = item.slot;
+          if (isWorn) {
+            state.outfit[item.slot] = null;
+          } else {
+            applySlotConflictRules(item.slot);
+            state.outfit[item.slot] = item;
+            state.activeSlot = item.slot;
+          }
           syncControls();
           renderStage();
           renderCloset();
@@ -552,7 +605,7 @@
         const row = document.createElement("div");
         row.className = "item-row";
         const select = document.createElement("select");
-        ["top", "bottom", "dress", "shoes"].forEach((s) => {
+        SLOTS.forEach((s) => {
           const opt = document.createElement("option");
           opt.value = s; opt.textContent = s;
           if (item.slot === s) opt.selected = true;
@@ -600,24 +653,24 @@
         ctx.restore();
       }
 
-      const drawSlot = async (slot, yRatio, wRatio) => {
+      for (const slot of SLOTS) {
         const item = state.outfit[slot];
-        if (!item) return;
+        if (!item) continue;
         const img = await load(item.src);
-        if (!img) return;
+        if (!img) continue;
+        const cfg = SLOT_CONFIG[slot];
+        const scY = state.scales[slot] || 1;
+        const scX = scY * (slot === "watch" ? 1 : state.bodyScaleX);
+        const shiftX = slot === "watch" ? (state.bodyScaleX - 1) * 45 * 1.7 : 0;
+        const dy = (state.offsets[slot] || 0) * 1.75;
+
         ctx.save();
-        const dy = (state.offsets[slot] || 0) * 2;
-        ctx.translate(canvas.width / 2, canvas.height * yRatio + dy);
-        const w = canvas.width * wRatio * (state.scales[slot] || 1) * state.bodyScaleX;
-        const h = (img.height / img.width) * w;
+        ctx.translate(canvas.width * cfg.left + shiftX, canvas.height * cfg.top + dy);
+        const w = canvas.width * cfg.width * scX;
+        const h = (img.height / img.width) * (canvas.width * cfg.width * scY);
         ctx.drawImage(img, -w / 2, -h / 2, w, h);
         ctx.restore();
-      };
-
-      await drawSlot("bottom", 0.63, 0.58);
-      await drawSlot("dress",  0.50, 0.66);
-      await drawSlot("top",    0.36, 0.64);
-      await drawSlot("shoes",  0.88, 0.44);
+      }
       return canvas;
     }
 
@@ -636,17 +689,13 @@
         const actions = document.createElement("div"); actions.className = "actions";
         const wearBtn = document.createElement("button"); wearBtn.className = "primary"; wearBtn.type = "button"; wearBtn.textContent = "ارتداء";
         wearBtn.onclick = () => {
-          state.outfit = {
-            top: entry.outfit.top ? { ...entry.outfit.top } : null,
-            bottom: entry.outfit.bottom ? { ...entry.outfit.bottom } : null,
-            dress: entry.outfit.dress ? { ...entry.outfit.dress } : null,
-            shoes: entry.outfit.shoes ? { ...entry.outfit.shoes } : null
-          };
+          state.outfit = emptySlotMap(null);
+          SLOTS.forEach((s) => { state.outfit[s] = entry.outfit?.[s] ? { ...entry.outfit[s] } : null; });
           state.bodyScaleX = entry.bodyScaleX ?? 1;
           state.bodyRotate = entry.bodyRotate ?? 0;
           state.softEdge = entry.softEdge || "none";
-          state.offsets = { ...(entry.offsets || { top: 0, bottom: 0, dress: 0, shoes: 0 }) };
-          state.scales  = { ...(entry.scales  || { top: 1, bottom: 1, dress: 1, shoes: 1 }) };
+          state.offsets = { ...emptySlotMap(0), ...(entry.offsets || {}) };
+          state.scales  = { ...emptySlotMap(1), ...(entry.scales  || {}) };
           syncControls(); renderStage(); renderCloset();
           setStatus(`تم تركيب الطقم: ${entry.name}`);
         };
@@ -675,16 +724,13 @@
       const input = document.getElementById("outfit-name");
       const name = (input.value || "").trim() || `طقم ${savedOutfits.length + 1}`;
       const canvas = await buildCompositeCanvas();
+      const outfitCopy = {};
+      SLOTS.forEach((s) => { outfitCopy[s] = state.outfit[s] ? { ...state.outfit[s] } : null; });
+
       savedOutfits.unshift({
         id: crypto.randomUUID(), name, preview: canvas.toDataURL("image/jpeg", 0.72),
         bodyScaleX: state.bodyScaleX, bodyRotate: state.bodyRotate, softEdge: state.softEdge,
-        offsets: { ...state.offsets }, scales: { ...state.scales },
-        outfit: {
-          top: state.outfit.top ? { ...state.outfit.top } : null,
-          bottom: state.outfit.bottom ? { ...state.outfit.bottom } : null,
-          dress: state.outfit.dress ? { ...state.outfit.dress } : null,
-          shoes: state.outfit.shoes ? { ...state.outfit.shoes } : null
-        }
+        offsets: { ...state.offsets }, scales: { ...state.scales }, outfit: outfitCopy
       });
       savedOutfits = savedOutfits.slice(0, 15);
       localStorage.setItem(OUTFITS_KEY, JSON.stringify(savedOutfits));
@@ -698,10 +744,20 @@
     document.getElementById("soft-edge").onchange   = (e) => { state.softEdge = e.target.value; renderStage(); };
     document.getElementById("control-slot").onchange = (e) => { state.activeSlot = e.target.value; syncControls(); };
     document.getElementById("slot-y").oninput       = (e) => { state.offsets[state.activeSlot] = Number(e.target.value); renderStage(); };
-    document.getElementById("slot-scale").oninput    = (e) => { state.scales[state.activeSlot] = Number(e.target.value); renderStage(); };
+    document.getElementById("slot-scale").oninput    = (e) => {
+      state.scales[state.activeSlot] = Number(e.target.value);
+      document.getElementById("size-preset").value = closestSizePreset(state.scales[state.activeSlot]);
+      renderStage();
+    };
+    document.getElementById("size-preset").onchange = (e) => {
+      const sc = SIZE_PRESETS[e.target.value] ?? 1;
+      state.scales[state.activeSlot] = sc;
+      document.getElementById("slot-scale").value = sc;
+      renderStage();
+    };
 
     document.getElementById("btn-clear").onclick = () => {
-      state.outfit = { top: null, bottom: null, dress: null, shoes: null };
+      state.outfit = emptySlotMap(null);
       renderStage(); renderCloset();
     };
     document.getElementById("btn-snapshot").onclick = async () => {
@@ -720,7 +776,6 @@
       a.click();
     };
 
-    // التحقق من باسورد ركن المقاسات (الافتراضي: mohamedrabie123456789@@#)
     (function () {
       const FITTING_PASS_HASH = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92";
       const SESSION_KEY = "littleHome_fitting_unlocked_v1";
@@ -736,16 +791,11 @@
         return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
       }
 
-      if (sessionStorage.getItem(SESSION_KEY) === "1") {
-        lockEl.style.display = "none";
-      }
+      if (sessionStorage.getItem(SESSION_KEY) === "1") lockEl.style.display = "none";
 
       async function unlock() {
         const val = (inputEl.value || "").trim();
-        if (!val) {
-          msgEl.textContent = "اكتب الباسورد الأول.";
-          return;
-        }
+        if (!val) { msgEl.textContent = "اكتب الباسورد الأول."; return; }
         const hash = await sha256Hex(val);
         if (hash === FITTING_PASS_HASH) {
           sessionStorage.setItem(SESSION_KEY, "1");
@@ -757,9 +807,7 @@
       }
 
       btnEl.addEventListener("click", unlock);
-      inputEl.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") unlock();
-      });
+      inputEl.addEventListener("keydown", (e) => { if (e.key === "Enter") unlock(); });
       lockAgainBtn.addEventListener("click", () => {
         sessionStorage.removeItem(SESSION_KEY);
         inputEl.value = "";
